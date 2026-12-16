@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import com.swordfish.touchinput.controller.R
+import com.swordfish.touchinput.radial.PadButtonTone
 import com.swordfish.touchinput.radial.controls.LemuroidControlButton
 import com.swordfish.touchinput.radial.controls.LemuroidControlCross
 import com.swordfish.touchinput.radial.controls.LemuroidControlFaceButtons
@@ -70,10 +71,34 @@ fun PadKitScope.MelonDSRight(
                     ),
                 idsForegrounds =
                     persistentMapOf<Id.Key, @Composable (State<Boolean>) -> Unit>(
-                        Id.Key(KeyEvent.KEYCODE_BUTTON_A) to { LemuroidButtonForeground(pressed = it, label = "A") },
-                        Id.Key(KeyEvent.KEYCODE_BUTTON_B) to { LemuroidButtonForeground(pressed = it, label = "B") },
-                        Id.Key(KeyEvent.KEYCODE_BUTTON_Y) to { LemuroidButtonForeground(pressed = it, label = "Y") },
-                        Id.Key(KeyEvent.KEYCODE_BUTTON_X) to { LemuroidButtonForeground(pressed = it, label = "X") },
+                        Id.Key(KeyEvent.KEYCODE_BUTTON_A) to {
+                            LemuroidButtonForeground(
+                                pressed = it,
+                                label = "A",
+                                tone = PadButtonTone.PRIMARY,
+                            )
+                        },
+                        Id.Key(KeyEvent.KEYCODE_BUTTON_B) to {
+                            LemuroidButtonForeground(
+                                pressed = it,
+                                label = "B",
+                                tone = PadButtonTone.SECONDARY,
+                            )
+                        },
+                        Id.Key(KeyEvent.KEYCODE_BUTTON_Y) to {
+                            LemuroidButtonForeground(
+                                pressed = it,
+                                label = "Y",
+                                tone = PadButtonTone.TERTIARY,
+                            )
+                        },
+                        Id.Key(KeyEvent.KEYCODE_BUTTON_X) to {
+                            LemuroidButtonForeground(
+                                pressed = it,
+                                label = "X",
+                                tone = PadButtonTone.PRIMARY,
+                            )
+                        },
                     ),
             )
         },

@@ -48,8 +48,8 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         return metadata
     }
 
-    private fun convertToGameMetadata(rom: LibretroRom): GameMetadata {
-        val system = GameSystem.findById(rom.system!!)
+    private fun convertToGameMetadata(rom: LibretroRom): GameMetadata? {
+        val system = extractGameSystem(rom) ?: return null
         return GameMetadata(
             name = rom.name,
             romName = rom.romName,
@@ -64,7 +64,7 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         file: StorageFile,
     ): GameMetadata? {
         return db.gameDao().findByFileName(file.name)
-            .filterNullable { extractGameSystem(it).scanOptions.scanByFilename }
+            .filterNullable { extractGameSystem(it)?.scanOptions?.scanByFilename == true }
             ?.let { convertToGameMetadata(it) }
     }
 
@@ -73,8 +73,10 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         file: StorageFile,
     ): GameMetadata? {
         return db.gameDao().findByFileName(file.name)
-            .filterNullable { extractGameSystem(it).scanOptions.scanByPathAndFilename }
-            .filterNullable { parentContainsSystem(file.path, extractGameSystem(it).id.dbname) }
+            .filterNullable { extractGameSystem(it)?.scanOptions?.scanByPathAndFilename == true }
+            .filterNullable { rom ->
+                extractGameSystem(rom)?.let { parentContainsSystem(file.path, it.id.dbname) } == true
+            }
             ?.let { convertToGameMetadata(it) }
     }
 
@@ -82,7 +84,7 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         val system =
             sortedSystemIds
                 .filter { parentContainsSystem(file.path, it) }
-                .map { GameSystem.findById(it) }
+                .mapNotNull { GameSystem.findByIdOrNull(it) }
                 .filter { it.scanOptions.scanByPathAndSupportedExtensions }
                 .firstOrNull { it.supportedExtensions.contains(file.extension) }
 
@@ -101,7 +103,7 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         parent: String?,
         dbname: String,
     ): Boolean {
-        return parent?.toLowerCase(Locale.getDefault())?.contains(dbname) == true
+        return parent?.lowercase(Locale.getDefault())?.contains(dbname) == true
     }
 
     private suspend fun findByCRC(
@@ -123,13 +125,13 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
     }
 
     private fun findByKnownSystem(file: StorageFile): GameMetadata? {
-        if (file.systemID == null) return null
+        val systemID = file.systemID ?: return null
 
         return GameMetadata(
             name = file.extensionlessName,
             romName = file.name,
             thumbnail = null,
-            system = file.systemID!!.dbname,
+            system = systemID.dbname,
             developer = null,
         )
     }
@@ -141,41 +143,32 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
             return null
         }
 
-        val result =
-            system?.let {
-                GameMetadata(
-                    name = file.extensionlessName,
-                    romName = file.name,
-                    thumbnail = null,
-                    system = it.id.dbname,
-                    developer = null,
-                )
-            }
-
-        return result
+        return system?.let {
+            GameMetadata(
+                name = file.extensionlessName,
+                romName = file.name,
+                thumbnail = null,
+                system = it.id.dbname,
+                developer = null,
+            )
+        }
     }
 
-    private fun extractGameSystem(rom: LibretroRom): GameSystem {
-        return GameSystem.findById(rom.system!!)
+    private fun extractGameSystem(rom: LibretroRom): GameSystem? {
+        val systemId = rom.system ?: return null
+        return GameSystem.findByIdOrNull(systemId)
     }
 
     private fun computeCoverUrl(
         system: GameSystem,
         name: String?,
     ): String? {
-        var systemName = system.libretroFullName
-
-        // Specific mame version don't have any thumbnails in Libretro database
-        if (system.id == SystemID.MAME2003PLUS) {
-            systemName = "MAME"
-        }
-
         if (name == null) {
             return null
         }
 
+        val systemName = system.libretroFullName
         val imageType = "Named_Boxarts"
-
         val thumbGameName = name.replace(THUMB_REPLACE, "_")
 
         return "http://thumbnails.libretro.com/$systemName/$imageType/$thumbGameName.png"

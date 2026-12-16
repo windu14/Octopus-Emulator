@@ -1,7 +1,7 @@
 package com.swordfish.lemuroid.app.shared.input
 
 import android.content.Context
-import com.swordfish.lemuroid.R
+import com.octopus.emulator.R
 import kotlinx.serialization.Serializable
 
 @Serializable

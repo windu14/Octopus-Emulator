@@ -3,14 +3,15 @@ package com.swordfish.lemuroid.app.mobile.feature.settings.general
 import android.net.Uri
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.documentfile.provider.DocumentFile
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.swordfish.lemuroid.R
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.main.MainRoute
 import com.swordfish.lemuroid.app.mobile.feature.main.navigateToRoute
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
@@ -31,20 +32,9 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     navController: NavController,
 ) {
-    val state =
-        viewModel.uiState
-            .collectAsState(SettingsViewModel.State())
-            .value
-
-    val scanInProgress =
-        viewModel.directoryScanInProgress
-            .collectAsState(false)
-            .value
-
-    val indexingInProgress =
-        viewModel.indexingInProgress
-            .collectAsState(false)
-            .value
+    val state by viewModel.uiState.collectAsStateWithLifecycle(SettingsViewModel.State())
+    val scanInProgress by viewModel.directoryScanInProgress.collectAsStateWithLifecycle(false)
+    val indexingInProgress by viewModel.indexingInProgress.collectAsStateWithLifecycle(false)
 
     LemuroidSettingsPage(modifier = modifier) {
         RomsSettings(

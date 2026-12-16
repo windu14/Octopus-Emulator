@@ -17,6 +17,7 @@ import com.swordfish.lemuroid.lib.library.db.entity.Game
 fun LemuroidGameTexts(
     modifier: Modifier = Modifier,
     game: Game,
+    compact: Boolean = false,
 ) {
     val context = LocalContext.current
     val subtitle =
@@ -24,7 +25,12 @@ fun LemuroidGameTexts(
             GameUtils.getGameSubtitle(context, game)
         }
 
-    LemuroidTexts(modifier, game.displayName(), subtitle)
+    LemuroidTexts(
+        modifier = modifier,
+        title = game.displayName(),
+        subtitle = subtitle,
+        compact = compact,
+    )
 }
 
 @Composable
@@ -32,19 +38,22 @@ fun LemuroidTexts(
     modifier: Modifier = Modifier,
     title: String,
     subtitle: String,
+    compact: Boolean = false,
 ) {
     Column(
-        modifier = modifier.padding(8.dp),
+        modifier = if (compact) modifier else modifier.padding(10.dp),
     ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = subtitle,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

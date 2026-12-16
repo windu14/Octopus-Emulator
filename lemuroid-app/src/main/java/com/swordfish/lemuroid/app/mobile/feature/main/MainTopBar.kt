@@ -14,12 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.BottomAppBarDefaults
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,11 +38,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
-import com.swordfish.lemuroid.R
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.shared.savesync.SaveSyncWork
 
 @Composable
@@ -65,7 +64,11 @@ fun MainTopBar(
         )
 
         AnimatedVisibility(mainUIState.operationInProgress) {
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
         }
     }
 }
@@ -80,7 +83,7 @@ fun LemuroidTopAppBar(
     onUpdateQueryString: (String) -> Unit,
 ) {
     val context = LocalContext.current
-    val topBarColor = BottomAppBarDefaults.containerColor
+    val topBarColor = MaterialTheme.colorScheme.surface
 
     TopAppBar(
         title = {
@@ -90,12 +93,15 @@ fun LemuroidTopAppBar(
                     onUpdateQueryString = onUpdateQueryString,
                 )
             } else {
-                Text(text = stringResource(route.titleId))
+                Text(
+                    text = stringResource(route.titleId),
+                    style = MaterialTheme.typography.titleLarge,
+                )
             }
         },
         colors =
             TopAppBarDefaults.topAppBarColors(
-                scrolledContainerColor = topBarColor,
+                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 containerColor = topBarColor,
             ),
         navigationIcon = {
@@ -104,18 +110,19 @@ fun LemuroidTopAppBar(
                 enter = fadeIn(),
                 exit = fadeOut(),
             ) {
-                IconButton(onClick = { navController.popBackStack() }) {
+                IconButton(
+                    onClick = { navController.popBackStack() },
+                    modifier = Modifier.testTag("top_bar_back_button"),
+                ) {
                     Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        stringResource(id = R.string.back),
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(id = R.string.back),
                     )
                 }
             }
         },
         actions = {
             LemuroidTopBarActions(
-                route = route,
-                navController = navController,
                 context = context,
                 saveSyncEnabled = mainUIState.saveSyncEnabled,
                 onHelpPressed = onHelpPressed,
@@ -127,42 +134,32 @@ fun LemuroidTopAppBar(
 
 @Composable
 fun LemuroidTopBarActions(
-    route: MainRoute,
-    navController: NavController,
     context: Context,
     saveSyncEnabled: Boolean,
     operationsInProgress: Boolean,
     onHelpPressed: () -> Unit,
 ) {
     Row {
-        IconButton(
-            onClick = { onHelpPressed() },
-        ) {
-            Icon(
-                Icons.Outlined.Info,
-                stringResource(R.string.mobile_settings_help),
-            )
-        }
         if (saveSyncEnabled) {
             IconButton(
                 onClick = { SaveSyncWork.enqueueManualWork(context.applicationContext) },
                 enabled = !operationsInProgress,
+                modifier = Modifier.testTag("top_bar_save_sync_button"),
             ) {
                 Icon(
-                    Icons.Outlined.CloudSync,
-                    stringResource(R.string.save_sync),
+                    imageVector = Icons.Outlined.CloudSync,
+                    contentDescription = stringResource(R.string.save_sync),
                 )
             }
         }
-        if (route.showBottomNavigation) {
-            IconButton(
-                onClick = { navController.navigate(MainRoute.SETTINGS.route) },
-            ) {
-                Icon(
-                    Icons.Outlined.Settings,
-                    stringResource(R.string.settings),
-                )
-            }
+        IconButton(
+            onClick = onHelpPressed,
+            modifier = Modifier.testTag("top_bar_help_button"),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Info,
+                contentDescription = stringResource(R.string.mobile_settings_help),
+            )
         }
     }
 }
@@ -191,8 +188,8 @@ private fun LemuroidSearchView(
                     .fillMaxSize()
                     .padding(top = 8.dp, bottom = 8.dp, end = 8.dp),
             shape = RoundedCornerShape(100),
-            tonalElevation = 16.dp,
-        ) { }
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {}
 
         TextField(
             value = mainUIState.searchQuery,
@@ -201,8 +198,8 @@ private fun LemuroidSearchView(
                     .fillMaxSize()
                     .focusRequester(focusRequester),
             textStyle = MaterialTheme.typography.bodyMedium,
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            onValueChange = { onUpdateQueryString(it) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            onValueChange = onUpdateQueryString,
             singleLine = true,
             keyboardActions =
                 KeyboardActions(

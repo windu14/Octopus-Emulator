@@ -4,16 +4,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +70,7 @@ fun LemuroidSettingsListMultiSelect(
     }
 
     AlertDialog(
+        shape = MaterialTheme.shapes.large,
         title = title,
         text = {
             Column(
@@ -86,7 +87,7 @@ fun LemuroidSettingsListMultiSelect(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .height(56.dp)
+                                .heightIn(min = 52.dp)
                                 .toggleable(
                                     role = Role.Checkbox,
                                     value = isSelected,
@@ -102,7 +103,7 @@ fun LemuroidSettingsListMultiSelect(
                     ) {
                         Text(
                             text = entries[index],
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f),
                         )
                         Checkbox(
@@ -115,7 +116,8 @@ fun LemuroidSettingsListMultiSelect(
         },
         onDismissRequest = { showDialog = false },
         confirmButton = {
-            TextButton(
+            Button(
+                shape = MaterialTheme.shapes.medium,
                 onClick = {
                     showDialog = false
                     onItemsSelected?.invoke(entryValues.filter { state.value.contains(it) })

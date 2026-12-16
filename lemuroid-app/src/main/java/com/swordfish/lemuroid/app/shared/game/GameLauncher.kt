@@ -1,7 +1,7 @@
 package com.swordfish.lemuroid.app.shared.game
 
 import android.app.Activity
-import com.swordfish.lemuroid.R
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.shared.main.GameLaunchTaskHandler
 import com.swordfish.lemuroid.common.displayToast
 import com.swordfish.lemuroid.lib.core.CoresSelection
@@ -20,7 +20,6 @@ class GameLauncher(
         activity: Activity,
         game: Game,
         loadSave: Boolean,
-        leanback: Boolean,
     ): Boolean {
         if (GameProcessLock.isHeldByAnotherProcess(activity.applicationContext)) {
             activity.displayToast(R.string.game_process_another_game_running)
@@ -31,7 +30,7 @@ class GameLauncher(
             val system = GameSystem.findById(game.systemId)
             val coreConfig = coresSelection.getCoreConfigForSystem(system)
             gameLaunchTaskHandler.handleGameStart(activity.applicationContext)
-            BaseGameActivity.launchGame(activity, coreConfig, game, loadSave, leanback)
+            BaseGameActivity.launchGame(activity, coreConfig, game, loadSave)
         }
 
         return true

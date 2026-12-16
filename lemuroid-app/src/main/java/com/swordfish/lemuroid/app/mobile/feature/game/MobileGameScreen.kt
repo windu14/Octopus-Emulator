@@ -11,26 +11,31 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Height
-import androidx.compose.material.icons.filled.OpenInFull
-import androidx.compose.material.icons.filled.RotateLeft
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.rounded.Height
+import androidx.compose.material.icons.rounded.OpenInFull
+import androidx.compose.material.icons.rounded.RotateLeft
+import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,6 +54,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
 import com.swordfish.lemuroid.app.shared.game.BaseGameScreenViewModel
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelTouchControls.Companion.MENU_LOADING_ANIMATION_MILLIS
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
@@ -64,159 +71,176 @@ import gg.padkit.PadKit
 import gg.padkit.config.HapticFeedbackType
 import gg.padkit.inputstate.InputState
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val isLandscape = constraints.maxWidth > constraints.maxHeight
+    OctopusTheme {
+        val colorScheme = MaterialTheme.colorScheme
+        val octopusPadTheme =
+            remember(colorScheme) {
+                LemuroidPadTheme(
+                    primaryAccent = colorScheme.primary,
+                    onPrimaryAccent = colorScheme.onPrimary,
+                    secondaryAccent = colorScheme.secondary,
+                    onSecondaryAccent = colorScheme.onSecondary,
+                    tertiaryAccent = colorScheme.tertiary,
+                    onTertiaryAccent = colorScheme.onTertiary,
+                    surfaceBase = colorScheme.surfaceContainerLow,
+                    onSurfaceBase = colorScheme.onSurface,
+                    outlineBase = colorScheme.outline,
+                )
+            }
 
-        LaunchedEffect(isLandscape) {
-            val orientation =
-                if (isLandscape) {
-                    TouchControllerSettingsManager.Orientation.LANDSCAPE
-                } else {
-                    TouchControllerSettingsManager.Orientation.PORTRAIT
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isLandscape = constraints.maxWidth > constraints.maxHeight
+
+            LaunchedEffect(isLandscape) {
+                val orientation =
+                    if (isLandscape) {
+                        TouchControllerSettingsManager.Orientation.LANDSCAPE
+                    } else {
+                        TouchControllerSettingsManager.Orientation.PORTRAIT
+                    }
+                viewModel.onScreenOrientationChanged(orientation)
+            }
+
+            val controllerConfigState = viewModel.getTouchControllerConfig().collectAsStateWithLifecycle(null)
+            val touchControlsVisibleState = viewModel.isTouchControllerVisible().collectAsStateWithLifecycle(false)
+            val touchControllerSettingsState =
+                viewModel
+                    .getTouchControlsSettings(LocalDensity.current, WindowInsets.displayCutout)
+                    .collectAsStateWithLifecycle(null)
+
+            val touchControllerSettings = touchControllerSettingsState.value
+            val currentControllerConfig = controllerConfigState.value
+
+            val tiltConfiguration =
+                viewModel.getTiltConfiguration().collectAsStateWithLifecycle(TiltConfiguration.Disabled)
+            val tiltSimulatedStates = viewModel.getSimulatedTiltEvents().collectAsStateWithLifecycle(InputState())
+            val tiltSimulatedControls = remember { derivedStateOf { tiltConfiguration.value.controlIds() } }
+
+            val touchGamePads = currentControllerConfig?.getTouchControllerConfig()
+            val leftGamePad = touchGamePads?.leftComposable
+            val rightGamePad = touchGamePads?.rightComposable
+
+            val hapticFeedbackMode =
+                viewModel
+                    .getTouchHapticFeedbackMode()
+                    .collectAsStateWithLifecycle(HapticFeedbackMode.NONE)
+
+            val padHapticFeedback =
+                when (hapticFeedbackMode.value) {
+                    HapticFeedbackMode.NONE -> HapticFeedbackType.NONE
+                    HapticFeedbackMode.PRESS -> HapticFeedbackType.PRESS
+                    HapticFeedbackMode.PRESS_RELEASE -> HapticFeedbackType.PRESS_RELEASE
                 }
-            viewModel.onScreenOrientationChanged(orientation)
-        }
 
-        val controllerConfigState = viewModel.getTouchControllerConfig().collectAsState(null)
-        val touchControlsVisibleState = viewModel.isTouchControllerVisible().collectAsState(false)
-        val touchControllerSettingsState =
-            viewModel
-                .getTouchControlsSettings(LocalDensity.current, WindowInsets.displayCutout)
-                .collectAsState(null)
-
-        val touchControllerSettings = touchControllerSettingsState.value
-        val currentControllerConfig = controllerConfigState.value
-
-        val tiltConfiguration = viewModel.getTiltConfiguration().collectAsState(TiltConfiguration.Disabled)
-        val tiltSimulatedStates = viewModel.getSimulatedTiltEvents().collectAsState(InputState())
-        val tiltSimulatedControls = remember { derivedStateOf { tiltConfiguration.value.controlIds() } }
-
-        val touchGamePads = currentControllerConfig?.getTouchControllerConfig()
-        val leftGamePad = touchGamePads?.leftComposable
-        val rightGamePad = touchGamePads?.rightComposable
-
-        val hapticFeedbackMode =
-            viewModel
-                .getTouchHapticFeedbackMode()
-                .collectAsState(HapticFeedbackMode.NONE)
-
-        val padHapticFeedback =
-            when (hapticFeedbackMode.value) {
-                HapticFeedbackMode.NONE -> HapticFeedbackType.NONE
-                HapticFeedbackMode.PRESS -> HapticFeedbackType.PRESS
-                HapticFeedbackMode.PRESS_RELEASE -> HapticFeedbackType.PRESS_RELEASE
-            }
-
-        PadKit(
-            modifier = Modifier.fillMaxSize(),
-            onInputEvents = { viewModel.handleVirtualInputEvent(it) },
-            hapticFeedbackType = padHapticFeedback,
-            simulatedState = tiltSimulatedStates,
-            simulatedControlIds = tiltSimulatedControls,
-        ) {
-            val localContext = LocalContext.current
-            val lifecycle = LocalLifecycleOwner.current
-
-            val fullScreenPosition = remember { mutableStateOf<Rect?>(null) }
-            val viewportPosition = remember { mutableStateOf<Rect?>(null) }
-
-            AndroidView(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .onGloballyPositioned { fullScreenPosition.value = it.boundsInRoot() },
-                factory = {
-                    viewModel.createRetroView(localContext, lifecycle)
-                },
-            )
-
-            val fullPos = fullScreenPosition.value
-            val viewPos = viewportPosition.value
-
-            LaunchedEffect(fullPos, viewPos) {
-                val gameView = viewModel.retroGameView.retroGameViewFlow()
-                if (fullPos == null || viewPos == null) return@LaunchedEffect
-                val viewport =
-                    RectF(
-                        (viewPos.left - fullPos.left) / fullPos.width,
-                        (viewPos.top - fullPos.top) / fullPos.height,
-                        (viewPos.right - fullPos.left) / fullPos.width,
-                        (viewPos.bottom - fullPos.top) / fullPos.height,
-                    )
-                gameView.viewport = viewport
-            }
-
-            ConstraintLayout(
+            PadKit(
                 modifier = Modifier.fillMaxSize(),
-                constraintSet =
-                    GameScreenLayout.buildConstraintSet(
-                        isLandscape,
-                        currentControllerConfig?.allowTouchOverlay ?: true,
-                    ),
+                onInputEvents = { viewModel.handleVirtualInputEvent(it) },
+                hapticFeedbackType = padHapticFeedback,
+                simulatedState = tiltSimulatedStates,
+                simulatedControlIds = tiltSimulatedControls,
             ) {
-                Box(
+                val localContext = LocalContext.current
+                val lifecycle = LocalLifecycleOwner.current
+
+                val fullScreenPosition = remember { mutableStateOf<Rect?>(null) }
+                val viewportPosition = remember { mutableStateOf<Rect?>(null) }
+
+                AndroidView(
                     modifier =
                         Modifier
-                            .layoutId(GameScreenLayout.CONSTRAINTS_GAME_VIEW)
-                            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
-                            .onGloballyPositioned { viewportPosition.value = it.boundsInRoot() },
+                            .fillMaxSize()
+                            .onGloballyPositioned { fullScreenPosition.value = it.boundsInRoot() },
+                    factory = {
+                        viewModel.createRetroView(localContext, lifecycle)
+                    },
                 )
 
-                val isVisible =
-                    touchControllerSettings != null &&
-                        currentControllerConfig != null &&
-                        touchControlsVisibleState.value
+                val fullPos = fullScreenPosition.value
+                val viewPos = viewportPosition.value
 
-                if (isVisible) {
-                    CompositionLocalProvider(LocalLemuroidPadTheme provides LemuroidPadTheme()) {
-                        if (!isLandscape) {
-                            PadContainer(
-                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_BOTTOM_CONTAINER),
+                LaunchedEffect(fullPos, viewPos) {
+                    val gameView = viewModel.retroGameView.retroGameViewFlow()
+                    if (fullPos == null || viewPos == null) return@LaunchedEffect
+                    val viewport =
+                        RectF(
+                            (viewPos.left - fullPos.left) / fullPos.width,
+                            (viewPos.top - fullPos.top) / fullPos.height,
+                            (viewPos.right - fullPos.left) / fullPos.width,
+                            (viewPos.bottom - fullPos.top) / fullPos.height,
+                        )
+                    gameView.viewport = viewport
+                }
+
+                ConstraintLayout(
+                    modifier = Modifier.fillMaxSize(),
+                    constraintSet =
+                        GameScreenLayout.buildConstraintSet(
+                            isLandscape,
+                            currentControllerConfig?.allowTouchOverlay ?: true,
+                        ),
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .layoutId(GameScreenLayout.CONSTRAINTS_GAME_VIEW)
+                                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
+                                .onGloballyPositioned { viewportPosition.value = it.boundsInRoot() },
+                    )
+
+                    val isVisible =
+                        touchControllerSettings != null &&
+                            currentControllerConfig != null &&
+                            touchControlsVisibleState.value
+
+                    if (isVisible) {
+                        CompositionLocalProvider(LocalLemuroidPadTheme provides octopusPadTheme) {
+                            if (!isLandscape) {
+                                PadContainer(
+                                    modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_BOTTOM_CONTAINER),
+                                )
+                            } else if (!currentControllerConfig.allowTouchOverlay) {
+                                PadContainer(
+                                    modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_CONTAINER),
+                                )
+                                PadContainer(
+                                    modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_CONTAINER),
+                                )
+                            }
+
+                            leftGamePad?.invoke(
+                                this,
+                                Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_PAD),
+                                touchControllerSettings,
                             )
-                        } else if (!currentControllerConfig.allowTouchOverlay) {
-                            PadContainer(
-                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_CONTAINER),
+                            rightGamePad?.invoke(
+                                this,
+                                Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_PAD),
+                                touchControllerSettings,
                             )
-                            PadContainer(
-                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_CONTAINER),
+
+                            GameScreenRunningCentralMenu(
+                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_GAME_CONTAINER),
+                                controllerConfig = currentControllerConfig,
+                                touchControllerSettings = touchControllerSettings,
+                                viewModel = viewModel,
                             )
                         }
-
-                        leftGamePad?.invoke(
-                            this,
-                            Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_PAD),
-                            touchControllerSettings,
-                        )
-                        rightGamePad?.invoke(
-                            this,
-                            Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_PAD),
-                            touchControllerSettings,
-                        )
-
-                        GameScreenRunningCentralMenu(
-                            modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_GAME_CONTAINER),
-                            controllerConfig = currentControllerConfig,
-                            touchControllerSettings = touchControllerSettings,
-                            viewModel = viewModel,
-                        )
                     }
                 }
             }
-        }
 
-        val isLoading =
-            viewModel.loadingState
-                .collectAsState(true)
-                .value
+            val isLoading by viewModel.loadingState.collectAsStateWithLifecycle(true)
 
-        if (isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
+            if (isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ContainedLoadingIndicator()
+                }
             }
         }
     }
@@ -229,6 +253,7 @@ private fun PadContainer(modifier: Modifier = Modifier) {
         modifier = modifier,
         cornerRadius = theme.level0CornerRadius,
         fillColor = theme.level0Fill,
+        borderColor = theme.level0Border,
         shadowColor = theme.level0Shadow,
         shadowWidth = theme.level0ShadowWidth,
     )
@@ -241,13 +266,13 @@ private fun GameScreenRunningCentralMenu(
     touchControllerSettings: TouchControllerSettingsManager.Settings,
     controllerConfig: ControllerConfig,
 ) {
-    val menuPressed = viewModel.isMenuPressed().collectAsState(false)
+    val menuPressed by viewModel.isMenuPressed().collectAsStateWithLifecycle(false)
     Box(
         modifier = modifier.wrapContentSize(),
         contentAlignment = Alignment.Center,
     ) {
         LemuroidButtonPressFeedback(
-            pressed = menuPressed.value,
+            pressed = menuPressed,
             animationDurationMillis = MENU_LOADING_ANIMATION_MILLIS,
             icon = R.drawable.button_menu,
         )
@@ -261,11 +286,16 @@ private fun MenuEditTouchControls(
     controllerConfig: ControllerConfig,
     touchControllerSettings: TouchControllerSettingsManager.Settings,
 ) {
-    val showEditControls = viewModel.isEditControlShown().collectAsState(false)
-    if (!showEditControls.value) return
+    val showEditControls by viewModel.isEditControlShown().collectAsStateWithLifecycle(false)
+    if (!showEditControls) return
 
     Dialog(onDismissRequest = { viewModel.showEditControls(false) }) {
-        Card(
+        ElevatedCard(
+            shape = MaterialTheme.shapes.extraLarge,
+            colors =
+                CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ),
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -276,10 +306,10 @@ private fun MenuEditTouchControls(
                     Modifier
                         .fillMaxWidth()
                         .wrapContentHeight()
-                        .padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                MenuEditTouchControlRow(Icons.Default.OpenInFull, "Scale", 0f) {
+                MenuEditTouchControlRow(Icons.Rounded.OpenInFull, "Scale", 0f) {
                     Slider(
                         value = touchControllerSettings.scale,
                         onValueChange = {
@@ -289,7 +319,7 @@ private fun MenuEditTouchControls(
                         },
                     )
                 }
-                MenuEditTouchControlRow(Icons.Default.Height, "Horizontal Margin", 90f) {
+                MenuEditTouchControlRow(Icons.Rounded.Height, "Horizontal Margin", 90f) {
                     Slider(
                         value = touchControllerSettings.marginX,
                         onValueChange = {
@@ -299,7 +329,7 @@ private fun MenuEditTouchControls(
                         },
                     )
                 }
-                MenuEditTouchControlRow(Icons.Default.Height, "Vertical Margin", 0f) {
+                MenuEditTouchControlRow(Icons.Rounded.Height, "Vertical Margin", 0f) {
                     Slider(
                         value = touchControllerSettings.marginY,
                         onValueChange = {
@@ -310,7 +340,7 @@ private fun MenuEditTouchControls(
                     )
                 }
                 if (controllerConfig.allowTouchRotation) {
-                    MenuEditTouchControlRow(Icons.Default.RotateLeft, "Rotate", 0f) {
+                    MenuEditTouchControlRow(Icons.Rounded.RotateLeft, "Rotate", 0f) {
                         Slider(
                             value = touchControllerSettings.rotation,
                             onValueChange = {
@@ -323,17 +353,25 @@ private fun MenuEditTouchControls(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    TextButton(
+                    FilledTonalButton(
                         onClick = { viewModel.resetTouchControls() },
-                        modifier = Modifier.padding(8.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp),
                     ) {
                         Text(text = stringResource(R.string.touch_customize_button_reset))
                     }
-                    TextButton(
+                    Button(
                         onClick = { viewModel.showEditControls(false) },
-                        modifier = Modifier.padding(8.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp),
                     ) {
                         Text(text = stringResource(R.string.touch_customize_button_done))
                     }
@@ -353,12 +391,13 @@ private fun MenuEditTouchControlRow(
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(
             modifier = Modifier.rotate(rotation),
             imageVector = icon,
             contentDescription = label,
+            tint = MaterialTheme.colorScheme.primary,
         )
         slider()
     }

@@ -4,11 +4,12 @@ import android.content.Intent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.swordfish.lemuroid.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.shared.savesync.SaveSyncWork
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsListMultiSelect
@@ -25,15 +26,8 @@ fun SaveSyncSettingsScreen(
 ) {
     val context = LocalContext.current
 
-    val saveSyncState =
-        viewModel.uiState
-            .collectAsState()
-            .value
-
-    val isSyncInProgress =
-        viewModel.saveSyncInProgress
-            .collectAsState(true)
-            .value
+    val saveSyncState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isSyncInProgress by viewModel.saveSyncInProgress.collectAsStateWithLifecycle(true)
 
     LemuroidSettingsPage(modifier = modifier.fillMaxSize()) {
         LemuroidCardSettingsGroup {

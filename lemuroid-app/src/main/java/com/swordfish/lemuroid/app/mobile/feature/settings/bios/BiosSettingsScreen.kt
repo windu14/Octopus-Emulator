@@ -3,10 +3,11 @@ package com.swordfish.lemuroid.app.mobile.feature.settings.bios
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.swordfish.lemuroid.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
@@ -17,10 +18,7 @@ fun BiosScreen(
     modifier: Modifier = Modifier,
     viewModel: BiosSettingsViewModel,
 ) {
-    val uiState =
-        viewModel.uiState
-            .collectAsState()
-            .value
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LemuroidSettingsPage(modifier = modifier.fillMaxSize()) {
         if (uiState.detected.isNotEmpty()) {
@@ -63,6 +61,6 @@ fun BiosEntry(
         title = { Text(text = bios.description) },
         subtitle = { Text(text = bios.displayName()) },
         enabled = detected,
-        onClick = { },
+        onClick = {},
     )
 }

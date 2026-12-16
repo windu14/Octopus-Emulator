@@ -1,21 +1,36 @@
 package com.swordfish.lemuroid.app.mobile.feature.gamemenu
 
 import android.content.Intent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.alorma.compose.settings.storage.memory.rememberMemoryBooleanSettingState
 import com.alorma.compose.settings.storage.memory.rememberMemoryIntSettingState
-import com.swordfish.lemuroid.R
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.gamemenu.tilt.TiltConfigurationMenuEntry
 import com.swordfish.lemuroid.app.shared.GameMenuContract
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
@@ -29,56 +44,61 @@ fun GameMenuHomeScreen(
     gameMenuRequest: GameMenuActivity.GameMenuRequest,
     onResult: KFunction1<Intent.() -> Unit, Unit>,
 ) {
-    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+    Column(
+        modifier =
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         if (gameMenuRequest.coreConfig.statesSupported) {
-            LemuroidSettingsMenuLink(
-                title = { Text(text = stringResource(id = R.string.game_menu_save)) },
-                icon = {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Button(
+                    onClick = { navController.navigateToRoute(GameMenuRoute.SAVE) },
+                    shape = MaterialTheme.shapes.medium,
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 52.dp)
+                            .testTag("game_menu_save_button"),
+                ) {
                     Icon(
-                        painterResource(R.drawable.ic_menu_save),
-                        contentDescription = stringResource(id = R.string.game_menu_save),
+                        painter = painterResource(R.drawable.ic_menu_save),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
                     )
-                },
-                onClick = { navController.navigateToRoute(GameMenuRoute.SAVE) },
-            )
-
-            LemuroidSettingsMenuLink(
-                title = { Text(text = stringResource(id = R.string.game_menu_load)) },
-                icon = {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = stringResource(id = R.string.game_menu_save))
+                }
+                FilledTonalButton(
+                    onClick = { navController.navigateToRoute(GameMenuRoute.LOAD) },
+                    shape = MaterialTheme.shapes.medium,
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 52.dp)
+                            .testTag("game_menu_load_button"),
+                ) {
                     Icon(
-                        painterResource(R.drawable.ic_menu_load),
-                        contentDescription = stringResource(id = R.string.game_menu_load),
+                        painter = painterResource(R.drawable.ic_menu_load),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
                     )
-                },
-                onClick = { navController.navigateToRoute(GameMenuRoute.LOAD) },
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = stringResource(id = R.string.game_menu_load))
+                }
+            }
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
             )
         }
-
-        LemuroidSettingsMenuLink(
-            title = { Text(text = stringResource(id = R.string.game_menu_quit)) },
-            icon = {
-                Icon(
-                    painterResource(R.drawable.ic_menu_quit),
-                    contentDescription = stringResource(id = R.string.game_menu_quit),
-                )
-            },
-            onClick = {
-                onResult { putExtra(GameMenuContract.RESULT_QUIT, true) }
-            },
-        )
-
-        LemuroidSettingsMenuLink(
-            title = { Text(text = stringResource(id = R.string.game_menu_restart)) },
-            icon = {
-                Icon(
-                    painterResource(R.drawable.ic_menu_restart),
-                    contentDescription = stringResource(id = R.string.game_menu_restart),
-                )
-            },
-            onClick = {
-                onResult { putExtra(GameMenuContract.RESULT_RESET, true) }
-            },
-        )
 
         LemuroidSettingsSwitch(
             title = { Text(text = stringResource(id = R.string.game_menu_mute_audio)) },
@@ -169,7 +189,7 @@ fun GameMenuHomeScreen(
                 useSelectedValueAsSubtitle = false,
                 icon = {
                     Icon(
-                        imageVector = Icons.Default.Sensors,
+                        imageVector = Icons.Rounded.Sensors,
                         contentDescription = stringResource(id = R.string.game_menu_tilt_sensor),
                     )
                 },
@@ -183,6 +203,60 @@ fun GameMenuHomeScreen(
                     }
                 },
             )
+        }
+
+        HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
+
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            FilledTonalButton(
+                onClick = { onResult { putExtra(GameMenuContract.RESULT_RESET, true) } },
+                shape = MaterialTheme.shapes.medium,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 52.dp)
+                        .testTag("game_menu_restart_button"),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_menu_restart),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(text = stringResource(id = R.string.game_menu_restart))
+            }
+
+            Button(
+                onClick = { onResult { putExtra(GameMenuContract.RESULT_QUIT, true) } },
+                shape = MaterialTheme.shapes.medium,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 52.dp)
+                        .testTag("game_menu_quit_button"),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_menu_quit),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(text = stringResource(id = R.string.game_menu_quit))
+            }
         }
     }
 }

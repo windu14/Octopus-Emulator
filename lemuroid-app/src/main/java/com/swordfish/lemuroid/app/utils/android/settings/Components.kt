@@ -1,28 +1,36 @@
 package com.swordfish.lemuroid.app.utils.android.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.alorma.compose.settings.storage.base.SettingValueState
-import com.alorma.compose.settings.ui.SettingsMenuLink
-import com.alorma.compose.settings.ui.SettingsSlider
-import com.alorma.compose.settings.ui.SettingsSwitch
 import kotlin.math.roundToInt
 
 @Composable
@@ -30,15 +38,21 @@ fun LemuroidSettingsPage(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(top = 16.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        content()
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 720.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 12.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            content()
+        }
     }
 }
 
@@ -51,15 +65,42 @@ fun LemuroidSettingsSwitch(
     subtitle: @Composable (() -> Unit)? = null,
     onCheckedChange: (Boolean) -> Unit = {},
 ) {
-    SettingsSwitch(
-        enabled = enabled,
-        state = state.value,
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        onCheckedChange = {
-            state.value = it
-            onCheckedChange(it)
+    val toggle = { newValue: Boolean ->
+        state.value = newValue
+        onCheckedChange(newValue)
+    }
+
+    ListItem(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .toggleable(
+                    value = state.value,
+                    enabled = enabled,
+                    role = Role.Switch,
+                    onValueChange = toggle,
+                ),
+        leadingContent = icon,
+        headlineContent = {
+            ProvideTextStyle(MaterialTheme.typography.titleSmall) {
+                title()
+            }
+        },
+        supportingContent =
+            subtitle?.let {
+                {
+                    ProvideTextStyle(MaterialTheme.typography.bodySmall) {
+                        it()
+                    }
+                }
+            },
+        trailingContent = {
+            Switch(
+                checked = state.value,
+                onCheckedChange = null,
+                enabled = enabled,
+            )
         },
         colors = lemuroidSettingsColor(enabled),
     )
@@ -74,13 +115,27 @@ fun LemuroidSettingsMenuLink(
     action: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    SettingsMenuLink(
-        enabled = enabled,
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        action = action,
-        onClick = onClick,
+    ListItem(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clickable(enabled = enabled, onClick = onClick),
+        leadingContent = icon,
+        headlineContent = {
+            ProvideTextStyle(MaterialTheme.typography.titleSmall) {
+                title()
+            }
+        },
+        supportingContent =
+            subtitle?.let {
+                {
+                    ProvideTextStyle(MaterialTheme.typography.bodySmall) {
+                        it()
+                    }
+                }
+            },
+        trailingContent = action,
         colors = lemuroidSettingsColor(enabled),
     )
 }
@@ -91,7 +146,7 @@ fun LemuroidSettingsGroup(
     title: @Composable (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface {
+    Surface(color = Color.Transparent) {
         Column(
             modifier = modifier.fillMaxWidth(),
         ) {
@@ -109,14 +164,21 @@ fun LemuroidCardSettingsGroup(
     title: @Composable (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface {
-        Column(
-            modifier =
-                modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp),
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+    ) {
+        ElevatedCard(
+            shape = MaterialTheme.shapes.large,
+            colors =
+                CardDefaults.elevatedCardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ),
+            elevation = CardDefaults.elevatedCardElevation(defaultElevation = 1.dp),
         ) {
-            OutlinedCard {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 if (title != null) {
                     SettingsGroupTitleSmall(title)
                 }
@@ -134,28 +196,46 @@ fun LemuroidSettingsSlider(
     enabled: Boolean,
     valueRange: ClosedFloatingPointRange<Float>,
     title: @Composable () -> Unit,
-    subtitle: @Composable () -> Unit = { },
+    subtitle: @Composable () -> Unit = {},
 ) {
-    val defaultColors = ListItemDefaults.colors()
-    val disabledColors =
-        ListItemDefaults.colors(
-            headlineColor = defaultColors.disabledHeadlineColor,
-            leadingIconColor = defaultColors.disabledLeadingIconColor,
-            trailingIconColor = defaultColors.disabledTrailingIconColor,
-            supportingColor = defaultColors.supportingTextColor.copy(alpha = 0.3f),
+    val contentAlpha = if (enabled) 1f else 0.38f
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                ProvideTextStyle(
+                    MaterialTheme.typography.titleSmall.copy(
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha),
+                    ),
+                ) {
+                    title()
+                }
+                ProvideTextStyle(
+                    MaterialTheme.typography.bodySmall.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
+                    ),
+                ) {
+                    subtitle()
+                }
+            }
+        }
+        Slider(
+            value = state.value.toFloat().coerceIn(valueRange.start, valueRange.endInclusive),
+            onValueChange = { state.value = it.roundToInt() },
+            valueRange = valueRange,
+            steps = steps,
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth(),
         )
-
-    SettingsSlider(
-        modifier = modifier,
-        steps = steps,
-        value = state.value.toFloat(),
-        onValueChange = { state.value = it.roundToInt() },
-        valueRange = valueRange,
-        title = title,
-        subtitle = subtitle,
-        enabled = enabled,
-        colors = if (enabled) defaultColors else disabledColors,
-    )
+    }
 }
 
 @Composable
@@ -165,7 +245,7 @@ private fun SettingsGroupTitleSmall(title: @Composable () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .wrapContentHeight()
-                .padding(16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         val primary = MaterialTheme.colorScheme.primary
@@ -176,16 +256,21 @@ private fun SettingsGroupTitleSmall(title: @Composable () -> Unit) {
 
 @Composable
 private fun lemuroidSettingsColor(enabled: Boolean): ListItemColors {
-    val defaultColors = ListItemDefaults.colors()
+    val defaultColors =
+        ListItemDefaults.colors(
+            containerColor = Color.Transparent,
+            leadingIconColor = MaterialTheme.colorScheme.primary,
+        )
 
     if (enabled) {
         return defaultColors
     }
 
     return ListItemDefaults.colors(
+        containerColor = Color.Transparent,
         headlineColor = defaultColors.disabledHeadlineColor,
         leadingIconColor = defaultColors.disabledLeadingIconColor,
         trailingIconColor = defaultColors.disabledTrailingIconColor,
-        supportingColor = defaultColors.supportingTextColor.copy(alpha = 0.3f),
+        supportingColor = defaultColors.supportingTextColor.copy(alpha = 0.38f),
     )
 }

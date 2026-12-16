@@ -3,14 +3,12 @@ package com.swordfish.lemuroid.app.mobile.feature.main
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.VideogameAsset
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NamedNavArgument
@@ -20,7 +18,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.swordfish.lemuroid.R
+import com.octopus.emulator.R
 
 fun NavGraphBuilder.composable(
     route: MainRoute,
@@ -44,28 +42,39 @@ enum class MainRoute(
         route = "home",
         titleId = R.string.title_home,
     ),
+    COLLECTION(
+        route = "collection",
+        titleId = R.string.title_collection,
+    ),
     FAVORITES(
         route = "favorites",
         titleId = R.string.favorites,
+        parent = HOME,
+        showBottomNavigation = false,
     ),
     SEARCH(
         route = "search",
         titleId = R.string.title_search,
+        parent = COLLECTION,
+        showBottomNavigation = false,
     ),
     SYSTEMS(
         route = "systems/home",
         titleId = R.string.title_systems,
+        parent = COLLECTION,
+        showBottomNavigation = false,
     ),
     SYSTEM_GAMES(
         route = "systems/{metaSystemId}",
         titleId = R.string.title_games,
-        parent = SYSTEMS,
-        listOf(navArgument("metaSystemId") { type = NavType.StringType }),
+        parent = COLLECTION,
+        arguments = listOf(navArgument("metaSystemId") { type = NavType.StringType }),
+        showBottomNavigation = false,
     ),
     SETTINGS(
         route = "settings/home",
         titleId = R.string.title_settings,
-        showBottomNavigation = false,
+        showBottomNavigation = true,
     ),
     SETTINGS_ADVANCED(
         route = "settings/advanced",
@@ -99,15 +108,12 @@ enum class MainRoute(
     ),
     ;
 
-    val root = root()
-
-    private fun root(): MainRoute {
-        return parent?.root() ?: this
-    }
+    val root: MainRoute
+        get() = parent?.root ?: this
 
     companion object {
         fun findByRoute(route: String): MainRoute {
-            return values().first { it.route == route }
+            return entries.firstOrNull { it.route == route } ?: HOME
         }
     }
 }
@@ -118,8 +124,22 @@ enum class MainNavigationRoutes(
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
 ) {
-    HOME(MainRoute.HOME, R.string.title_home, Icons.Filled.Home, Icons.Outlined.Home),
-    FAVORITES(MainRoute.FAVORITES, R.string.favorites, Icons.Filled.Favorite, Icons.Filled.FavoriteBorder),
-    SYSTEMS(MainRoute.SYSTEMS, R.string.title_systems, Icons.Filled.VideogameAsset, Icons.Outlined.VideogameAsset),
-    SEARCH(MainRoute.SEARCH, R.string.title_search, Icons.Filled.Search, Icons.Outlined.Search),
+    HOME(
+        route = MainRoute.HOME,
+        titleId = R.string.title_home,
+        selectedIcon = Icons.Rounded.Home,
+        unselectedIcon = Icons.Outlined.Home,
+    ),
+    COLLECTION(
+        route = MainRoute.COLLECTION,
+        titleId = R.string.title_collection,
+        selectedIcon = Icons.Rounded.SportsEsports,
+        unselectedIcon = Icons.Outlined.SportsEsports,
+    ),
+    SETTINGS(
+        route = MainRoute.SETTINGS,
+        titleId = R.string.title_settings,
+        selectedIcon = Icons.Rounded.Settings,
+        unselectedIcon = Icons.Outlined.Settings,
+    ),
 }

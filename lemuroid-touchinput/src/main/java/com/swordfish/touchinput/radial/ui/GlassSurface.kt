@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
@@ -66,6 +67,8 @@ fun GlassSurface(
     fillColor: Color = Color.White.copy(alpha = 0.15f),
     shadowColor: Color = Color.Black.copy(alpha = 0.3f),
     shadowWidth: Dp = 1.dp,
+    borderColor: Color = Color.Transparent,
+    borderWidth: Dp = 1.25.dp,
     content: @Composable BoxWithConstraintsScope.() -> Unit = { },
 ) {
     BoxWithConstraints(
@@ -73,6 +76,7 @@ fun GlassSurface(
         modifier =
             modifier.drawWithCache {
                 val blurRadiusPx = shadowWidth.toPx()
+                val strokeWidthPx = borderWidth.toPx()
 
                 val expandedWidth = size.width
                 val expandedHeight = size.height
@@ -84,7 +88,6 @@ fun GlassSurface(
                 }
 
                 val expandedSize = Size(expandedWidth, expandedHeight)
-
                 val cornerRadiusPx = minOf(cornerRadius.toPx(), expandedSize.minDimension / 2f)
 
                 val shouldDrawShadow = shadowColor.alpha > 0f && blurRadiusPx > 0f
@@ -105,6 +108,13 @@ fun GlassSurface(
                         null
                     }
 
+                val borderStroke =
+                    if (borderColor.alpha > 0f && strokeWidthPx > 0f) {
+                        Stroke(width = strokeWidthPx)
+                    } else {
+                        null
+                    }
+
                 onDrawWithContent {
                     if (shadowBitmap != null) {
                         val shadowOffset = -Offset(shadowPadding.toFloat(), shadowPadding.toFloat())
@@ -113,10 +123,24 @@ fun GlassSurface(
 
                     drawRoundRect(
                         color = fillColor,
-                        topLeft = Offset(0f, 0f),
+                        topLeft = Offset.Zero,
                         size = expandedSize,
                         cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx),
                     )
+
+                    if (borderStroke != null) {
+                        drawRoundRect(
+                            color = borderColor,
+                            topLeft = Offset(strokeWidthPx / 2f, strokeWidthPx / 2f),
+                            size =
+                                Size(
+                                    (expandedSize.width - strokeWidthPx).coerceAtLeast(0f),
+                                    (expandedSize.height - strokeWidthPx).coerceAtLeast(0f),
+                                ),
+                            cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx),
+                            style = borderStroke,
+                        )
+                    }
 
                     drawContent()
                 }

@@ -6,13 +6,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.swordfish.lemuroid.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.gamemenu.GameMenuActivity
 import com.swordfish.lemuroid.app.shared.coreoptions.CoreOptionsPreferenceHelper
 import com.swordfish.lemuroid.app.shared.coreoptions.LemuroidCoreOption
@@ -31,7 +31,7 @@ fun GameMenuCoreOptionsScreen(
 ) {
     val context = LocalContext.current
 
-    val connectedGamePads by viewModel.connectedGamePads.collectAsState(0)
+    val connectedGamePads by viewModel.connectedGamePads.collectAsStateWithLifecycle(0)
 
     val allOptions =
         remember(gameMenuRequest) {

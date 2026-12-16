@@ -21,6 +21,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -37,7 +39,7 @@ class HomeViewModel(
     private val coresSelection: CoresSelection,
 ) : ViewModel() {
     companion object {
-        const val CAROUSEL_MAX_ITEMS = 10
+        const val CAROUSEL_MAX_ITEMS = 12
         const val DEBOUNCE_TIME = 100L
     }
 
@@ -46,6 +48,7 @@ class HomeViewModel(
         val retrogradeDb: RetrogradeDatabase,
         val coresSelection: CoresSelection,
     ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return HomeViewModel(appContext, retrogradeDb, coresSelection) as T
         }
@@ -64,11 +67,10 @@ class HomeViewModel(
 
     private val microphonePermissionEnabledState = MutableStateFlow(true)
     private val notificationsPermissionEnabledState = MutableStateFlow(true)
-    private val uiStates = MutableStateFlow(UIState())
+    private val _uiState = MutableStateFlow(UIState())
+    val uiState: StateFlow<UIState> = _uiState.asStateFlow()
 
-    fun getViewStates(): Flow<UIState> {
-        return uiStates
-    }
+    fun getViewStates(): StateFlow<UIState> = uiState
 
     fun changeLocalStorageFolder(context: Context) {
         StorageFrameworkPickerLauncher.pickFolder(context)
@@ -143,7 +145,7 @@ class HomeViewModel(
             uiStatesFlow
                 .debounce(DEBOUNCE_TIME)
                 .flowOn(Dispatchers.IO)
-                .collect { uiStates.value = it }
+                .collect { _uiState.value = it }
         }
     }
 

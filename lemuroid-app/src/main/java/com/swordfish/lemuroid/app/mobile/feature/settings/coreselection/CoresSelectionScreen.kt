@@ -7,13 +7,14 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alorma.compose.settings.storage.memory.rememberMemoryIntSettingState
-import com.swordfish.lemuroid.R
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
@@ -25,20 +26,21 @@ fun CoresSelectionScreen(
 ) {
     val applicationContext = LocalContext.current.applicationContext
 
-    val cores = viewModel.getSelectedCores().collectAsState(emptyList()).value
-
-    val indexingInProgress = viewModel.indexingInProgress.collectAsState(false).value
+    val cores by viewModel.getSelectedCores().collectAsStateWithLifecycle(emptyList())
+    val indexingInProgress by viewModel.indexingInProgress.collectAsStateWithLifecycle(false)
 
     LemuroidSettingsPage(modifier = modifier.fillMaxWidth()) {
         ElevatedCard(
+            shape = MaterialTheme.shapes.large,
             colors =
                 CardDefaults.elevatedCardColors(
                     containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 ),
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp),
+                    .padding(horizontal = 16.dp),
         ) {
             Text(
                 modifier = Modifier.padding(16.dp),

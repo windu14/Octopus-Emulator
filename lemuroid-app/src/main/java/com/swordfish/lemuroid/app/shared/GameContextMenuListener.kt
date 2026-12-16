@@ -2,7 +2,7 @@ package com.swordfish.lemuroid.app.shared
 
 import android.view.ContextMenu
 import android.view.View
-import com.swordfish.lemuroid.R
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 class GameContextMenuListener(

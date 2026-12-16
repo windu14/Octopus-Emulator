@@ -2,18 +2,22 @@ package com.swordfish.lemuroid.app.mobile.feature.settings.advanced
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
-import com.swordfish.lemuroid.R
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.main.MainRoute
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
@@ -31,20 +35,15 @@ fun AdvancedSettingsScreen(
     viewModel: AdvancedSettingsViewModel,
     navController: NavHostController,
 ) {
-    val uiState =
-        viewModel.uiState
-            .collectAsState()
-            .value
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LemuroidSettingsPage(
         modifier = modifier.fillMaxSize(),
     ) {
-        if (uiState?.cache == null) {
-            return@LemuroidSettingsPage
-        }
+        val cache = uiState?.cache ?: return@LemuroidSettingsPage
 
         InputSettings()
-        GeneralSettings(uiState.cache, viewModel, navController)
+        GeneralSettings(cache, viewModel, navController)
     }
 }
 
@@ -132,11 +131,18 @@ private fun FactoryResetDialog(
         factoryResetDialogState.value = false
     }
     AlertDialog(
+        shape = MaterialTheme.shapes.large,
         title = { Text(stringResource(id = R.string.reset_settings_warning_message_title)) },
         text = { Text(stringResource(id = R.string.reset_settings_warning_message_description)) },
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
+            Button(
+                shape = MaterialTheme.shapes.medium,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
                 onClick = {
                     viewModel.resetAllSettings()
                     navController.popBackStack(MainRoute.SETTINGS.route, false)

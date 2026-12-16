@@ -1,27 +1,45 @@
 <resources>
-    <string name="title_home">Home</string>
-    <string name="title_search">Search</string>
-    <string name="title_systems">Systems</string>
-    <string name="title_games">Games</string>
-    <string name="title_settings">Settings</string>
-    <string name="recent">Recents</string>
-    <string name="favorites">Favorites</string>
-    <string name="discover">Discover</string>
-    <string name="rescan">Rescan</string>
-    <string name="stop">Stop</string>
-    <string name="none">None</string>
-    <string name="directory">Directory</string>
-    <string name="display_filter">Display filter</string>
-    <string name="roms">ROMs</string>
+    <string name="app_name">Octopus Emulator</string>
+    <string name="title_home">Beranda</string>
+    <string name="title_collection">Koleksi</string>
+    <string name="title_search">Cari</string>
+    <string name="title_systems">Sistem</string>
+    <string name="title_games">Game</string>
+    <string name="title_settings">Pengaturan</string>
+    <string name="recent">Lanjut Main</string>
+    <string name="favorites">Favorit</string>
+    <string name="discover">Jelajahi</string>
+    <string name="rescan">Pindai Ulang</string>
+    <string name="stop">Berhenti</string>
+    <string name="none">Tidak ada</string>
+    <string name="directory">Folder ROM</string>
+    <string name="display_filter">Filter Layar</string>
+    <string name="roms">ROM</string>
     <string name="ok">OK</string>
-    <string name="cancel">Cancel</string>
-    <string name="settings">Settings</string>
-    <string name="save_sync">Save Sync</string>
-    <string name="show_all">Show All</string>
-    <string name="back">Back</string>
-    <string name="close">Close</string>
+    <string name="cancel">Batal</string>
+    <string name="settings">Pengaturan</string>
+    <string name="save_sync">Sinkronisasi</string>
+    <string name="show_all">Lihat Semua</string>
+    <string name="back">Kembali</string>
+    <string name="close">Tutup</string>
 
-    <string name="game_page_search_suggestion">Search games</string>
+    <string name="filter_all">Semua</string>
+    <string name="filter_gba">GBA</string>
+    <string name="filter_nds">NDS</string>
+    <string name="toggle_grid_view">Tampilan Grid</string>
+    <string name="toggle_list_view">Tampilan Daftar</string>
+    <string name="collection_empty_title">Belum ada ROM GBA atau NDS</string>
+    <string name="collection_empty_message">Pilih folder berisi file .gba atau .nds di perangkatmu untuk mulai bermain di Octopus Emulator.</string>
+    <string name="collection_empty_filter_message">Tidak ada game untuk filter atau pencarian ini.</string>
+    <string name="collection_select_folder">Pilih Folder ROM</string>
+    <string name="collection_indexing_label">Memindai koleksi ROM…</string>
+    <string name="collection_quick_actions">Aksi cepat</string>
+    <string name="home_welcome_subtitle">Game Boy Advance &amp; Nintendo DS</string>
+    <string name="game_menu_reset_controls">Reset Posisi</string>
+    <string name="game_menu_done">Selesai</string>
+    <string name="game_menu_edit_controls_hint">Geser atau cubit kontrol sentuh di layar untuk mengatur posisi dan ukuran.</string>
+
+    <string name="game_page_search_suggestion">Cari game GBA &amp; NDS</string>
 
     <string name="settings_category_general">General</string>
     <string name="settings_category_input">Input</string>
@@ -62,7 +80,7 @@
     <string name="settings_bios_category_not_detected">Supported</string>
 
     <string name="settings_title_reset_settings">Factory reset</string>
-    <string name="settings_description_reset_settings">Reset Lemuroid to its factory settings</string>
+    <string name="settings_description_reset_settings">Reset Octopus Emulator to its factory settings</string>
 
     <string name="settings_title_advanced_settings">Advanced settings</string>
     <string name="settings_description_advanced_settings">Display advanced settings</string>
@@ -79,7 +97,7 @@
     <string name="settings_description_enable_device_rumble">When no controller is connected vibrate the device instead</string>
 
     <string name="reset_settings_warning_message_title">Are you sure?</string>
-    <string name="reset_settings_warning_message_description">This will reset Lemuroid to its factory settings. Saves and States will be preserved.</string>
+    <string name="reset_settings_warning_message_description">This will reset Octopus Emulator to its factory settings. Saves and States will be preserved.</string>
 
     <string name="settings_title_save_sync">Cloud saves</string>
     <string name="settings_description_save_sync">Back up and Sync your saves on the cloud</string>
@@ -106,7 +124,7 @@
     <string name="game_context_menu_custom_name_dialog_title">Set custom name</string>
 
     <string name="home_notification_title">Enable notifications</string>
-    <string name="home_notification_message">Lemuroid uses notifications to let you know when a game or operation is running in background.</string>
+    <string name="home_notification_message">Octopus Emulator uses notifications to let you know when a game or operation is running in background.</string>
     <string name="home_notification_action">Enable</string>
 
     <string name="home_microphone_title">Enable microphone</string>
@@ -114,7 +132,7 @@
     <string name="home_microphone_action">Enable</string>
 
     <string name="home_empty_title">Select ROMs directory</string>
-    <string name="home_empty_message">Lemuroid needs to scan a directory containing ROM files.\nThis might take up to a few minutes.</string>
+    <string name="home_empty_message">Octopus Emulator needs to scan a directory containing ROM files.\nThis might take up to a few minutes.</string>
     <string name="home_empty_action">Select Directory</string>
 
     <string name="home_notification_desmume_deprecated_title">DeSmuME is being retired</string>
@@ -160,14 +178,14 @@
     <string name="game_running_notification_message">Make sure to save your progress</string>
 
     <string name="game_loader_error_gl_incompatible">This Core requires an OpenGL ES version which is not supported by your device.</string>
-    <string name="game_loader_error_load_game">Something bad happened while loading your game. Make sure the ROM is supported by Lemuroid and rescan your games.</string>
+    <string name="game_loader_error_load_game">Something bad happened while loading your game. Make sure the ROM is supported by Octopus Emulator and rescan your games.</string>
     <string name="game_loader_error_save">Something bad happened with your save file. If the issue persists, try disabling auto-save.</string>
     <string name="game_loader_error_unsupported_architecture">This Core is not supported by your device.</string>
 
     <string name="game_loader_error_generic">Something bad happened. Try the following:\n
         \n\u2022 Disable auto-save and re-run the game
         \n\u2022 Go into Android settings and clear the app cache
-        \n\u2022 Go into Lemuroid settings and perform a Factory Reset
+        \n\u2022 Go into Octopus Emulator settings and perform a Factory Reset
         \n\nIf none of the above works, it might be possible that this Game/Core is not supported by this device.
     </string>
 
@@ -179,25 +197,10 @@
 
     <string name="system_grid_details">%1$s games</string>
 
-    <string name="tv_folder_picker_title">Select ROMs Directory</string>
-    <string name="tv_folder_picker_action_choose">Select</string>
-    <string name="tv_folder_picker_action_cancel">Cancel</string>
-    <string name="tv_folder_storage_primary">Primary storage</string>
-    <string name="tv_folder_storage_secondary">Secondary storage %1$s</string>
-    <string name="tv_folder_storage_title">Choose storage</string>
-
-    <string name="tv_home_section_favorites">Favorites</string>
-    <string name="tv_home_section_recents">Recent</string>
-    <string name="tv_home_section_systems">Systems</string>
-    <string name="tv_home_section_settings">Settings</string>
-
     <string name="gamepad_binding_update_title">Associate \"RetroPad %1$s\"</string>
     <string name="gamepad_binding_update_description">Press a button on your \"%1$s\"</string>
     <string name="shortcut_binding_update_title">Associate \"Shortcut %1$s\"</string>
     <string name="shortcut_binding_update_description">Press the first, then second button to bind a combo on your \"%1$s\"</string>
-
-    <string name="tv_search_results">Games</string>
-    <string name="tv_game_message_missing_gamepad">Gamepads are required to play. Please connect one.</string>
 
     <string name="game_edit_touch_controls_error_not_visible">Disconnect your pad to edit your touch controls</string>
 
@@ -209,8 +212,8 @@
     <string name="mobile_settings_help">Help</string>
     <string name="mobile_settings_support">Support</string>
     <string name="lemuroid_help_content"><![CDATA[
-        <b>&#8226;How do I use Lemuroid?</b><br/>
-        Copy all your ROMs files into a directory on your device and select it within Lemuroid. This directory is allowed to have subdirectories. After the scan completes you should see your games.<br/><br/>
+        <b>&#8226;How do I use Octopus Emulator?</b><br/>
+        Copy all your ROMs files into a directory on your device and select it within Octopus Emulator. This directory is allowed to have subdirectories. After the scan completes you should see your games.<br/><br/>
         <b>&#8226;Why aren\'t my games detected?</b><br/>
         If your games are compressed, try uncompressing them. If this doesn\'t work try putting ROMs into separate directories, one for each system with the following names: $SYSTEMS.
     ]]></string>
@@ -218,11 +221,11 @@
     <string name="lemuroid_crash_disclamer">It looks like the Libretro core has experienced an unexpected issue. If it\'s persistent please try the following:\n
         \n\u2022 Disable auto-save and re-run the game
         \n\u2022 Go into Android settings and clear the app cache
-        \n\u2022 Go into Lemuroid settings and perform a Factory Reset
+        \n\u2022 Go into Octopus Emulator settings and perform a Factory Reset
         \n\n If none of the above works, it might be possible that this Game/Core is not supported by this device.
     </string>
 
-    <string name="error_message_incompatible_state">This save state is not compatible with the current core version. Please load the latest in-game save or use a previous Lemuroid version.</string>
+    <string name="error_message_incompatible_state">This save state is not compatible with the current core version. Please load the latest in-game save or use a previous Octopus Emulator version.</string>
 
     <string name="shader_filter_names_auto">Auto</string>
     <string name="shader_filter_names_sharp">Sharp</string>

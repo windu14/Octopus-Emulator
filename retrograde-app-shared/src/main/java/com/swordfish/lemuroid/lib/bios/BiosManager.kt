@@ -105,62 +105,6 @@ class BiosManager(private val directoriesManager: DirectoriesManager) {
         private val SUPPORTED_BIOS =
             listOf(
                 Bios(
-                    "scph101.bin",
-                    "6E3735FF4C7DC899EE98981385F6F3D0",
-                    "PS One 4.5 NTSC-U/C",
-                    SystemID.PSX,
-                    "171BDCEC",
-                ),
-                Bios(
-                    "scph7001.bin",
-                    "1E68C231D0896B7EADCAD1D7D8E76129",
-                    "PS Original 4.1 NTSC-U/C",
-                    SystemID.PSX,
-                    "502224B6",
-                ),
-                Bios(
-                    "scph5501.bin",
-                    "490F666E1AFB15B7362B406ED1CEA246",
-                    "PS Original 3.0 NTSC-U/C",
-                    SystemID.PSX,
-                    "8D8CB7E4",
-                ),
-                Bios(
-                    "scph1001.bin",
-                    "924E392ED05558FFDB115408C263DCCF",
-                    "PS Original 2.2 NTSC-U/C",
-                    SystemID.PSX,
-                    "37157331",
-                ),
-                Bios(
-                    "lynxboot.img",
-                    "FCD403DB69F54290B51035D82F835E7B",
-                    "Lynx Boot Image",
-                    SystemID.LYNX,
-                    "0D973C9D",
-                ),
-                Bios(
-                    "bios_CD_E.bin",
-                    "E66FA1DC5820D254611FDCDBA0662372",
-                    "Sega CD E",
-                    SystemID.SEGACD,
-                    "529AC15A",
-                ),
-                Bios(
-                    "bios_CD_J.bin",
-                    "278A9397D192149E84E820AC621A8EDD",
-                    "Sega CD J",
-                    SystemID.SEGACD,
-                    "9D2DA8F2",
-                ),
-                Bios(
-                    "bios_CD_U.bin",
-                    "2EFD74E3232FF260E371B99F84024F7F",
-                    "Sega CD U",
-                    SystemID.SEGACD,
-                    "C6D10268",
-                ),
-                Bios(
                     "bios7.bin",
                     "DF692A80A5B1BC90728BC3DFC76CD948",
                     "Nintendo DS ARM7",
