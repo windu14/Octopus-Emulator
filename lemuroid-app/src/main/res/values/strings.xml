@@ -15,6 +15,11 @@
     <string name="directory">Folder ROM</string>
     <string name="display_filter">Filter Layar</string>
     <string name="roms">ROM</string>
+    <string name="settings_title_download_covers">Unduh Cover Otomatis</string>
+    <string name="settings_description_download_covers">Cari dan perbarui cover resmi untuk semua game GBA &amp; NDS</string>
+    <string name="settings_description_downloading_covers">Sedang mengunduh cover GBA &amp; NDS…</string>
+    <string name="covers_refresh_completed">Berhasil memperbarui %1$d cover game</string>
+    <string name="covers_refresh_none">Semua cover sudah terbaru atau tidak ditemukan</string>
     <string name="ok">OK</string>
     <string name="cancel">Batal</string>
     <string name="settings">Pengaturan</string>

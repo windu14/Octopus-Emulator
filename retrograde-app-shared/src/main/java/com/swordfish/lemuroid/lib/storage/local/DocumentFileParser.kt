@@ -14,6 +14,7 @@ object DocumentFileParser {
     private const val MAX_CHECKED_ENTRIES = 3
     private const val SINGLE_ARCHIVE_THRESHOLD = 0.9
     private const val MAX_SIZE_CRC32 = 1_000_000_000
+    private const val MAX_SIZE_CRC32_WITH_SERIAL = 67_108_864L
 
     fun parseDocumentFile(
         context: Context,
@@ -74,7 +75,9 @@ object DocumentFileParser {
                 ?.let { inputStream -> SerialScanner.extractInfo(baseStorageFile.name, inputStream) }
 
         val crc32 =
-            if (baseStorageFile.size < MAX_SIZE_CRC32 && diskInfo?.serial == null) {
+            if (baseStorageFile.size < MAX_SIZE_CRC32 &&
+                (diskInfo?.serial == null || baseStorageFile.size <= MAX_SIZE_CRC32_WITH_SERIAL)
+            ) {
                 context.contentResolver.openInputStream(baseStorageFile.uri)?.calculateCrc32()
             } else {
                 null

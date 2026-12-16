@@ -49,6 +49,7 @@ import com.swordfish.lemuroid.lib.injection.PerActivity
 import com.swordfish.lemuroid.lib.injection.PerApp
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
 import com.swordfish.lemuroid.lib.library.covers.CustomCoverManager
+import com.swordfish.lemuroid.lib.library.covers.OctopusCoverResolver
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.dao.GameSearchDao
 import com.swordfish.lemuroid.lib.library.db.dao.Migrations
@@ -131,6 +132,11 @@ abstract class LemuroidApplicationModule {
         @Provides
         @PerApp
         @JvmStatic
+        fun octopusCoverResolver(context: Context) = OctopusCoverResolver(context)
+
+        @Provides
+        @PerApp
+        @JvmStatic
         fun libretroDBManager(app: LemuroidApplication) = LibretroDBManager(app)
 
         @Provides
@@ -146,8 +152,10 @@ abstract class LemuroidApplicationModule {
         @Provides
         @PerApp
         @JvmStatic
-        fun gameMetadataProvider(libretroDBManager: LibretroDBManager): GameMetadataProvider =
-            LibretroDBMetadataProvider(libretroDBManager)
+        fun gameMetadataProvider(
+            libretroDBManager: LibretroDBManager,
+            octopusCoverResolver: OctopusCoverResolver,
+        ): GameMetadataProvider = LibretroDBMetadataProvider(libretroDBManager, octopusCoverResolver)
 
         @Provides
         @PerApp
@@ -181,7 +189,15 @@ abstract class LemuroidApplicationModule {
             gameMetadataProvider: Lazy<GameMetadataProvider>,
             biosManager: BiosManager,
             customCoverManager: CustomCoverManager,
-        ) = LemuroidLibrary(db, storageProviderRegistry, gameMetadataProvider, biosManager, customCoverManager)
+            octopusCoverResolver: OctopusCoverResolver,
+        ) = LemuroidLibrary(
+            db,
+            storageProviderRegistry,
+            gameMetadataProvider,
+            biosManager,
+            customCoverManager,
+            octopusCoverResolver,
+        )
 
         @Provides
         @PerApp

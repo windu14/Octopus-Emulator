@@ -35,6 +35,8 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
 
         setForegroundAsync(foregroundInfo)
 
+        com.swordfish.lemuroid.app.shared.covers.ThrottleFailedThumbnailsInterceptor.clear()
+
         val result =
             withContext(Dispatchers.IO) {
                 kotlin.runCatching {

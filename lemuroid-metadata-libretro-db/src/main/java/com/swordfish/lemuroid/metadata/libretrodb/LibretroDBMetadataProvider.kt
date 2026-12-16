@@ -3,6 +3,7 @@ package com.swordfish.lemuroid.metadata.libretrodb
 import com.swordfish.lemuroid.common.kotlin.filterNullable
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemID
+import com.swordfish.lemuroid.lib.library.covers.OctopusCoverResolver
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadata
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadataProvider
 import com.swordfish.lemuroid.lib.storage.StorageFile
@@ -12,12 +13,10 @@ import com.swordfish.lemuroid.metadata.libretrodb.db.entity.LibretroRom
 import timber.log.Timber
 import java.util.Locale
 
-class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
-    GameMetadataProvider {
-    companion object {
-        private val THUMB_REPLACE = Regex("[&*/:`<>?\\\\|]")
-    }
-
+class LibretroDBMetadataProvider(
+    private val ovgdbManager: LibretroDBManager,
+    private val octopusCoverResolver: OctopusCoverResolver,
+) : GameMetadataProvider {
     private val sortedSystemIds: List<String> by lazy {
         SystemID.values()
             .map { it.dbname }
@@ -29,31 +28,52 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
 
         Timber.d("Looking metadata for file: $storageFile")
 
-        val metadata =
-            runCatching {
-                findByCRC(storageFile, db)
-                    ?: findBySerial(storageFile, db)
-                    ?: findByFilename(db, storageFile)
-                    ?: findByPathAndFilename(db, storageFile)
-                    ?: findByUniqueExtension(storageFile)
-                    ?: findByKnownSystem(storageFile)
-                    ?: findByPathAndSupportedExtension(storageFile)
-            }.getOrElse {
-                Timber.e("Error in retrieving $storageFile metadata: $it... Skipping.")
+        val dbMetadata =
+            if (db != null) {
+                runCatching {
+                    findByCRC(storageFile, db)
+                        ?: findBySerial(storageFile, db)
+                        ?: findByFilename(db, storageFile)
+                        ?: findByPathAndFilename(db, storageFile)
+                }.onFailure {
+                    Timber.w(it, "Local LibretroDB lookup failed for ${storageFile.name}; falling back.")
+                }.getOrNull()
+            } else {
                 null
             }
+
+        val metadata =
+            dbMetadata
+                ?: runCatching {
+                    findByUniqueExtension(storageFile)
+                        ?: findByKnownSystem(storageFile)
+                        ?: findByPathAndSupportedExtension(storageFile)
+                }.getOrElse {
+                    Timber.e(it, "Error in retrieving $storageFile metadata... Skipping.")
+                    null
+                }
 
         metadata?.let { Timber.d("Metadata retrieved for item: $it") }
 
         return metadata
     }
 
-    private fun convertToGameMetadata(rom: LibretroRom): GameMetadata? {
+    private suspend fun convertToGameMetadata(
+        rom: LibretroRom,
+        storageFile: StorageFile,
+    ): GameMetadata? {
         val system = extractGameSystem(rom) ?: return null
+        val coverUrl =
+            octopusCoverResolver.resolveCoverUrl(
+                system = system,
+                titleCandidates = listOfNotNull(rom.name, storageFile.extensionlessName),
+                serial = storageFile.serial ?: rom.serial,
+                canonicalDbName = rom.name,
+            )
         return GameMetadata(
             name = rom.name,
             romName = rom.romName,
-            thumbnail = computeCoverUrl(system, rom.name),
+            thumbnail = coverUrl,
             system = rom.system,
             developer = rom.developer,
         )
@@ -65,7 +85,7 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
     ): GameMetadata? {
         return db.gameDao().findByFileName(file.name)
             .filterNullable { extractGameSystem(it)?.scanOptions?.scanByFilename == true }
-            ?.let { convertToGameMetadata(it) }
+            ?.let { convertToGameMetadata(it, file) }
     }
 
     private suspend fun findByPathAndFilename(
@@ -77,10 +97,10 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
             .filterNullable { rom ->
                 extractGameSystem(rom)?.let { parentContainsSystem(file.path, it.id.dbname) } == true
             }
-            ?.let { convertToGameMetadata(it) }
+            ?.let { convertToGameMetadata(it, file) }
     }
 
-    private fun findByPathAndSupportedExtension(file: StorageFile): GameMetadata? {
+    private suspend fun findByPathAndSupportedExtension(file: StorageFile): GameMetadata? {
         val system =
             sortedSystemIds
                 .filter { parentContainsSystem(file.path, it) }
@@ -88,15 +108,7 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
                 .filter { it.scanOptions.scanByPathAndSupportedExtensions }
                 .firstOrNull { it.supportedExtensions.contains(file.extension) }
 
-        return system?.let {
-            GameMetadata(
-                name = file.extensionlessName,
-                romName = file.name,
-                thumbnail = null,
-                system = it.id.dbname,
-                developer = null,
-            )
-        }
+        return system?.let { buildFallbackMetadata(file, it) }
     }
 
     private fun parentContainsSystem(
@@ -112,65 +124,66 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
     ): GameMetadata? {
         if (file.crc == null || file.crc == "0") return null
         return file.crc?.let { crc32 -> db.gameDao().findByCRC(crc32) }
-            ?.let { convertToGameMetadata(it) }
+            ?.let { convertToGameMetadata(it, file) }
     }
 
     private suspend fun findBySerial(
         file: StorageFile,
         db: LibretroDatabase,
     ): GameMetadata? {
-        if (file.serial == null) return null
-        return db.gameDao().findBySerial(file.serial!!)
-            ?.let { convertToGameMetadata(it) }
+        val serial = file.serial ?: return null
+        val exactMatch = db.gameDao().findBySerial(serial)
+        if (exactMatch != null) {
+            return convertToGameMetadata(exactMatch, file)
+        }
+
+        val systemDbName =
+            file.systemID?.dbname
+                ?: GameSystem.findByUniqueFileExtension(file.extension)?.id?.dbname
+                ?: return null
+
+        return db.gameDao().findBySerialLike("%$serial%", systemDbName)
+            ?.let { convertToGameMetadata(it, file) }
     }
 
-    private fun findByKnownSystem(file: StorageFile): GameMetadata? {
+    private suspend fun findByKnownSystem(file: StorageFile): GameMetadata? {
         val systemID = file.systemID ?: return null
-
-        return GameMetadata(
-            name = file.extensionlessName,
-            romName = file.name,
-            thumbnail = null,
-            system = systemID.dbname,
-            developer = null,
-        )
+        val system = GameSystem.findByIdOrNull(systemID.dbname) ?: return null
+        return buildFallbackMetadata(file, system)
     }
 
-    private fun findByUniqueExtension(file: StorageFile): GameMetadata? {
+    private suspend fun findByUniqueExtension(file: StorageFile): GameMetadata? {
         val system = GameSystem.findByUniqueFileExtension(file.extension)
 
         if (system?.scanOptions?.scanByUniqueExtension == false) {
             return null
         }
 
-        return system?.let {
-            GameMetadata(
-                name = file.extensionlessName,
-                romName = file.name,
-                thumbnail = null,
-                system = it.id.dbname,
-                developer = null,
+        return system?.let { buildFallbackMetadata(file, it) }
+    }
+
+    private suspend fun buildFallbackMetadata(
+        file: StorageFile,
+        system: GameSystem,
+    ): GameMetadata {
+        val coverUrl =
+            octopusCoverResolver.resolveCoverUrl(
+                system = system,
+                titleCandidates = listOf(file.extensionlessName, file.name),
+                serial = file.serial,
             )
-        }
+
+        return GameMetadata(
+            name = file.extensionlessName,
+            romName = file.name,
+            thumbnail = coverUrl,
+            system = system.id.dbname,
+            developer = null,
+        )
     }
 
     private fun extractGameSystem(rom: LibretroRom): GameSystem? {
         val systemId = rom.system ?: return null
         return GameSystem.findByIdOrNull(systemId)
-    }
-
-    private fun computeCoverUrl(
-        system: GameSystem,
-        name: String?,
-    ): String? {
-        if (name == null) {
-            return null
-        }
-
-        val systemName = system.libretroFullName
-        val imageType = "Named_Boxarts"
-        val thumbGameName = name.replace(THUMB_REPLACE, "_")
-
-        return "http://thumbnails.libretro.com/$systemName/$imageType/$thumbGameName.png"
     }
 }

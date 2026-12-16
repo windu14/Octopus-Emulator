@@ -76,6 +76,7 @@ import com.swordfish.lemuroid.lib.android.RetrogradeComponentActivity
 import com.swordfish.lemuroid.lib.bios.BiosManager
 import com.swordfish.lemuroid.lib.core.CoresSelection
 import com.swordfish.lemuroid.lib.injection.PerActivity
+import com.swordfish.lemuroid.lib.library.LemuroidLibrary
 import com.swordfish.lemuroid.lib.library.MetaSystemID
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.covers.CustomCoverManager
@@ -115,6 +116,9 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
     @Inject
     lateinit var inputDeviceManager: InputDeviceManager
 
+    @Inject
+    lateinit var lemuroidLibrary: LemuroidLibrary
+
     private val reviewManager = ReviewManager()
 
     private val mainViewModel: MainViewModel by viewModels {
@@ -131,6 +135,10 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
         GlobalScope.safeLaunch {
             reviewManager.initialize(applicationContext)
+        }
+
+        GlobalScope.safeLaunch {
+            lemuroidLibrary.refreshMissingCovers(forceRefresh = false)
         }
 
         setContent {
@@ -323,6 +331,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                             SettingsViewModel.Factory(
                                                 applicationContext,
                                                 settingsInteractor,
+                                                lemuroidLibrary,
                                                 saveSyncManager,
                                                 FlowSharedPreferences(
                                                     SharedPreferencesHelper.getLegacySharedPreferences(

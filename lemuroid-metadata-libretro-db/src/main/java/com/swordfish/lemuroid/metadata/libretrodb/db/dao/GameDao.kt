@@ -17,4 +17,10 @@ interface GameDao {
 
     @Query("SELECT * FROM games WHERE serial = :serial LIMIT 1")
     suspend fun findBySerial(serial: String): LibretroRom?
+
+    @Query("SELECT * FROM games WHERE serial LIKE :serialPattern AND system = :system LIMIT 1")
+    suspend fun findBySerialLike(
+        serialPattern: String,
+        system: String,
+    ): LibretroRom?
 }

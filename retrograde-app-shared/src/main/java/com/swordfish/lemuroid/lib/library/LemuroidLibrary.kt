@@ -19,9 +19,11 @@
 
 package com.swordfish.lemuroid.lib.library
 
+import android.net.Uri
 import com.swordfish.lemuroid.common.coroutines.batchWithSizeAndTime
 import com.swordfish.lemuroid.lib.bios.BiosManager
 import com.swordfish.lemuroid.lib.library.covers.CustomCoverManager
+import com.swordfish.lemuroid.lib.library.covers.OctopusCoverResolver
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.entity.DataFile
 import com.swordfish.lemuroid.lib.library.db.entity.Game
@@ -33,7 +35,9 @@ import com.swordfish.lemuroid.lib.storage.RomFiles
 import com.swordfish.lemuroid.lib.storage.StorageFile
 import com.swordfish.lemuroid.lib.storage.StorageProvider
 import com.swordfish.lemuroid.lib.storage.StorageProviderRegistry
+import com.swordfish.lemuroid.lib.storage.scanner.SerialScanner
 import dagger.Lazy
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
@@ -43,7 +47,9 @@ import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.util.zip.ZipInputStream
 
 class LemuroidLibrary(
     private val retrogradedb: RetrogradeDatabase,
@@ -51,6 +57,7 @@ class LemuroidLibrary(
     private val gameMetadataProvider: Lazy<GameMetadataProvider>,
     private val biosManager: BiosManager,
     private val customCoverManager: CustomCoverManager,
+    private val octopusCoverResolver: OctopusCoverResolver,
 ) {
     suspend fun indexLibrary() {
         val startedAtMs = System.currentTimeMillis()
@@ -66,6 +73,31 @@ class LemuroidLibrary(
         val executionTime = System.currentTimeMillis() - startedAtMs
         Timber.i("Library indexing completed in: $executionTime ms")
     }
+
+    /**
+     * Automatically resolves and saves HTTPS cover URLs for GBA & NDS games
+     * that currently lack a cover or still have legacy cleartext HTTP URLs.
+     */
+    suspend fun refreshMissingCovers(forceRefresh: Boolean = false): Int =
+        withContext(Dispatchers.IO) {
+            val games = retrogradedb.gameDao().selectAll()
+            val candidates =
+                games.filter { game ->
+                    game.customCoverUri == null &&
+                        (forceRefresh || needsCoverResolution(game))
+                }
+
+            var updatedCount = 0
+            for (game in candidates) {
+                val resolvedUrl = resolveCoverForExistingGame(game) ?: continue
+                if (resolvedUrl != game.coverFrontUrl) {
+                    retrogradedb.gameDao().update(game.copy(coverFrontUrl = resolvedUrl))
+                    updatedCount++
+                }
+            }
+            Timber.i("Auto-cover refresh completed: updated $updatedCount / ${candidates.size} games")
+            updatedCount
+        }
 
     @OptIn(FlowPreview::class)
     private suspend fun indexProviders(startedAtMs: Long) {
@@ -97,7 +129,7 @@ class LemuroidLibrary(
         val entries = batch.map { fetchEntriesFromDatabase(it) }
 
         val existingEntries = entries.filterIsInstance<ScanEntry.GameFile>()
-        handleExistingEntries(existingEntries, startedAtMs)
+        handleExistingEntries(existingEntries, provider, startedAtMs)
 
         val newEntries =
             entries.filterIsInstance<ScanEntry.File>()
@@ -123,26 +155,98 @@ class LemuroidLibrary(
         }
     }
 
-    private fun handleExistingEntries(
+    private suspend fun handleExistingEntries(
         entries: List<ScanEntry.GameFile>,
+        provider: StorageProvider,
         startedAtMs: Long,
     ) {
-        updateGames(entries, startedAtMs)
+        updateGames(entries, provider, startedAtMs)
         updateDataFiles(entries, startedAtMs)
     }
 
-    private fun updateGames(
+    private suspend fun updateGames(
         entries: List<ScanEntry.GameFile>,
+        provider: StorageProvider,
         startedAtMs: Long,
     ) {
         val updatedGames =
-            entries
-                .map { it.game.copy(lastIndexedAt = startedAtMs) }
+            entries.map { entry ->
+                val game = entry.game
+                val refreshedCoverUrl =
+                    if (game.customCoverUri == null && needsCoverResolution(game)) {
+                        resolveCoverForExistingGame(game, provider) ?: game.coverFrontUrl
+                    } else {
+                        game.coverFrontUrl
+                    }
+                game.copy(
+                    coverFrontUrl = refreshedCoverUrl,
+                    lastIndexedAt = startedAtMs,
+                )
+            }
 
         updatedGames
             .forEach { Timber.d("Updating game: $it") }
 
         retrogradedb.gameDao().update(updatedGames)
+    }
+
+    private fun needsCoverResolution(game: Game): Boolean {
+        val url = game.coverFrontUrl
+        return url.isNullOrBlank() || url.startsWith("http://", ignoreCase = true)
+    }
+
+    private suspend fun resolveCoverForExistingGame(
+        game: Game,
+        providerOverride: StorageProvider? = null,
+    ): String? {
+        val system = GameSystem.findByIdOrNull(game.systemId) ?: return null
+        val serial = extractSerialFromGameRom(game, providerOverride)
+        val candidates =
+            listOfNotNull(
+                game.title,
+                game.fileName,
+            ).distinct()
+
+        return runCatching {
+            octopusCoverResolver.resolveCoverUrl(
+                system = system,
+                titleCandidates = candidates,
+                serial = serial,
+            )
+        }.onFailure {
+            Timber.w(it, "Failed to resolve cover for existing game ${game.title}")
+        }.getOrNull()
+    }
+
+    private fun extractSerialFromGameRom(
+        game: Game,
+        providerOverride: StorageProvider? = null,
+    ): String? {
+        return runCatching {
+            val provider = providerOverride ?: storageProviderRegistry.get().getProvider(game)
+            val uri = Uri.parse(game.fileUri)
+            provider.getInputStream(uri)?.use { stream ->
+                val isZip =
+                    game.fileUri.endsWith(".zip", ignoreCase = true) ||
+                        game.fileName.endsWith(".zip", ignoreCase = true)
+                if (isZip) {
+                    ZipInputStream(stream).use { zis ->
+                        var entry = zis.nextEntry
+                        while (entry != null) {
+                            if (!entry.isDirectory &&
+                                (entry.name.endsWith(".gba", true) || entry.name.endsWith(".nds", true))
+                            ) {
+                                return@use SerialScanner.extractInfo(entry.name, zis).serial
+                            }
+                            entry = zis.nextEntry
+                        }
+                        null
+                    }
+                } else {
+                    SerialScanner.extractInfo(game.fileName, stream).serial
+                }
+            }
+        }.getOrNull()
     }
 
     private fun updateDataFiles(

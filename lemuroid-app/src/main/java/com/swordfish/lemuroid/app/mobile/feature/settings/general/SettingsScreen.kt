@@ -35,13 +35,16 @@ fun SettingsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle(SettingsViewModel.State())
     val scanInProgress by viewModel.directoryScanInProgress.collectAsStateWithLifecycle(false)
     val indexingInProgress by viewModel.indexingInProgress.collectAsStateWithLifecycle(false)
+    val isRefreshingCovers by viewModel.isRefreshingCovers.collectAsStateWithLifecycle()
 
     LemuroidSettingsPage(modifier = modifier) {
         RomsSettings(
             state = state,
             onChangeFolder = { viewModel.changeLocalStorageFolder() },
+            onRefreshCovers = { viewModel.refreshCovers() },
             indexingInProgress = indexingInProgress,
             scanInProgress = scanInProgress,
+            isRefreshingCovers = isRefreshingCovers,
         )
         GeneralSettings()
         InputSettings(navController = navController)
@@ -186,8 +189,10 @@ private fun GeneralSettings() {
 private fun RomsSettings(
     state: SettingsViewModel.State,
     onChangeFolder: () -> Unit,
+    onRefreshCovers: () -> Unit,
     indexingInProgress: Boolean,
     scanInProgress: Boolean,
+    isRefreshingCovers: Boolean,
 ) {
     val context = LocalContext.current
 
@@ -220,5 +225,23 @@ private fun RomsSettings(
                 enabled = !indexingInProgress,
             )
         }
+        LemuroidSettingsMenuLink(
+            title = { Text(text = stringResource(id = R.string.settings_title_download_covers)) },
+            subtitle = {
+                Text(
+                    text =
+                        stringResource(
+                            id =
+                                if (isRefreshingCovers) {
+                                    R.string.settings_description_downloading_covers
+                                } else {
+                                    R.string.settings_description_download_covers
+                                },
+                        ),
+                )
+            },
+            onClick = onRefreshCovers,
+            enabled = !indexingInProgress && !isRefreshingCovers,
+        )
     }
 }
