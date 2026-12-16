@@ -1,6 +1,9 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.general
 
+import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +28,7 @@ import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 import com.swordfish.lemuroid.app.utils.android.settings.indexPreferenceState
 import com.swordfish.lemuroid.app.utils.android.settings.intPreferenceState
 import com.swordfish.lemuroid.app.utils.android.stringListResource
+import timber.log.Timber
 
 @Composable
 fun SettingsScreen(
@@ -32,10 +36,37 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     navController: NavController,
 ) {
+    val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle(SettingsViewModel.State())
     val scanInProgress by viewModel.directoryScanInProgress.collectAsStateWithLifecycle(false)
     val indexingInProgress by viewModel.indexingInProgress.collectAsStateWithLifecycle(false)
     val isRefreshingCovers by viewModel.isRefreshingCovers.collectAsStateWithLifecycle()
+    val themeSettings by viewModel.themeSettings.collectAsStateWithLifecycle()
+    val shaderUiState by viewModel.shaderUiState.collectAsStateWithLifecycle()
+
+    val shaderFolderLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.OpenDocumentTree(),
+        ) { treeUri: Uri? ->
+            if (treeUri != null) {
+                runCatching {
+                    val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    context.contentResolver.takePersistableUriPermission(treeUri, flags)
+                }.onFailure { error ->
+                    Timber.w(error, "Unable to persist shader folder URI permission")
+                }
+                viewModel.onShaderFolderSelected(treeUri)
+            }
+        }
+
+    val importGlslLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.OpenDocument(),
+        ) { documentUri: Uri? ->
+            if (documentUri != null) {
+                viewModel.onImportGlslFile(documentUri)
+            }
+        }
 
     LemuroidSettingsPage(modifier = modifier) {
         RomsSettings(
@@ -46,7 +77,21 @@ fun SettingsScreen(
             scanInProgress = scanInProgress,
             isRefreshingCovers = isRefreshingCovers,
         )
-        GeneralSettings()
+        AppearanceSettingsSection(
+            themeSettings = themeSettings,
+            onSelectThemeMode = viewModel::setThemeMode,
+            onToggleDarkModeQuick = viewModel::setDarkModeQuickToggle,
+            onToggleDynamicColor = viewModel::setDynamicColor,
+        )
+        GeneralSettings(
+            shaderUiState = shaderUiState,
+            customShaderDisplayName = viewModel::resolveCustomShaderLabel,
+            onSelectShaderFilter = viewModel::selectShaderFilter,
+            onPickShaderFolder = { shaderFolderLauncher.launch(null) },
+            onImportGlslFile = { importGlslLauncher.launch(arrayOf("*/*")) },
+            onResetShaderFolder = viewModel::resetShaderFolderToDefault,
+            onRefreshShaders = viewModel::refreshShaders,
+        )
         InputSettings(navController = navController)
         MiscSettings(
             indexingInProgress = indexingInProgress,
@@ -127,7 +172,15 @@ private fun InputSettings(navController: NavController) {
 }
 
 @Composable
-private fun GeneralSettings() {
+private fun GeneralSettings(
+    shaderUiState: SettingsViewModel.ShaderUiState,
+    customShaderDisplayName: (String) -> String,
+    onSelectShaderFilter: (String) -> Unit,
+    onPickShaderFolder: () -> Unit,
+    onImportGlslFile: () -> Unit,
+    onResetShaderFolder: () -> Unit,
+    onRefreshShaders: () -> Unit,
+) {
     val hdMode = booleanPreferenceState(R.string.pref_key_hd_mode, false)
     val immersiveMode = booleanPreferenceState(R.string.pref_key_enable_immersive_mode, false)
 
@@ -161,16 +214,15 @@ private fun GeneralSettings() {
             title = { Text(text = stringResource(R.string.settings_title_hd_quality)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_hd_quality)) },
         )
-        LemuroidSettingsList(
+        ShaderFilterSettingsSection(
             enabled = !hdMode.value,
-            state =
-                indexPreferenceState(
-                    R.string.pref_key_shader_filter,
-                    "auto",
-                    stringListResource(R.array.pref_key_shader_filter_values).toList(),
-                ),
-            title = { Text(text = stringResource(id = R.string.display_filter)) },
-            items = stringListResource(R.array.pref_key_shader_filter_display_names),
+            shaderUiState = shaderUiState,
+            customShaderDisplayName = customShaderDisplayName,
+            onSelectFilter = onSelectShaderFilter,
+            onPickShaderFolder = onPickShaderFolder,
+            onImportGlslFile = onImportGlslFile,
+            onResetShaderFolder = onResetShaderFolder,
+            onRefreshShaders = onRefreshShaders,
         )
         LemuroidSettingsList(
             state =

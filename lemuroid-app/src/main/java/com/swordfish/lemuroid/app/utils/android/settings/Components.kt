@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -48,7 +49,8 @@ fun LemuroidSettingsPage(
                     .fillMaxWidth()
                     .widthIn(max = 720.dp)
                     .verticalScroll(rememberScrollState())
-                    .padding(top = 12.dp, bottom = 24.dp),
+                    .navigationBarsPadding()
+                    .padding(top = 12.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             content()

@@ -8,6 +8,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.google.android.material.color.DynamicColors
 import com.swordfish.lemuroid.app.shared.covers.CoverUtils
+import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
 import com.swordfish.lemuroid.app.shared.startup.GameProcessInitializer
 import com.swordfish.lemuroid.app.shared.startup.MainProcessInitializer
 import com.swordfish.lemuroid.app.utils.android.isMainProcess
@@ -22,6 +23,9 @@ class LemuroidApplication : DaggerApplication(), HasWorkerInjector, ImageLoaderF
     @Inject
     lateinit var workerInjector: DispatchingAndroidInjector<ListenableWorker>
 
+    @Inject
+    lateinit var customShaderManager: CustomShaderManager
+
     @SuppressLint("CheckResult")
     override fun onCreate() {
         super.onCreate()
@@ -34,6 +38,10 @@ class LemuroidApplication : DaggerApplication(), HasWorkerInjector, ImageLoaderF
             }
 
         AppInitializer.getInstance(this).initializeComponent(initializeComponent)
+
+        if (isMainProcess()) {
+            customShaderManager.ensureDefaultShaderFolderExists()
+        }
 
         DynamicColors.applyToActivitiesIfAvailable(this)
     }

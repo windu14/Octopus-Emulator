@@ -254,4 +254,36 @@
     <string name="tilt_configuration_buttons_l1_r1">L1 - R1</string>
     <string name="tilt_configuration_buttons_l2_r2">L2 - R2</string>
 
+    <string name="settings_category_appearance">Tampilan &amp; Tema</string>
+    <string name="settings_title_theme_mode">Mode Tema</string>
+    <string name="settings_description_theme_mode">Pilih tampilan mengikuti sistem, terang, atau gelap</string>
+    <string name="theme_mode_system">Sistem</string>
+    <string name="theme_mode_light">Terang</string>
+    <string name="theme_mode_dark">Gelap</string>
+    <string name="settings_title_dark_mode_quick">Mode Gelap</string>
+    <string name="settings_description_dark_mode_quick">Alihkan cepat antara mode gelap dan terang</string>
+    <string name="settings_title_dynamic_color">Dynamic Color (Material You)</string>
+    <string name="settings_description_dynamic_color">Gunakan warna wallpaper perangkat; matikan untuk palet Bioluminescent Deep Ocean</string>
+
+    <string name="settings_title_shader_filter">Filter / Shader Layar</string>
+    <string name="shader_section_builtin">Filter Bawaan</string>
+    <string name="shader_section_custom">Custom Shader (.glsl)</string>
+    <string name="shader_folder_label">Folder Shader Aktif</string>
+    <string name="shader_folder_default_badge">Folder Default</string>
+    <string name="shader_folder_custom_badge">Folder Kustom (SAF)</string>
+    <string name="shader_pick_folder">Pilih Folder Shader</string>
+    <string name="shader_import_glsl">Impor .glsl</string>
+    <string name="shader_reset_folder">Reset ke Default</string>
+    <string name="shader_refresh_list">Pindai Ulang Shader</string>
+    <string name="shader_empty_custom_title">Belum ada shader .glsl</string>
+    <string name="shader_empty_custom_message">Tambahkan file .glsl lewat tombol Impor .glsl atau pilih folder berisi shader custom.</string>
+    <string name="shader_scanning_label">Memindai file .glsl…</string>
+    <string name="shader_import_success">Shader %1$s berhasil diimpor</string>
+    <string name="shader_import_error">Gagal mengimpor file shader .glsl</string>
+    <string name="shader_folder_updated">Folder shader berhasil diperbarui</string>
+    <string name="shader_valid_badge">GLSL Valid</string>
+    <string name="shader_invalid_badge">Format GLSL</string>
+    <string name="shader_custom_fallback_note">Catatan: LibretroDroid 0.14.0 belum mengekspos API ShaderConfig.Custom publik; shader kustom divalidasi dan fallback aman ke filter default saat dijalankan.</string>
+    <string name="shader_selected_custom_prefix">Custom: %1$s</string>
+
 </resources>

@@ -2,9 +2,11 @@ package com.swordfish.lemuroid.app.shared.game
 
 import android.content.Context
 import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
+import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
 import com.swordfish.lemuroid.app.utils.android.getGLSLVersion
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemID
+import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.libretrodroid.ShaderConfig
 import timber.log.Timber
 
@@ -27,6 +29,8 @@ object ShaderChooser {
             }
         return when {
             hdMode -> getHDShaderForSystem(system, hdModeQuality)
+            CustomShaderManager.isCustomShaderValue(screenFilter) ->
+                resolveCustomShaderSafely(context, screenFilter, system)
             else ->
                 when (screenFilter) {
                     "crt" -> ShaderConfig.CRT
@@ -35,6 +39,39 @@ object ShaderChooser {
                     "sharp" -> ShaderConfig.Sharp
                     else -> getDefaultShaderForSystem(system)
                 }
+        }
+    }
+
+    private fun resolveCustomShaderSafely(
+        context: Context,
+        screenFilter: String,
+        system: GameSystem,
+    ): ShaderConfig {
+        return runCatching {
+            val shaderManager =
+                CustomShaderManager(
+                    context = context.applicationContext,
+                    sharedPreferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext),
+                )
+            val parsed = shaderManager.parseSinglePassGlsl(screenFilter)
+            if (parsed == null) {
+                Timber.w(
+                    "Custom GLSL shader %s could not be parsed; falling back to default shader",
+                    screenFilter,
+                )
+            } else {
+                Timber.w(
+                    "Validated custom GLSL shader (%d vertex chars, %d fragment chars), " +
+                        "but LibretroDroid 0.14.0 has no public ShaderConfig.Custom API; " +
+                        "falling back safely to default shader",
+                    parsed.vertexSource.length,
+                    parsed.fragmentSource.length,
+                )
+            }
+            getDefaultShaderForSystem(system)
+        }.getOrElse { error ->
+            Timber.e(error, "Error while resolving custom GLSL shader; falling back to default")
+            getDefaultShaderForSystem(system)
         }
     }
 
