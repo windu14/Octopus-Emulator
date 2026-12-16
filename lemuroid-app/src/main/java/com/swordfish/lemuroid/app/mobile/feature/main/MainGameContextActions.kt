@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AppShortcut
 import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -45,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.octopus.emulator.R
@@ -61,6 +63,7 @@ fun MainGameContextActions(
     shortcutSupported: Boolean,
     onGamePlay: (Game) -> Unit,
     onGameRestart: (Game) -> Unit,
+    onManageCheats: (Game) -> Unit,
     onFavoriteToggle: (Game, Boolean) -> Unit,
     onCreateShortcut: (Game) -> Unit,
     onSetCustomName: (Game, String) -> Unit,
@@ -91,6 +94,7 @@ fun MainGameContextActions(
                 onGamePlay = onGamePlay,
                 selectedGameState = selectedGameState,
                 onGameRestart = onGameRestart,
+                onManageCheats = onManageCheats,
                 onFavoriteToggle = onFavoriteToggle,
                 shortcutSupported = shortcutSupported,
                 onCreateShortcut = onCreateShortcut,
@@ -109,6 +113,7 @@ private fun ContextActionContent(
     onGamePlay: (Game) -> Unit,
     selectedGameState: MutableState<Game?>,
     onGameRestart: (Game) -> Unit,
+    onManageCheats: (Game) -> Unit,
     onFavoriteToggle: (Game, Boolean) -> Unit,
     shortcutSupported: Boolean,
     onCreateShortcut: (Game) -> Unit,
@@ -165,6 +170,15 @@ private fun ContextActionContent(
             onClick = {
                 onGameRestart(selectedGame)
                 selectedGameState.value = null
+            },
+        )
+        ContextActionEntry(
+            modifier = Modifier.testTag("game_context_menu_manage_cheats"),
+            label = stringResource(id = R.string.game_context_menu_manage_cheats),
+            icon = Icons.Rounded.Code,
+            onClick = {
+                selectedGameState.value = null
+                onManageCheats(selectedGame)
             },
         )
 

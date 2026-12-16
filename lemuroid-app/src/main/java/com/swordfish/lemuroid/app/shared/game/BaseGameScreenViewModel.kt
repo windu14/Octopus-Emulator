@@ -13,6 +13,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.swordfish.lemuroid.app.mobile.feature.game.GameService
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
+import com.swordfish.lemuroid.app.shared.cheats.CheatEntry
+import com.swordfish.lemuroid.app.shared.cheats.CheatRepository
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelInput
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelRetroGameView
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelSaves
@@ -41,6 +43,8 @@ import gg.padkit.inputstate.InputState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -128,6 +132,10 @@ class BaseGameScreenViewModel(
             sideEffects,
             viewModelScope,
         )
+    val currentGame: Game = game
+    private val cheatRepository = CheatRepository(appContext)
+    private val cheatsSheetVisible = MutableStateFlow(false)
+
     private val saves =
         GameViewModelSaves(
             appContext,
@@ -140,6 +148,7 @@ class BaseGameScreenViewModel(
             statesManager,
             statesPreviewManager,
             sideEffects,
+            onStateLoaded = { applyActiveCheats() },
         )
 
     val loadingState = MutableStateFlow(false)
@@ -183,11 +192,29 @@ class BaseGameScreenViewModel(
     ): GLRetroView {
         val (gameData, result) = retroGameView.createRetroView(context, lifecycle)
         viewModelScope.launch {
-            gameData.quickSaveData?.let {
-                saves.restoreAutoSaveAsync(it)
+            val quickSaveData = gameData.quickSaveData
+            if (quickSaveData != null) {
+                saves.restoreAutoSaveAsync(quickSaveData)
+            } else {
+                retroGameView.waitGLEvent<GLRetroView.GLRetroEvents.FrameRendered>()
             }
+            applyActiveCheats()
         }
         return result
+    }
+
+    fun isCheatsSheetShown(): StateFlow<Boolean> = cheatsSheetVisible.asStateFlow()
+
+    fun showCheatsSheet(show: Boolean) {
+        cheatsSheetVisible.value = show
+    }
+
+    fun applyActiveCheats(cheatsOverride: List<CheatEntry>? = null) {
+        viewModelScope.launch {
+            val retroView = retroGameView.retroGameView ?: return@launch
+            val cheats = cheatsOverride ?: cheatRepository.loadCheats(currentGame)
+            CheatRepository.applyActiveCheats(retroView, cheats)
+        }
     }
 
     suspend fun loadGame(
@@ -279,6 +306,7 @@ class BaseGameScreenViewModel(
             try {
                 delay(appContext.longAnimationDuration().toLong())
                 retroGameView.retroGameViewFlow().reset()
+                applyActiveCheats()
             } catch (e: Throwable) {
                 Timber.e(e, "Error in reset")
             }

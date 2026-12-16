@@ -44,6 +44,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.fredporciuncula.flow.preferences.FlowSharedPreferences
 import com.octopus.emulator.R
+import com.swordfish.lemuroid.app.mobile.feature.cheats.CheatManagerBottomSheet
 import com.swordfish.lemuroid.app.mobile.feature.collection.CollectionScreen
 import com.swordfish.lemuroid.app.mobile.feature.collection.CollectionViewModel
 import com.swordfish.lemuroid.app.mobile.feature.favorites.FavoritesScreen
@@ -206,6 +207,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             }
 
             val selectedGameState = remember { mutableStateOf<Game?>(null) }
+            val cheatManagerGameState = remember { mutableStateOf<Game?>(null) }
 
             val onGameLongClick = { game: Game ->
                 selectedGameState.value = game
@@ -465,6 +467,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 shortcutSupported = gameInteractor.supportShortcuts(),
                 onGamePlay = { gameInteractor.onGamePlay(it) },
                 onGameRestart = { gameInteractor.onGameRestart(it) },
+                onManageCheats = { cheatManagerGameState.value = it },
                 onFavoriteToggle = { game: Game, isFavorite: Boolean ->
                     gameInteractor.onFavoriteToggle(game, isFavorite)
                 },
@@ -474,6 +477,14 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 onSetCustomCoverUri = { game, uri -> gameInteractor.onSetCustomCoverUri(game, uri) },
                 onClearCustomCoverUri = { game -> gameInteractor.onClearCustomCoverUri(game) },
             )
+
+            cheatManagerGameState.value?.let { cheatGame ->
+                CheatManagerBottomSheet(
+                    game = cheatGame,
+                    isLiveInGame = false,
+                    onDismiss = { cheatManagerGameState.value = null },
+                )
+            }
 
             if (infoDialogDisplayed.value) {
                 val message =

@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.mobile.feature.gamemenu
 
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -22,7 +24,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -33,6 +41,7 @@ import com.alorma.compose.settings.storage.memory.rememberMemoryIntSettingState
 import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.gamemenu.tilt.TiltConfigurationMenuEntry
 import com.swordfish.lemuroid.app.shared.GameMenuContract
+import com.swordfish.lemuroid.app.shared.cheats.CheatRepository
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsSwitch
@@ -44,6 +53,14 @@ fun GameMenuHomeScreen(
     gameMenuRequest: GameMenuActivity.GameMenuRequest,
     onResult: KFunction1<Intent.() -> Unit, Unit>,
 ) {
+    val context = LocalContext.current
+    val cheatRepository = remember(context) { CheatRepository(context) }
+    var activeCheatsCount by remember(gameMenuRequest.game.id) { mutableIntStateOf(0) }
+
+    LaunchedEffect(gameMenuRequest.game.id, gameMenuRequest.game.fileName) {
+        activeCheatsCount = cheatRepository.loadCheats(gameMenuRequest.game).count { it.enabled }
+    }
+
     Column(
         modifier =
             Modifier
@@ -97,6 +114,34 @@ fun GameMenuHomeScreen(
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 color = MaterialTheme.colorScheme.outlineVariant,
+            )
+        }
+
+        Box(
+            modifier = Modifier.testTag("game_menu_cheats_button"),
+        ) {
+            LemuroidSettingsMenuLink(
+                title = { Text(text = stringResource(id = R.string.game_menu_cheats)) },
+                subtitle =
+                    if (activeCheatsCount > 0) {
+                        {
+                            Text(
+                                text = stringResource(id = R.string.game_menu_cheats_active_count, activeCheatsCount),
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                icon = {
+                    Icon(
+                        imageVector = Icons.Rounded.Code,
+                        contentDescription = stringResource(id = R.string.game_menu_cheats),
+                    )
+                },
+                onClick = {
+                    onResult { putExtra(GameMenuContract.RESULT_OPEN_CHEATS, true) }
+                },
             )
         }
 

@@ -51,7 +51,9 @@ subprojects {
     afterEvaluate {
         if (hasProperty("android")) {
             // BaseExtension is common parent for application, library and test modules
-            apply(plugin = "org.jlleitschuh.gradle.ktlint")
+            if (name != "libretrodroid") {
+                apply(plugin = "org.jlleitschuh.gradle.ktlint")
+            }
 
             extensions.configure(BaseExtension::class.java) {
                 compileSdkVersion(deps.android.compileSdkVersion)

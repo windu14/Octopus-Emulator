@@ -283,7 +283,41 @@
     <string name="shader_folder_updated">Folder shader berhasil diperbarui</string>
     <string name="shader_valid_badge">GLSL Valid</string>
     <string name="shader_invalid_badge">Format GLSL</string>
-    <string name="shader_custom_fallback_note">Catatan: LibretroDroid 0.14.0 belum mengekspos API ShaderConfig.Custom publik; shader kustom divalidasi dan fallback aman ke filter default saat dijalankan.</string>
+    <string name="shader_custom_fallback_note">Shader .glsl kustom dikompilasi langsung ke OpenGL ES via bridge native Octopus; jika kompilasi gagal, otomatis fallback aman ke shader Default.</string>
     <string name="shader_selected_custom_prefix">Custom: %1$s</string>
+
+    <string name="game_menu_cheats">Cheat</string>
+    <string name="game_menu_cheats_active_count">%1$d cheat aktif</string>
+    <string name="game_context_menu_manage_cheats">Kelola Cheat</string>
+    <string name="cheats_sheet_title">Manajer Cheat</string>
+    <string name="cheats_summary_count">%1$d tersimpan • %2$d aktif</string>
+    <string name="cheats_active_badge">%1$d Aktif</string>
+    <string name="cheats_applied_live_badge">Aktif Langsung</string>
+    <string name="cheats_filter_all">Semua</string>
+    <string name="cheats_filter_active">Aktif</string>
+    <string name="cheats_disable_all">Matikan Semua</string>
+    <string name="cheats_add_button">Tambah Cheat</string>
+    <string name="cheats_slot_label">Slot %1$d</string>
+    <string name="cheats_status_active">Aktif</string>
+    <string name="cheats_status_inactive">Nonaktif</string>
+    <string name="cheats_edit_action">Ubah cheat</string>
+    <string name="cheats_delete_action">Hapus cheat</string>
+    <string name="cheats_toggle_action">Aktifkan atau nonaktifkan cheat %1$s</string>
+    <string name="cheats_empty_title">Belum ada kode cheat</string>
+    <string name="cheats_empty_message">Tambahkan kode cheat GameShark, Action Replay, atau CodeBreaker untuk game GBA &amp; NDS ini.</string>
+    <string name="cheats_empty_active_title">Tidak ada cheat yang aktif</string>
+    <string name="cheats_empty_active_message">Aktifkan sakelar pada salah satu slot cheat di filter Semua.</string>
+    <string name="cheats_form_add_title">Tambah Cheat Baru</string>
+    <string name="cheats_form_edit_title">Ubah Cheat</string>
+    <string name="cheats_form_slot_label">Nomor Slot</string>
+    <string name="cheats_form_slot_decrease">Kurangi nomor slot</string>
+    <string name="cheats_form_slot_increase">Tambah nomor slot</string>
+    <string name="cheats_form_name_label">Nama Cheat</string>
+    <string name="cheats_form_name_placeholder">Contoh: Uang Tak Terbatas</string>
+    <string name="cheats_form_code_label">Kode Cheat</string>
+    <string name="cheats_form_code_placeholder">82025840 0044\n82025842 0001</string>
+    <string name="cheats_form_code_helper">Baris baru otomatis dinormalisasi menjadi \'+\' mengikuti standar retro_cheat_set mGBA/NDS.</string>
+    <string name="cheats_form_save_and_activate">Simpan &amp; Aktifkan</string>
+    <string name="cheats_form_validation_error">Nama dan kode cheat wajib diisi.</string>
 
 </resources>

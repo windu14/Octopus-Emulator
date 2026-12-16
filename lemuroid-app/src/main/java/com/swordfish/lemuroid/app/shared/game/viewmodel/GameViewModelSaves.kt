@@ -31,6 +31,7 @@ class GameViewModelSaves(
     private val statesManager: StatesManager,
     private val statesPreviewManager: StatesPreviewManager,
     private val sideEffects: GameViewModelSideEffects,
+    private val onStateLoaded: () -> Unit = {},
 ) {
     private var currentQuickSave: SaveState? = null
 
@@ -58,6 +59,8 @@ class GameViewModelSaves(
 
                 if (!loaded) {
                     sideEffects.showToast(appContext.getString(R.string.game_toast_load_state_failed))
+                } else {
+                    onStateLoaded()
                 }
             }
         } catch (e: Throwable) {
@@ -164,7 +167,10 @@ class GameViewModelSaves(
     }
 
     fun loadQuickSave() {
-        loadSaveState(currentQuickSave ?: return)
-        sideEffects.showToast(appContext.getString(R.string.game_toast_quick_save_loaded))
+        val loaded = loadSaveState(currentQuickSave ?: return)
+        if (loaded) {
+            onStateLoaded()
+            sideEffects.showToast(appContext.getString(R.string.game_toast_quick_save_loaded))
+        }
     }
 }

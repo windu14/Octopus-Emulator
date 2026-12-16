@@ -55,6 +55,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.swordfish.lemuroid.app.mobile.feature.cheats.CheatManagerBottomSheet
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
 import com.swordfish.lemuroid.app.shared.game.BaseGameScreenViewModel
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelTouchControls.Companion.MENU_LOADING_ANIMATION_MILLIS
@@ -241,6 +242,18 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 ) {
                     ContainedLoadingIndicator()
                 }
+            }
+
+            val showCheatsSheet by viewModel.isCheatsSheetShown().collectAsStateWithLifecycle()
+            if (showCheatsSheet) {
+                CheatManagerBottomSheet(
+                    game = viewModel.currentGame,
+                    isLiveInGame = true,
+                    onDismiss = { viewModel.showCheatsSheet(false) },
+                    onCheatsChanged = { updatedCheats ->
+                        viewModel.applyActiveCheats(updatedCheats)
+                    },
+                )
             }
         }
     }

@@ -411,6 +411,9 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 val tiltConfig = data.serializable<TiltConfiguration>(GameMenuContract.RESULT_CHANGE_TILT_CONFIG)
                 baseGameScreenViewModel.changeTiltConfiguration(tiltConfig!!)
             }
+            if (data?.getBooleanExtra(GameMenuContract.RESULT_OPEN_CHEATS, false) == true) {
+                baseGameScreenViewModel.showCheatsSheet(true)
+            }
         }
     }
 

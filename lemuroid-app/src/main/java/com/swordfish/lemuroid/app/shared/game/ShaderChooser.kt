@@ -56,22 +56,25 @@ object ShaderChooser {
             val parsed = shaderManager.parseSinglePassGlsl(screenFilter)
             if (parsed == null) {
                 Timber.w(
-                    "Custom GLSL shader %s could not be parsed; falling back to default shader",
+                    "Custom GLSL shader %s could not be parsed for %s; falling back to Default shader",
                     screenFilter,
+                    system.id,
                 )
+                ShaderConfig.Default
             } else {
-                Timber.w(
-                    "Validated custom GLSL shader (%d vertex chars, %d fragment chars), " +
-                        "but LibretroDroid 0.14.0 has no public ShaderConfig.Custom API; " +
-                        "falling back safely to default shader",
+                Timber.i(
+                    "Applying custom GLSL shader via native bridge (%d vertex chars, %d fragment chars)",
                     parsed.vertexSource.length,
                     parsed.fragmentSource.length,
                 )
+                ShaderConfig.Custom(
+                    vertexSource = parsed.vertexSource,
+                    fragmentSource = parsed.fragmentSource,
+                )
             }
-            getDefaultShaderForSystem(system)
         }.getOrElse { error ->
-            Timber.e(error, "Error while resolving custom GLSL shader; falling back to default")
-            getDefaultShaderForSystem(system)
+            Timber.e(error, "Error while resolving custom GLSL shader; falling back to Default shader")
+            ShaderConfig.Default
         }
     }
 
