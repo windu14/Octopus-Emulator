@@ -152,10 +152,8 @@ abstract class LemuroidApplicationModule {
         @Provides
         @PerApp
         @JvmStatic
-        fun gameMetadataProvider(
-            libretroDBManager: LibretroDBManager,
-            octopusCoverResolver: OctopusCoverResolver,
-        ): GameMetadataProvider = LibretroDBMetadataProvider(libretroDBManager, octopusCoverResolver)
+        fun gameMetadataProvider(libretroDBManager: LibretroDBManager): GameMetadataProvider =
+            LibretroDBMetadataProvider(libretroDBManager)
 
         @Provides
         @PerApp

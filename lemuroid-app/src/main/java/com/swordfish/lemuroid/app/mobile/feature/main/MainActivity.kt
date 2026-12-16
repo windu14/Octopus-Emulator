@@ -67,6 +67,7 @@ import com.swordfish.lemuroid.app.shared.GameInteractor
 import com.swordfish.lemuroid.app.shared.game.BaseGameActivity
 import com.swordfish.lemuroid.app.shared.game.GameLauncher
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
+import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.app.shared.main.BusyActivity
 import com.swordfish.lemuroid.app.shared.main.GameLaunchTaskHandler
 import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
@@ -137,9 +138,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             reviewManager.initialize(applicationContext)
         }
 
-        GlobalScope.safeLaunch {
-            lemuroidLibrary.refreshMissingCovers(forceRefresh = false)
-        }
+        LibraryIndexScheduler.scheduleCoverDownload(applicationContext)
 
         setContent {
             val windowSizeClass = calculateWindowSizeClass(this)

@@ -49,6 +49,7 @@ class LibraryIndexWork(context: Context, workerParams: WorkerParameters) :
         }
 
         LibraryIndexScheduler.scheduleCoreUpdate(applicationContext)
+        LibraryIndexScheduler.scheduleCoverDownload(applicationContext)
 
         return Result.success()
     }

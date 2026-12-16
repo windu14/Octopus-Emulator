@@ -7,26 +7,74 @@ import com.swordfish.lemuroid.lib.storage.BaseStorageFile
 import com.swordfish.lemuroid.lib.storage.StorageFile
 import com.swordfish.lemuroid.lib.storage.scanner.SerialScanner
 import timber.log.Timber
+import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
 object DocumentFileParser {
     private const val MAX_CHECKED_ENTRIES = 3
     private const val SINGLE_ARCHIVE_THRESHOLD = 0.9
-    private const val MAX_SIZE_CRC32 = 1_000_000_000
-    private const val MAX_SIZE_CRC32_WITH_SERIAL = 67_108_864L
+    private const val MAX_SIZE_BIOS_CRC32 = 4L * 1024L * 1024L
+
+    private val SUPPORTED_ROM_EXTENSIONS = setOf("gba", "nds")
+    private val BIOS_EXTENSIONS = setOf("bin", "rom")
 
     fun parseDocumentFile(
         context: Context,
         baseStorageFile: BaseStorageFile,
     ): StorageFile {
-        return if (baseStorageFile.extension == "zip") {
-            Timber.d("Detected zip file. ${baseStorageFile.name}")
-            parseZipFile(context, baseStorageFile)
-        } else {
-            Timber.d("Detected standard file. ${baseStorageFile.name}")
-            parseStandardFile(context, baseStorageFile)
+        val ext = baseStorageFile.extension.lowercase(Locale.US)
+        return when {
+            ext == "zip" -> {
+                Timber.d("Detected zip file. ${baseStorageFile.name}")
+                parseZipFile(context, baseStorageFile)
+            }
+            ext in SUPPORTED_ROM_EXTENSIONS -> {
+                Timber.d("Detected GBA/NDS ROM file. ${baseStorageFile.name}")
+                parseRomFileFast(context, baseStorageFile)
+            }
+            ext in BIOS_EXTENSIONS && baseStorageFile.size <= MAX_SIZE_BIOS_CRC32 -> {
+                Timber.d("Detected small BIOS candidate file. ${baseStorageFile.name}")
+                parseStandardFile(context, baseStorageFile)
+            }
+            else -> {
+                // Skip opening streams or hashing unrelated files (saves, images, videos, etc.)
+                StorageFile(
+                    name = baseStorageFile.name,
+                    size = baseStorageFile.size,
+                    crc = null,
+                    serial = null,
+                    uri = baseStorageFile.uri,
+                    path = baseStorageFile.uri.path,
+                    systemID = null,
+                )
+            }
         }
+    }
+
+    /**
+     * Reads only the 512-byte cartridge header (under 1ms) instead of hashing tens/hundreds of MB
+     * over SAF ContentResolver.
+     */
+    private fun parseRomFileFast(
+        context: Context,
+        baseStorageFile: BaseStorageFile,
+    ): StorageFile {
+        val diskInfo =
+            runCatching {
+                context.contentResolver.openInputStream(baseStorageFile.uri)
+                    ?.use { inputStream -> SerialScanner.extractInfo(baseStorageFile.name, inputStream) }
+            }.getOrNull()
+
+        return StorageFile(
+            name = baseStorageFile.name,
+            size = baseStorageFile.size,
+            crc = null,
+            serial = diskInfo?.serial,
+            uri = baseStorageFile.uri,
+            path = baseStorageFile.uri.path,
+            systemID = diskInfo?.systemID,
+        )
     }
 
     private fun parseZipFile(
@@ -40,8 +88,16 @@ object DocumentFileParser {
                 Timber.d("Handing zip file as compressed game: ${baseStorageFile.name}")
                 parseCompressedGame(baseStorageFile, gameEntry, it)
             } else {
-                Timber.d("Handing zip file as standard: ${baseStorageFile.name}")
-                parseStandardFile(context, baseStorageFile)
+                Timber.d("Handing zip file as non-game archive: ${baseStorageFile.name}")
+                StorageFile(
+                    name = baseStorageFile.name,
+                    size = baseStorageFile.size,
+                    crc = null,
+                    serial = null,
+                    uri = baseStorageFile.uri,
+                    path = baseStorageFile.uri.path,
+                    systemID = null,
+                )
             }
         }
     }
@@ -70,29 +126,23 @@ object DocumentFileParser {
         context: Context,
         baseStorageFile: BaseStorageFile,
     ): StorageFile {
-        val diskInfo =
-            context.contentResolver.openInputStream(baseStorageFile.uri)
-                ?.let { inputStream -> SerialScanner.extractInfo(baseStorageFile.name, inputStream) }
-
         val crc32 =
-            if (baseStorageFile.size < MAX_SIZE_CRC32 &&
-                (diskInfo?.serial == null || baseStorageFile.size <= MAX_SIZE_CRC32_WITH_SERIAL)
-            ) {
-                context.contentResolver.openInputStream(baseStorageFile.uri)?.calculateCrc32()
+            if (baseStorageFile.size <= MAX_SIZE_BIOS_CRC32) {
+                context.contentResolver.openInputStream(baseStorageFile.uri)?.use { it.calculateCrc32() }
             } else {
                 null
             }
 
-        Timber.d("Parsed standard file: $baseStorageFile")
+        Timber.d("Parsed BIOS candidate file: $baseStorageFile")
 
         return StorageFile(
             baseStorageFile.name,
             baseStorageFile.size,
             crc32,
-            diskInfo?.serial,
+            null,
             baseStorageFile.uri,
             baseStorageFile.uri.path,
-            diskInfo?.systemID,
+            null,
         )
     }
 

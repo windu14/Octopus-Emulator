@@ -29,8 +29,9 @@ import java.util.concurrent.TimeUnit
 class OctopusCoverResolver(private val appContext: Context) {
     private val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(8, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(4, TimeUnit.SECONDS)
+            .readTimeout(6, TimeUnit.SECONDS)
+            .callTimeout(10, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
             .build()
@@ -75,7 +76,22 @@ class OctopusCoverResolver(private val appContext: Context) {
                 resolveNdsGameTdbCover(serial)?.let { return@withContext it }
             }
 
-            // 3. Match against the cached official Libretro Named_Boxarts catalog for GBA / NDS
+            // 3. Fast-path: if the filename already looks like a No-Intro title with region tag,
+            // verify the direct Libretro HTTPS URL in a single HEAD (~100ms) before fetching any directory index
+            val cleanedPrimary =
+                titleCandidates
+                    .map { cleanCandidateName(it) }
+                    .firstOrNull { it.isNotBlank() }
+
+            if (cleanedPrimary != null && REGION_TAG_REGEX.containsMatchIn(cleanedPrimary)) {
+                val directUrl = buildLibretroBoxartUrl(system, cleanedPrimary)
+                if (checkImageExists(directUrl)) {
+                    Timber.d("Resolved cover via fast direct HEAD: $directUrl")
+                    return@withContext directUrl
+                }
+            }
+
+            // 4. Match against the disk-cached official Libretro Named_Boxarts catalog for GBA / NDS
             val index = getOrLoadIndex(system.id)
             if (index != null) {
                 val matchedFileName = findBestMatchInIndex(index, titleCandidates, preferredRegion)
@@ -84,10 +100,9 @@ class OctopusCoverResolver(private val appContext: Context) {
                 }
             }
 
-            // 4. Offline / no-index fallback: if filename already looks like a No-Intro title with region tag
-            val primaryCandidate = titleCandidates.firstOrNull { it.isNotBlank() } ?: return@withContext null
-            if (REGION_TAG_REGEX.containsMatchIn(primaryCandidate)) {
-                return@withContext buildLibretroBoxartUrl(system, primaryCandidate)
+            // 5. Offline / no-index fallback: if filename already has a region tag, return clean HTTPS URL
+            if (cleanedPrimary != null && REGION_TAG_REGEX.containsMatchIn(cleanedPrimary)) {
+                return@withContext buildLibretroBoxartUrl(system, cleanedPrimary)
             }
 
             null
@@ -99,20 +114,14 @@ class OctopusCoverResolver(private val appContext: Context) {
             return cached.ifEmpty { null }
         }
 
-        val languages = gameTdbRegionOrder(code[3])
+        // Keep checks minimal (max 3 fast HEAD requests) so cover resolution stays snappy
+        val languages = gameTdbRegionOrder(code[3]).take(3)
         for (lang in languages) {
-            val candidates =
-                listOf(
-                    "https://art.gametdb.com/ds/coverM/$lang/$code.jpg",
-                    "https://art.gametdb.com/ds/cover/$lang/$code.jpg",
-                    "https://art.gametdb.com/ds/coverS/$lang/$code.png",
-                )
-            for (url in candidates) {
-                if (checkImageExists(url)) {
-                    gameTdbCache[code] = url
-                    Timber.d("Resolved NDS cover via GameTDB ($code): $url")
-                    return url
-                }
+            val url = "https://art.gametdb.com/ds/coverM/$lang/$code.jpg"
+            if (checkImageExists(url)) {
+                gameTdbCache[code] = url
+                Timber.d("Resolved NDS cover via GameTDB ($code): $url")
+                return url
             }
         }
 

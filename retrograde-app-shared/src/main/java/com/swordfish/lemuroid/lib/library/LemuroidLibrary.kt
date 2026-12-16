@@ -39,6 +39,9 @@ import com.swordfish.lemuroid.lib.storage.scanner.SerialScanner
 import dagger.Lazy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.collect
@@ -47,8 +50,12 @@ import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipInputStream
 
 class LemuroidLibrary(
@@ -75,8 +82,9 @@ class LemuroidLibrary(
     }
 
     /**
-     * Automatically resolves and saves HTTPS cover URLs for GBA & NDS games
+     * Asynchronously resolves and saves HTTPS cover URLs for GBA & NDS games
      * that currently lack a cover or still have legacy cleartext HTTP URLs.
+     * Runs independently from [indexLibrary] so ROM scanning stays instantaneous.
      */
     suspend fun refreshMissingCovers(forceRefresh: Boolean = false): Int =
         withContext(Dispatchers.IO) {
@@ -87,16 +95,28 @@ class LemuroidLibrary(
                         (forceRefresh || needsCoverResolution(game))
                 }
 
-            var updatedCount = 0
-            for (game in candidates) {
-                val resolvedUrl = resolveCoverForExistingGame(game) ?: continue
-                if (resolvedUrl != game.coverFrontUrl) {
-                    retrogradedb.gameDao().update(game.copy(coverFrontUrl = resolvedUrl))
-                    updatedCount++
-                }
+            if (candidates.isEmpty()) return@withContext 0
+
+            val updatedCount = AtomicInteger(0)
+            val semaphore = Semaphore(MAX_CONCURRENT_COVER_LOOKUPS)
+
+            coroutineScope {
+                candidates.map { game ->
+                    async {
+                        semaphore.withPermit {
+                            val resolvedUrl = resolveCoverForExistingGame(game) ?: return@withPermit
+                            if (resolvedUrl != game.coverFrontUrl) {
+                                retrogradedb.gameDao().update(game.copy(coverFrontUrl = resolvedUrl))
+                                updatedCount.incrementAndGet()
+                            }
+                        }
+                    }
+                }.awaitAll()
             }
-            Timber.i("Auto-cover refresh completed: updated $updatedCount / ${candidates.size} games")
-            updatedCount
+
+            val totalUpdated = updatedCount.get()
+            Timber.i("Auto-cover refresh completed: updated $totalUpdated / ${candidates.size} games")
+            totalUpdated
         }
 
     @OptIn(FlowPreview::class)
@@ -129,7 +149,7 @@ class LemuroidLibrary(
         val entries = batch.map { fetchEntriesFromDatabase(it) }
 
         val existingEntries = entries.filterIsInstance<ScanEntry.GameFile>()
-        handleExistingEntries(existingEntries, provider, startedAtMs)
+        handleExistingEntries(existingEntries, startedAtMs)
 
         val newEntries =
             entries.filterIsInstance<ScanEntry.File>()
@@ -155,34 +175,21 @@ class LemuroidLibrary(
         }
     }
 
-    private suspend fun handleExistingEntries(
+    private fun handleExistingEntries(
         entries: List<ScanEntry.GameFile>,
-        provider: StorageProvider,
         startedAtMs: Long,
     ) {
-        updateGames(entries, provider, startedAtMs)
+        updateGames(entries, startedAtMs)
         updateDataFiles(entries, startedAtMs)
     }
 
-    private suspend fun updateGames(
+    private fun updateGames(
         entries: List<ScanEntry.GameFile>,
-        provider: StorageProvider,
         startedAtMs: Long,
     ) {
         val updatedGames =
-            entries.map { entry ->
-                val game = entry.game
-                val refreshedCoverUrl =
-                    if (game.customCoverUri == null && needsCoverResolution(game)) {
-                        resolveCoverForExistingGame(game, provider) ?: game.coverFrontUrl
-                    } else {
-                        game.coverFrontUrl
-                    }
-                game.copy(
-                    coverFrontUrl = refreshedCoverUrl,
-                    lastIndexedAt = startedAtMs,
-                )
-            }
+            entries
+                .map { it.game.copy(lastIndexedAt = startedAtMs) }
 
         updatedGames
             .forEach { Timber.d("Updating game: $it") }
@@ -195,12 +202,9 @@ class LemuroidLibrary(
         return url.isNullOrBlank() || url.startsWith("http://", ignoreCase = true)
     }
 
-    private suspend fun resolveCoverForExistingGame(
-        game: Game,
-        providerOverride: StorageProvider? = null,
-    ): String? {
+    private suspend fun resolveCoverForExistingGame(game: Game): String? {
         val system = GameSystem.findByIdOrNull(game.systemId) ?: return null
-        val serial = extractSerialFromGameRom(game, providerOverride)
+        val serial = extractSerialFromGameRom(game)
         val candidates =
             listOfNotNull(
                 game.title,
@@ -218,12 +222,9 @@ class LemuroidLibrary(
         }.getOrNull()
     }
 
-    private fun extractSerialFromGameRom(
-        game: Game,
-        providerOverride: StorageProvider? = null,
-    ): String? {
+    private fun extractSerialFromGameRom(game: Game): String? {
         return runCatching {
-            val provider = providerOverride ?: storageProviderRegistry.get().getProvider(game)
+            val provider = storageProviderRegistry.get().getProvider(game)
             val uri = Uri.parse(game.fileUri)
             provider.getInputStream(uri)?.use { stream ->
                 val isZip =
@@ -325,14 +326,21 @@ class LemuroidLibrary(
         files: List<BaseStorageFile>,
         startedAtMs: Long,
     ) {
-        files.forEach { baseStorageFile ->
-            val storageFile = safeStorageFile(provider, baseStorageFile)
-            val inputStream = storageFile?.uri?.let { provider.getInputStream(it) }
-
-            if (storageFile != null && inputStream != null) {
-                biosManager.tryAddBiosAfter(storageFile, inputStream, startedAtMs)
+        files
+            .filter { baseStorageFile ->
+                val ext = baseStorageFile.extension.lowercase(Locale.US)
+                ext in BIOS_CANDIDATE_EXTENSIONS && baseStorageFile.size <= MAX_BIOS_FILE_SIZE
             }
-        }
+            .forEach { baseStorageFile ->
+                val storageFile = safeStorageFile(provider, baseStorageFile)
+                val inputStream = storageFile?.uri?.let { provider.getInputStream(it) }
+
+                if (storageFile != null && inputStream != null) {
+                    inputStream.use { stream ->
+                        biosManager.tryAddBiosAfter(storageFile, stream, startedAtMs)
+                    }
+                }
+            }
     }
 
     private suspend fun buildEntryFromMetadata(
@@ -448,5 +456,8 @@ class LemuroidLibrary(
         // We batch database updates to avoid unnecessary UI updates.
         const val MAX_BUFFER_SIZE = 200
         const val MAX_TIME = 5000
+        private const val MAX_CONCURRENT_COVER_LOOKUPS = 4
+        private const val MAX_BIOS_FILE_SIZE = 4L * 1024L * 1024L
+        private val BIOS_CANDIDATE_EXTENSIONS = setOf("bin", "rom")
     }
 }
