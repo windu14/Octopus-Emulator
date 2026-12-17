@@ -4,7 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +17,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import kotlin.math.max
 import kotlin.math.min
@@ -173,80 +176,145 @@ class GamepadSkinManager(
     ): SkinImportResult =
         withContext(Dispatchers.IO) {
             val normalizedId = normalizeSystemId(systemId)
-            runCatching {
-                val resolver = appContext.contentResolver
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                resolver.openInputStream(sourceUri)?.use { input ->
-                    BitmapFactory.decodeStream(input, null, bounds)
-                } ?: return@withContext SkinImportResult.Failure("Tidak dapat membuka file gambar.")
-
-                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                    return@withContext SkinImportResult.Failure("Format gambar tidak didukung atau rusak.")
-                }
-
-                val metrics = appContext.resources.displayMetrics
-                val maxEdgePx =
-                    max(metrics.widthPixels, metrics.heightPixels)
-                        .coerceIn(1280, MAX_SKIN_EDGE_PX)
-                val sampleSize = computeInSampleSize(bounds.outWidth, bounds.outHeight, maxEdgePx)
-
-                val decodeOptions =
-                    BitmapFactory.Options().apply {
-                        inSampleSize = sampleSize
-                        inPreferredConfig = Bitmap.Config.ARGB_8888
-                    }
-                val bitmap =
-                    resolver.openInputStream(sourceUri)?.use { input ->
-                        BitmapFactory.decodeStream(input, null, decodeOptions)
-                    } ?: return@withContext SkinImportResult.Failure("Gagal membaca bitmap gambar skin.")
-
-                try {
-                    val dir = skinsDir
-                    if (!dir.exists()) dir.mkdirs()
-
-                    // Remove any previous file for this system before writing new one
-                    getConfig(normalizedId).imagePath?.let { oldPath ->
-                        runCatching { File(oldPath).delete() }
+            val tempFile = File(appContext.cacheDir, "skin_import_${System.currentTimeMillis()}.tmp")
+            try {
+                runCatching {
+                    val copiedBytes = copyUriToFile(sourceUri, tempFile)
+                    if (copiedBytes <= 0L) {
+                        return@withContext SkinImportResult.Failure("Tidak dapat membuka file gambar.")
                     }
 
-                    val analysis = analyzeSkinBitmap(bitmap, normalizedId)
-                    val hasAlpha = bitmap.hasAlpha() || analysis.isTransparentCutout
-                    val ext = if (hasAlpha) "png" else "jpg"
-                    val targetFile = File(dir, "${normalizedId}_skin_${System.currentTimeMillis()}.$ext")
-                    FileOutputStream(targetFile).use { fos ->
-                        val format =
-                            if (hasAlpha) {
-                                Bitmap.CompressFormat.PNG
-                            } else {
-                                Bitmap.CompressFormat.JPEG
-                            }
-                        val quality = if (hasAlpha) 100 else 92
-                        bitmap.compress(format, quality, fos)
-                    }
+                    val metrics = appContext.resources.displayMetrics
+                    val maxEdgePx =
+                        max(metrics.widthPixels, metrics.heightPixels)
+                            .coerceIn(1280, MAX_SKIN_EDGE_PX)
 
-                    val updated =
-                        updateConfig(normalizedId) { current ->
-                            current.copy(
-                                controlStyle = GamepadControlStyle.CUSTOM_SKIN,
-                                imagePath = targetFile.absolutePath,
-                                imageWidth = bitmap.width,
-                                imageHeight = bitmap.height,
-                                topFillColorArgb = analysis.topFillColorArgb,
-                                bottomFillColorArgb = analysis.bottomFillColorArgb,
-                                isTransparentCutout = analysis.isTransparentCutout,
-                                screenBox = analysis.suggestedScreenBox.sanitized(),
-                                buttons = GamepadSkinPresets.defaultButtons(normalizedId),
-                            )
+                    val decoded =
+                        decodeBitmapSafely(tempFile, maxEdgePx)
+                            ?: return@withContext SkinImportResult.Failure("Format gambar tidak didukung atau rusak.")
+
+                    val bitmap =
+                        if (decoded.config != Bitmap.Config.ARGB_8888) {
+                            val converted = decoded.copy(Bitmap.Config.ARGB_8888, false)
+                            decoded.recycle()
+                            converted ?: return@withContext SkinImportResult.Failure("Gagal memproses bitmap gambar.")
+                        } else {
+                            decoded
                         }
-                    SkinImportResult.Success(updated)
-                } finally {
-                    bitmap.recycle()
+
+                    try {
+                        val dir = skinsDir
+                        if (!dir.exists()) dir.mkdirs()
+
+                        // Remove any previous file for this system before writing new one
+                        getConfig(normalizedId).imagePath?.let { oldPath ->
+                            runCatching { File(oldPath).delete() }
+                        }
+
+                        val analysis = analyzeSkinBitmap(bitmap, normalizedId)
+                        val hasAlpha = bitmap.hasAlpha() || analysis.isTransparentCutout
+                        val ext = if (hasAlpha) "png" else "jpg"
+                        val targetFile = File(dir, "${normalizedId}_skin_${System.currentTimeMillis()}.$ext")
+                        FileOutputStream(targetFile).use { fos ->
+                            val format =
+                                if (hasAlpha) {
+                                    Bitmap.CompressFormat.PNG
+                                } else {
+                                    Bitmap.CompressFormat.JPEG
+                                }
+                            val quality = if (hasAlpha) 100 else 92
+                            bitmap.compress(format, quality, fos)
+                        }
+
+                        val updated =
+                            updateConfig(normalizedId) { current ->
+                                current.copy(
+                                    controlStyle = GamepadControlStyle.CUSTOM_SKIN,
+                                    imagePath = targetFile.absolutePath,
+                                    imageWidth = bitmap.width,
+                                    imageHeight = bitmap.height,
+                                    topFillColorArgb = analysis.topFillColorArgb,
+                                    bottomFillColorArgb = analysis.bottomFillColorArgb,
+                                    isTransparentCutout = analysis.isTransparentCutout,
+                                    screenBox = analysis.suggestedScreenBox.sanitized(),
+                                    buttons = GamepadSkinPresets.defaultButtons(normalizedId),
+                                )
+                            }
+                        SkinImportResult.Success(updated)
+                    } finally {
+                        bitmap.recycle()
+                    }
+                }.getOrElse { error ->
+                    Timber.e(error, "Failed importing gamepad skin image")
+                    SkinImportResult.Failure(error.localizedMessage ?: "Gagal mengimpor gambar skin.")
                 }
-            }.getOrElse { error ->
-                Timber.e(error, "Failed importing gamepad skin image")
-                SkinImportResult.Failure(error.localizedMessage ?: "Gagal mengimpor gambar skin.")
+            } finally {
+                runCatching {
+                    if (tempFile.exists()) tempFile.delete()
+                }
             }
         }
+
+    private fun copyUriToFile(
+        sourceUri: Uri,
+        destFile: File,
+    ): Long {
+        val resolver = appContext.contentResolver
+        resolver.openInputStream(sourceUri)?.use { input ->
+            FileOutputStream(destFile).use { output ->
+                return input.copyTo(output)
+            }
+        }
+        resolver.openFileDescriptor(sourceUri, "r")?.use { pfd ->
+            FileInputStream(pfd.fileDescriptor).use { input ->
+                FileOutputStream(destFile).use { output ->
+                    return input.copyTo(output)
+                }
+            }
+        }
+        return -1L
+    }
+
+    private fun decodeBitmapSafely(
+        file: File,
+        maxEdgePx: Int,
+    ): Bitmap? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val fromDecoder =
+                runCatching {
+                    val source = ImageDecoder.createSource(file)
+                    ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                        val srcW = info.size.width
+                        val srcH = info.size.height
+                        val longest = max(srcW, srcH)
+                        if (longest > maxEdgePx && srcW > 0 && srcH > 0) {
+                            val scale = maxEdgePx.toFloat() / longest.toFloat()
+                            val targetW = (srcW * scale).toInt().coerceAtLeast(1)
+                            val targetH = (srcH * scale).toInt().coerceAtLeast(1)
+                            decoder.setTargetSize(targetW, targetH)
+                        }
+                    }
+                }.getOrNull()
+            if (fromDecoder != null) {
+                return fromDecoder
+            }
+        }
+
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            return null
+        }
+
+        val sampleSize = computeInSampleSize(bounds.outWidth, bounds.outHeight, maxEdgePx)
+        val decodeOptions =
+            BitmapFactory.Options().apply {
+                inSampleSize = sampleSize
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+        return BitmapFactory.decodeFile(file.absolutePath, decodeOptions)
+    }
 
     private data class SkinBitmapAnalysis(
         val topFillColorArgb: Long,

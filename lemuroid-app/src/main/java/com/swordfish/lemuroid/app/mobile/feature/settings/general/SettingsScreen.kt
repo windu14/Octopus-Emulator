@@ -155,7 +155,7 @@ fun SettingsScreen(
             onSelectSkinSystem = viewModel::selectSkinSystem,
             onSelectSkinControlStyle = viewModel::setSkinControlStyle,
             onImportSkinClick = {
-                importSkinImageLauncher.launch(arrayOf("image/png", "image/jpeg", "image/webp"))
+                importSkinImageLauncher.launch(arrayOf("image/*"))
             },
             onOpenSkinCalibration = { showSkinCalibrationDialog = true },
             onDeleteSkinClick = viewModel::deleteSkin,
