@@ -26,9 +26,13 @@ import com.swordfish.lemuroid.app.shared.coreoptions.LemuroidCoreOption
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelSideEffects
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
+import com.octopus.emulator.R
+import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManager
 import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
+import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.common.animationDuration
 import com.swordfish.lemuroid.common.coroutines.launchOnState
@@ -102,6 +106,12 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     @Inject
     lateinit var patchedRomManager: PatchedRomManager
 
+    @Inject
+    lateinit var gamepadSkinManager: GamepadSkinManager
+
+    @Inject
+    lateinit var uiSoundManager: UiSoundManager
+
     private lateinit var baseGameScreenViewModel: BaseGameScreenViewModel
 
     private val startGameTime = System.currentTimeMillis()
@@ -111,6 +121,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         super.onCreate(savedInstanceState)
         setUpExceptionsHandler()
         screenDisplayPreferencesManager.reload()
+        gamepadSkinManager.reload()
+        uiSoundManager.reloadPreferences()
         GameService.startService(applicationContext, intent)
         game = intent.getSerializableExtra(EXTRA_GAME) as Game
         systemCoreConfig = intent.getSerializableExtra(EXTRA_SYSTEM_CORE_CONFIG) as SystemCoreConfig
@@ -134,6 +146,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 runtimeStatusTracker,
                 screenDisplayPreferencesManager,
                 patchedRomManager,
+                gamepadSkinManager,
+                uiSoundManager,
             )
         }
 
@@ -244,6 +258,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 // TODO PADS... Make sure to avoid passing this if a physical pad is connected.
                 this.putExtra(GameMenuContract.EXTRA_TILT_ALL_CONFIGS, tiltConfigurations.toTypedArray())
             }
+        uiSoundManager.setGameplayFocusActive(false)
+        uiSoundManager.playMenuPop()
         startActivityForResult(intent, DIALOG_REQUEST)
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
     }
@@ -368,6 +384,20 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         finishTriggered = true
     }
 
+    override fun onResume() {
+        super.onResume()
+        uiSoundManager.reloadPreferences()
+        uiSoundManager.setGameplayFocusActive(true)
+        if (::baseGameScreenViewModel.isInitialized) {
+            baseGameScreenViewModel.reloadGamepadSkin()
+        }
+    }
+
+    override fun onPause() {
+        uiSoundManager.setGameplayFocusActive(false)
+        super.onPause()
+    }
+
     override fun onStop() {
         if (!finishTriggered && !isFinishing && !isChangingConfigurations) {
             baseGameScreenViewModel.requestBackgroundSave()
@@ -443,6 +473,19 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             }
             if (data?.getBooleanExtra(GameMenuContract.RESULT_OPEN_SCREEN_FRAME, false) == true) {
                 baseGameScreenViewModel.showScreenFrameSheet(true)
+            }
+            if (data?.hasExtra(GameMenuContract.RESULT_SET_CONTROL_STYLE) == true) {
+                val styleName = data.getStringExtra(GameMenuContract.RESULT_SET_CONTROL_STYLE)
+                val targetStyle =
+                    runCatching { GamepadControlStyle.valueOf(styleName ?: "") }
+                        .getOrDefault(GamepadControlStyle.DEFAULT)
+                val applied = baseGameScreenViewModel.setControlStyleFromMenu(targetStyle)
+                if (!applied && targetStyle == GamepadControlStyle.CUSTOM_SKIN) {
+                    displayToast(getString(R.string.skin_quick_menu_missing_toast))
+                }
+            }
+            if (data?.getBooleanExtra(GameMenuContract.RESULT_OPEN_SKIN_CALIBRATION, false) == true) {
+                baseGameScreenViewModel.showSkinCalibration(true)
             }
         }
     }

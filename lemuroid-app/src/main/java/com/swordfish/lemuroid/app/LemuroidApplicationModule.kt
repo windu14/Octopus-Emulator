@@ -39,7 +39,9 @@ import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManager
 import com.swordfish.lemuroid.app.shared.settings.StorageFrameworkPickerLauncher
 import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
+import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.ext.feature.core.CoreUpdaterImpl
 import com.swordfish.lemuroid.ext.feature.review.ReviewManager
@@ -429,5 +431,15 @@ abstract class LemuroidApplicationModule {
         @PerApp
         @JvmStatic
         fun runtimeStatusTracker(context: Context) = RuntimeStatusTracker(context)
+
+        @Provides
+        @PerApp
+        @JvmStatic
+        fun uiSoundManager(context: Context) = UiSoundManager(context)
+
+        @Provides
+        @PerApp
+        @JvmStatic
+        fun gamepadSkinManager(context: Context) = GamepadSkinManager(context)
     }
 }

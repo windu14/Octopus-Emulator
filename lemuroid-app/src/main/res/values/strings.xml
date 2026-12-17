@@ -399,4 +399,46 @@
     <string name="runtime_status_patch_idle_detail">Menjalankan ROM asli tanpa soft-patch.</string>
     <string name="runtime_banner_patch_active">Patch %1$s</string>
 
+    <string name="skin_studio_title">Skin Gamepad Virtual</string>
+    <string name="skin_studio_subtitle">Impor gambar skin PNG/JPG/WebP sendiri tanpa aset bawaan.</string>
+    <string name="skin_mode_default">Default</string>
+    <string name="skin_mode_custom">Skin Kustom</string>
+    <string name="skin_mode_custom_short">Skin</string>
+    <string name="skin_preview_cd">Pratinjau gambar skin gamepad</string>
+    <string name="skin_status_ready_badge">Skin Aktif</string>
+    <string name="skin_status_cutout_badge">Layar Transparan</string>
+    <string name="skin_resolution_info">Resolusi gambar: %1$d × %2$d px</string>
+    <string name="skin_ready_hint">Sesuaikan kotak layar dan posisi tombol agar cocok 1:1 dengan gambar Anda.</string>
+    <string name="skin_empty_prompt">Belum ada gambar skin yang diimpor. Pilih gambar gamepad dari penyimpanan perangkat Anda (PNG, JPG, atau WebP).</string>
+    <string name="skin_import_action">Impor Gambar Skin</string>
+    <string name="skin_importing_label">Mengimpor gambar skin…</string>
+    <string name="skin_calibrate_action">Kalibrasi Posisi Layar &amp; Tombol</string>
+    <string name="skin_replace_action">Ganti Skin</string>
+    <string name="skin_delete_action">Hapus Skin</string>
+    <string name="skin_touch_glow_title">Efek Kilau Sentuh</string>
+    <string name="skin_touch_glow_subtitle">Tampilkan kilau netral lembut saat tombol ditekan.</string>
+    <string name="skin_highlight_opacity_title">Opasitas Highlight Tombol</string>
+    <string name="skin_import_success">Gambar skin berhasil diimpor untuk %1$s</string>
+    <string name="skin_import_failed">Gagal mengimpor gambar skin</string>
+    <string name="skin_deleted_toast">Gambar skin dihapus, kembali ke controller Default</string>
+    <string name="skin_saved_toast">Kalibrasi posisi skin berhasil disimpan</string>
+    <string name="skin_calibrate_mode_screen">Edit Layar</string>
+    <string name="skin_calibrate_mode_buttons">Edit Tombol</string>
+    <string name="skin_calibrate_screen_badge">Area Layar Game</string>
+    <string name="skin_calibrate_screen_hint">Geser kotak atau tarik 4 sudut untuk menyesuaikan area layar (%1$d%% × %2$d%%).</string>
+    <string name="skin_calibrate_button_size">Ukuran %1$s</string>
+    <string name="skin_calibrate_reset">Reset</string>
+    <string name="skin_calibrate_save">Simpan</string>
+    <string name="game_menu_control_style_title">Gaya Kontrol</string>
+    <string name="game_menu_calibrate_skin">Atur Posisi Skin</string>
+    <string name="skin_quick_menu_missing_toast">Belum ada skin untuk sistem ini. Impor di Pengaturan terlebih dahulu.</string>
+
+    <string name="settings_title_cartridge_animation">Animasi Buka Game (Cartridge)</string>
+    <string name="settings_description_cartridge_animation">Tampilkan transisi memasukkan cartridge GBA/NDS saat meluncurkan game.</string>
+    <string name="settings_title_ui_sounds">Efek Suara UI</string>
+    <string name="settings_description_ui_sounds">Suara konsol lembut untuk navigasi, cartridge, cheat, dan menu cepat (otomatis senyap saat mode Senyap/Getar).</string>
+    <string name="settings_title_ui_sounds_volume">Volume Suara UI</string>
+    <string name="cartridge_inserting_gba">Memasukkan cartridge GBA…</string>
+    <string name="cartridge_inserting_nds">Memasukkan kartu game NDS…</string>
+
 </resources>

@@ -89,6 +89,7 @@ fun CheatManagerBottomSheet(
     onDismiss: () -> Unit,
     isLiveInGame: Boolean = false,
     onCheatsChanged: ((List<CheatEntry>) -> Unit)? = null,
+    onCheatToggledSound: ((Boolean) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val repository = remember(context) { CheatRepository(context) }
@@ -130,10 +131,19 @@ fun CheatManagerBottomSheet(
             onSlotIndexChanged = viewModel::updateFormSlotIndex,
             onFormNameChanged = viewModel::updateFormName,
             onFormCodeChanged = viewModel::updateFormCode,
-            onSaveAndActivate = viewModel::saveAndActivateForm,
-            onToggleCheat = viewModel::toggleCheat,
+            onSaveAndActivate = {
+                viewModel.saveAndActivateForm()
+                onCheatToggledSound?.invoke(true)
+            },
+            onToggleCheat = { id, enabled ->
+                viewModel.toggleCheat(id, enabled)
+                onCheatToggledSound?.invoke(enabled)
+            },
             onDeleteCheat = viewModel::deleteCheat,
-            onDisableAll = viewModel::disableAllCheats,
+            onDisableAll = {
+                viewModel.disableAllCheats()
+                onCheatToggledSound?.invoke(false)
+            },
             onCloseSheet = onDismiss,
         )
     }

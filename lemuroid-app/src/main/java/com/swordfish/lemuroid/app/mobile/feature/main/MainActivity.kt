@@ -81,10 +81,12 @@ import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.app.shared.main.BusyActivity
 import com.swordfish.lemuroid.app.shared.main.GameLaunchTaskHandler
+import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManager
 import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
 import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.common.coroutines.safeLaunch
 import com.swordfish.lemuroid.common.displayToast
@@ -153,7 +155,14 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
     @Inject
     lateinit var patchedRomManager: PatchedRomManager
 
+    @Inject
+    lateinit var gamepadSkinManager: GamepadSkinManager
+
+    @Inject
+    lateinit var uiSoundManager: UiSoundManager
+
     private val reviewManager = ReviewManager()
+    private val pendingCartridgeLaunchState = mutableStateOf<Game?>(null)
 
     private val mainViewModel: MainViewModel by viewModels {
         MainViewModel.Factory(applicationContext, saveSyncManager)
@@ -181,6 +190,19 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 widthSizeClass = windowSizeClass.widthSizeClass,
             )
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        uiSoundManager.setGameplayFocusActive(false)
+        uiSoundManager.reloadPreferences()
+        gamepadSkinManager.reload()
+        pendingCartridgeLaunchState.value = null
+    }
+
+    override fun onStop() {
+        pendingCartridgeLaunchState.value = null
+        super.onStop()
     }
 
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -223,6 +245,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 mainViewModel.changeRoute(currentRoute)
             }
 
+            val uiExperiencePrefs by uiSoundManager.preferences.collectAsStateWithLifecycle()
             val selectedGameState = remember { mutableStateOf<Game?>(null) }
             val cheatManagerGameState = remember { mutableStateOf<Game?>(null) }
             val applyPatchSheetVisible = remember { mutableStateOf(false) }
@@ -233,14 +256,22 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             }
 
             val onGameClick = { game: Game ->
-                gameInteractor.onGamePlay(game)
+                if (uiExperiencePrefs.cartridgeAnimationEnabled) {
+                    if (pendingCartridgeLaunchState.value == null) {
+                        pendingCartridgeLaunchState.value = game
+                    }
+                } else {
+                    gameInteractor.onGamePlay(game)
+                }
             }
 
             val onGameFavoriteToggle = { game: Game, isFavorite: Boolean ->
+                uiSoundManager.playTick()
                 gameInteractor.onFavoriteToggle(game, isFavorite)
             }
 
             val onHelpPressed = {
+                uiSoundManager.playTick()
                 infoDialogDisplayed.value = true
             }
 
@@ -255,6 +286,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     OctopusNavigationRail(
                         currentRoute = currentRoute,
                         navController = navController,
+                        onNavigateSound = uiSoundManager::playTick,
                     )
                 }
 
@@ -325,9 +357,11 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                         navController.navigateToRoute(MainRoute.SETTINGS_BIOS)
                                     },
                                     onOpenApplyPatch = {
+                                        uiSoundManager.playTick()
                                         applyPatchBaseGameState.value = null
                                         applyPatchSheetVisible.value = true
                                     },
+                                    onUiTickSound = uiSoundManager::playTick,
                                 )
                             }
                             composable(MainRoute.FAVORITES) {
@@ -405,6 +439,8 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                                     themePreferencesManager,
                                                     customShaderManager,
                                                     runtimeStatusTracker,
+                                                    gamepadSkinManager,
+                                                    uiSoundManager,
                                                 ),
                                         ),
                                     navController = navController,
@@ -486,6 +522,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                             currentRoute = currentRoute,
                             navController = navController,
                             scrollBehavior = bottomBarScrollBehavior,
+                            onNavigateSound = uiSoundManager::playTick,
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
                     }
@@ -495,7 +532,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
             MainGameContextActions(
                 selectedGameState = selectedGameState,
                 shortcutSupported = gameInteractor.supportShortcuts(),
-                onGamePlay = { gameInteractor.onGamePlay(it) },
+                onGamePlay = onGameClick,
                 onGameRestart = { gameInteractor.onGameRestart(it) },
                 onManageCheats = { cheatManagerGameState.value = it },
                 onApplyPatch = { baseGame ->
@@ -527,6 +564,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     patchedRomManager.getSuggestedExportFileName(game)
                 },
                 onFavoriteToggle = { game: Game, isFavorite: Boolean ->
+                    uiSoundManager.playTick()
                     gameInteractor.onFavoriteToggle(game, isFavorite)
                 },
                 onCreateShortcut = { gameInteractor.onCreateShortcut(it) },
@@ -541,6 +579,13 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     game = cheatGame,
                     isLiveInGame = false,
                     onDismiss = { cheatManagerGameState.value = null },
+                    onCheatToggledSound = { enabled ->
+                        if (enabled) {
+                            uiSoundManager.playChimeOn()
+                        } else {
+                            uiSoundManager.playChimeOff()
+                        }
+                    },
                 )
             }
 
@@ -556,8 +601,21 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     onPatchSuccess = { _, message ->
                         applyPatchSheetVisible.value = false
                         applyPatchBaseGameState.value = null
+                        uiSoundManager.playChimeOn()
                         displayToast(message)
                     },
+                )
+            }
+
+            pendingCartridgeLaunchState.value?.let { launchingGame ->
+                CartridgeLaunchOverlay(
+                    game = launchingGame,
+                    onCartridgeSnap = { uiSoundManager.playCartridgeSnap() },
+                    onLaunchReady = {
+                        gameInteractor.onGamePlay(launchingGame)
+                        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+                    },
+                    onCancel = { pendingCartridgeLaunchState.value = null },
                 )
             }
 

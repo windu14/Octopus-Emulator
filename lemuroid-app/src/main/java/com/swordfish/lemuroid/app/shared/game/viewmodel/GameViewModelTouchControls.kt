@@ -156,6 +156,12 @@ class GameViewModelTouchControls(
         }
     }
 
+    fun openMenuImmediately() {
+        loadingMenuJob?.cancel()
+        menuPressed.value = false
+        sideEffects.showMenu(tilt, inputs)
+    }
+
     fun isMenuPressed(): Flow<Boolean> {
         return menuPressed
     }

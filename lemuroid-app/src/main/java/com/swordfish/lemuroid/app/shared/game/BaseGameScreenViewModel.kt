@@ -31,7 +31,13 @@ import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManage
 import com.swordfish.lemuroid.app.shared.settings.ScreenDisplaySettings
 import com.swordfish.lemuroid.app.shared.settings.ScreenFrameStyle
 import com.swordfish.lemuroid.app.shared.settings.ScreenPositionPreset
+import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.settings.ScreenSizePreset
+import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinConfig
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
+import com.swordfish.lemuroid.app.shared.skins.NormalizedRect
+import com.swordfish.lemuroid.app.shared.skins.SkinButtonLayout
 import com.swordfish.lemuroid.app.shared.status.CheatExecutionState
 import com.swordfish.lemuroid.app.shared.status.PatchExecutionState
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
@@ -57,9 +63,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 import timber.log.Timber
 
 data class RuntimeBannerState(
@@ -87,6 +97,8 @@ class BaseGameScreenViewModel(
     private val runtimeStatusTracker: RuntimeStatusTracker,
     private val screenDisplayPreferencesManager: ScreenDisplayPreferencesManager,
     private val patchedRomManager: PatchedRomManager,
+    private val gamepadSkinManager: GamepadSkinManager,
+    val uiSoundManager: UiSoundManager,
 ) : ViewModel(), DefaultLifecycleObserver {
     class Factory(
         private val appContext: Context,
@@ -105,7 +117,10 @@ class BaseGameScreenViewModel(
         private val runtimeStatusTracker: RuntimeStatusTracker,
         private val screenDisplayPreferencesManager: ScreenDisplayPreferencesManager,
         private val patchedRomManager: PatchedRomManager,
+        private val gamepadSkinManager: GamepadSkinManager,
+        private val uiSoundManager: UiSoundManager,
     ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return BaseGameScreenViewModel(
                 appContext,
@@ -124,6 +139,8 @@ class BaseGameScreenViewModel(
                 runtimeStatusTracker,
                 screenDisplayPreferencesManager,
                 patchedRomManager,
+                gamepadSkinManager,
+                uiSoundManager,
             ) as T
         }
     }
@@ -168,11 +185,39 @@ class BaseGameScreenViewModel(
     private val cheatRepository = CheatRepository(appContext)
     private val cheatsSheetVisible = MutableStateFlow(false)
     private val screenFrameSheetVisible = MutableStateFlow(false)
+    private val skinCalibrationVisible = MutableStateFlow(false)
     private val _runtimeBannerState = MutableStateFlow<RuntimeBannerState?>(null)
     val runtimeBannerState: StateFlow<RuntimeBannerState?> = _runtimeBannerState.asStateFlow()
     private var bannerDismissJob: Job? = null
 
     val screenDisplaySettings: StateFlow<ScreenDisplaySettings> = screenDisplayPreferencesManager.settings
+
+    val currentSystemSkinConfig: StateFlow<GamepadSkinConfig> =
+        gamepadSkinManager.configs
+            .map { gamepadSkinManager.getConfig(game.systemId) }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Eagerly,
+                initialValue = gamepadSkinManager.getConfig(game.systemId),
+            )
+
+    val activeCustomSkin: StateFlow<GamepadSkinConfig?> =
+        currentSystemSkinConfig
+            .map { cfg ->
+                if (cfg.controlStyle == GamepadControlStyle.CUSTOM_SKIN &&
+                    !cfg.imagePath.isNullOrBlank() &&
+                    File(cfg.imagePath).exists()
+                ) {
+                    cfg
+                } else {
+                    null
+                }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Eagerly,
+                initialValue = gamepadSkinManager.getActiveCustomSkinOrNull(game.systemId),
+            )
 
     private val saves =
         GameViewModelSaves(
@@ -254,6 +299,55 @@ class BaseGameScreenViewModel(
             screenDisplayPreferencesManager.reload()
         }
         screenFrameSheetVisible.value = show
+    }
+
+    fun isSkinCalibrationShown(): StateFlow<Boolean> = skinCalibrationVisible.asStateFlow()
+
+    fun showSkinCalibration(show: Boolean) {
+        if (show) {
+            gamepadSkinManager.reload()
+        }
+        skinCalibrationVisible.value = show
+    }
+
+    fun reloadGamepadSkin() {
+        gamepadSkinManager.reload()
+    }
+
+    fun setControlStyleFromMenu(style: GamepadControlStyle): Boolean {
+        gamepadSkinManager.reload()
+        return gamepadSkinManager.setControlStyle(
+            systemId = currentGame.systemId,
+            style = style,
+            requireSkinForCustom = true,
+        )
+    }
+
+    fun saveSkinCalibration(
+        screenBox: NormalizedRect,
+        buttons: List<SkinButtonLayout>,
+    ) {
+        gamepadSkinManager.updateCalibration(currentGame.systemId, screenBox, buttons)
+        skinCalibrationVisible.value = false
+    }
+
+    fun sendSkinKeyEvent(
+        keyCode: Int,
+        pressed: Boolean,
+    ) {
+        val action = if (pressed) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP
+        retroGameView.retroGameView?.sendKeyEvent(action, keyCode)
+    }
+
+    fun sendSkinDpadMotion(
+        xAxis: Float,
+        yAxis: Float,
+    ) {
+        retroGameView.retroGameView?.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, xAxis, yAxis)
+    }
+
+    fun openInGameMenu() {
+        touchControls.openMenuImmediately()
     }
 
     fun setScreenSizePreset(preset: ScreenSizePreset) = screenDisplayPreferencesManager.setSizePreset(preset)

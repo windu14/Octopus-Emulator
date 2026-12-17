@@ -55,9 +55,11 @@ import com.swordfish.lemuroid.app.mobile.feature.gamemenu.states.GameMenuStatesS
 import com.swordfish.lemuroid.app.mobile.feature.gamemenu.states.GameMenuStatesViewModel
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
 import com.swordfish.lemuroid.app.shared.GameMenuContract
+import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.coreoptions.LemuroidCoreOption
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
 import com.swordfish.lemuroid.common.kotlin.serializable
 import com.swordfish.lemuroid.lib.android.RetrogradeComponentActivity
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
@@ -81,6 +83,12 @@ class GameMenuActivity : RetrogradeComponentActivity() {
     @Inject
     lateinit var themePreferencesManager: ThemePreferencesManager
 
+    @Inject
+    lateinit var gamepadSkinManager: GamepadSkinManager
+
+    @Inject
+    lateinit var uiSoundManager: UiSoundManager
+
     data class GameMenuRequest(
         val coreOptions: List<LemuroidCoreOption>,
         val advancedCoreOptions: List<LemuroidCoreOption>,
@@ -101,6 +109,9 @@ class GameMenuActivity : RetrogradeComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        gamepadSkinManager.reload()
+        uiSoundManager.reloadPreferences()
+        uiSoundManager.setGameplayFocusActive(false)
 
         val extras = intent.extras
 
@@ -209,7 +220,13 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                     exitTransition = { fadeOut(effectsSpec) },
                 ) {
                     composable(GameMenuRoute.HOME) {
-                        GameMenuHomeScreen(navController, gameMenuRequest, ::onResult)
+                        GameMenuHomeScreen(
+                            navController = navController,
+                            gameMenuRequest = gameMenuRequest,
+                            gamepadSkinManager = gamepadSkinManager,
+                            uiSoundManager = uiSoundManager,
+                            onResult = ::onResult,
+                        )
                     }
                     composable(GameMenuRoute.SAVE) {
                         GameMenuStatesScreen(
@@ -291,6 +308,7 @@ class GameMenuActivity : RetrogradeComponentActivity() {
     }
 
     private fun onResult(block: Intent.() -> Unit) {
+        uiSoundManager.playMenuPop()
         val resultIntent = Intent()
         resultIntent.block()
         setResult(RESULT_OK, resultIntent)

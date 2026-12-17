@@ -60,6 +60,7 @@ fun MainNavigationBar(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     scrollBehavior: FloatingToolbarScrollBehavior? = null,
+    onNavigateSound: () -> Unit = {},
 ) {
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
@@ -73,6 +74,9 @@ fun MainNavigationBar(
         OctopusFloatingBottomBar(
             currentRoute = currentRoute,
             onNavigate = { destination ->
+                if (currentRoute?.root != destination.route) {
+                    onNavigateSound()
+                }
                 navigateToTopLevelDestination(navController, destination)
             },
             scrollBehavior = scrollBehavior,
@@ -196,6 +200,7 @@ fun OctopusNavigationRail(
     currentRoute: MainRoute?,
     navController: NavHostController,
     modifier: Modifier = Modifier,
+    onNavigateSound: () -> Unit = {},
 ) {
     if (currentRoute?.showBottomNavigation == false) {
         return
@@ -220,7 +225,12 @@ fun OctopusNavigationRail(
                 NavigationRailItem(
                     modifier = Modifier.testTag("rail_nav_${destination.name.lowercase()}"),
                     selected = isSelected,
-                    onClick = { navigateToTopLevelDestination(navController, destination) },
+                    onClick = {
+                        if (!isSelected) {
+                            onNavigateSound()
+                        }
+                        navigateToTopLevelDestination(navController, destination)
+                    },
                     icon = {
                         Icon(
                             imageVector = iconDrawable,

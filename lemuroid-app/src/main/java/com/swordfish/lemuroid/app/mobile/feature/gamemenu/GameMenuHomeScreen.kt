@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.mobile.feature.gamemenu
 
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,14 +18,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,29 +44,45 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.alorma.compose.settings.storage.memory.rememberMemoryBooleanSettingState
 import com.alorma.compose.settings.storage.memory.rememberMemoryIntSettingState
 import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.gamemenu.tilt.TiltConfigurationMenuEntry
 import com.swordfish.lemuroid.app.shared.GameMenuContract
+import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.cheats.CheatRepository
+import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsSwitch
 import kotlin.reflect.KFunction1
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GameMenuHomeScreen(
     navController: NavController,
     gameMenuRequest: GameMenuActivity.GameMenuRequest,
+    gamepadSkinManager: GamepadSkinManager,
+    uiSoundManager: UiSoundManager,
     onResult: KFunction1<Intent.() -> Unit, Unit>,
 ) {
     val context = LocalContext.current
     val cheatRepository = remember(context) { CheatRepository(context) }
     var activeCheatsCount by remember(gameMenuRequest.game.id) { mutableIntStateOf(0) }
+    val skinConfigs by gamepadSkinManager.configs.collectAsStateWithLifecycle()
+    val systemId = gameMenuRequest.game.systemId
+    val skinConfig = remember(skinConfigs, systemId) { gamepadSkinManager.getConfig(systemId) }
+    val hasImportedSkin = remember(skinConfigs, systemId) { gamepadSkinManager.hasImportedSkin(systemId) }
+    val isCustomSkinActive =
+        skinConfig.controlStyle == GamepadControlStyle.CUSTOM_SKIN && hasImportedSkin
 
     LaunchedEffect(gameMenuRequest.game.id, gameMenuRequest.game.fileName) {
         activeCheatsCount = cheatRepository.loadCheats(gameMenuRequest.game).count { it.enabled }
@@ -210,18 +234,125 @@ fun GameMenuHomeScreen(
             )
         }
 
-        LemuroidSettingsMenuLink(
-            title = { Text(text = stringResource(id = R.string.game_menu_edit_touch_controls)) },
-            icon = {
-                Icon(
-                    painterResource(R.drawable.ic_menu_controls),
-                    contentDescription = stringResource(id = R.string.game_menu_edit_touch_controls),
+        // Quick toggle: Gaya Kontrol (Default / Skin)
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(id = R.string.game_menu_control_style_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            ) {
+                val options =
+                    listOf(
+                        Triple(
+                            GamepadControlStyle.DEFAULT,
+                            R.string.skin_mode_default,
+                            Icons.Rounded.SportsEsports,
+                        ),
+                        Triple(
+                            GamepadControlStyle.CUSTOM_SKIN,
+                            R.string.skin_mode_custom_short,
+                            Icons.Rounded.Image,
+                        ),
+                    )
+                options.forEachIndexed { index, (style, labelRes, icon) ->
+                    val shapes =
+                        if (index == 0) {
+                            ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        } else {
+                            ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        }
+                    val selected =
+                        if (style == GamepadControlStyle.CUSTOM_SKIN) {
+                            isCustomSkinActive
+                        } else {
+                            !isCustomSkinActive
+                        }
+                    ToggleButton(
+                        checked = selected,
+                        onCheckedChange = {
+                            uiSoundManager.playTick()
+                            if (style == GamepadControlStyle.CUSTOM_SKIN && !hasImportedSkin) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.skin_quick_menu_missing_toast,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } else if (!selected) {
+                                onResult {
+                                    putExtra(GameMenuContract.RESULT_SET_CONTROL_STYLE, style.name)
+                                }
+                            }
+                        },
+                        shapes = shapes,
+                        colors =
+                            ToggleButtonDefaults.tonalToggleButtonColors(
+                                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .semantics { role = Role.RadioButton }
+                                .testTag("game_menu_control_style_${style.name.lowercase()}"),
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(id = labelRes),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+
+        if (isCustomSkinActive) {
+            Box(modifier = Modifier.testTag("game_menu_calibrate_skin_button")) {
+                LemuroidSettingsMenuLink(
+                    title = { Text(text = stringResource(id = R.string.game_menu_calibrate_skin)) },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = stringResource(id = R.string.game_menu_calibrate_skin),
+                        )
+                    },
+                    onClick = {
+                        onResult { putExtra(GameMenuContract.RESULT_OPEN_SKIN_CALIBRATION, true) }
+                    },
                 )
-            },
-            onClick = {
-                onResult { putExtra(GameMenuContract.RESULT_EDIT_TOUCH_CONTROLS, true) }
-            },
-        )
+            }
+        } else {
+            LemuroidSettingsMenuLink(
+                title = { Text(text = stringResource(id = R.string.game_menu_edit_touch_controls)) },
+                icon = {
+                    Icon(
+                        painterResource(R.drawable.ic_menu_controls),
+                        contentDescription = stringResource(id = R.string.game_menu_edit_touch_controls),
+                    )
+                },
+                onClick = {
+                    onResult { putExtra(GameMenuContract.RESULT_EDIT_TOUCH_CONTROLS, true) }
+                },
+            )
+        }
 
         Box(
             modifier = Modifier.testTag("game_menu_screen_frame_button"),

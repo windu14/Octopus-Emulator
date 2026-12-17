@@ -8,6 +8,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.fredporciuncula.flow.preferences.FlowSharedPreferences
 import com.octopus.emulator.R
+import com.swordfish.lemuroid.app.shared.audio.UiExperiencePreferences
+import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.covers.ThrottleFailedThumbnailsInterceptor
 import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
 import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
@@ -17,6 +19,12 @@ import com.swordfish.lemuroid.app.shared.settings.ThemeSettings
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderFile
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
 import com.swordfish.lemuroid.app.shared.shaders.ShaderImportResult
+import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinConfig
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
+import com.swordfish.lemuroid.app.shared.skins.NormalizedRect
+import com.swordfish.lemuroid.app.shared.skins.SkinButtonLayout
+import com.swordfish.lemuroid.app.shared.skins.SkinImportResult
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusSnapshot
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
@@ -42,6 +50,8 @@ class SettingsViewModel(
     private val themePreferencesManager: ThemePreferencesManager,
     private val customShaderManager: CustomShaderManager,
     private val runtimeStatusTracker: RuntimeStatusTracker,
+    private val gamepadSkinManager: GamepadSkinManager,
+    private val uiSoundManager: UiSoundManager,
 ) : ViewModel() {
     class Factory(
         private val context: Context,
@@ -52,6 +62,8 @@ class SettingsViewModel(
         private val themePreferencesManager: ThemePreferencesManager,
         private val customShaderManager: CustomShaderManager,
         private val runtimeStatusTracker: RuntimeStatusTracker,
+        private val gamepadSkinManager: GamepadSkinManager,
+        private val uiSoundManager: UiSoundManager,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -64,6 +76,8 @@ class SettingsViewModel(
                 themePreferencesManager,
                 customShaderManager,
                 runtimeStatusTracker,
+                gamepadSkinManager,
+                uiSoundManager,
             ) as T
         }
     }
@@ -88,6 +102,16 @@ class SettingsViewModel(
     val themeSettings: StateFlow<ThemeSettings> = themePreferencesManager.settings
 
     val runtimeStatus: StateFlow<RuntimeStatusSnapshot> = runtimeStatusTracker.snapshot
+
+    val uiExperiencePreferences: StateFlow<UiExperiencePreferences> = uiSoundManager.preferences
+
+    val skinConfigs: StateFlow<Map<String, GamepadSkinConfig>> = gamepadSkinManager.configs
+
+    private val _selectedSkinSystemId = MutableStateFlow(GamepadSkinConfig.SYSTEM_GBA)
+    val selectedSkinSystemId: StateFlow<String> = _selectedSkinSystemId.asStateFlow()
+
+    private val _isImportingSkin = MutableStateFlow(false)
+    val isImportingSkin: StateFlow<Boolean> = _isImportingSkin.asStateFlow()
 
     private val _isRefreshingCovers = MutableStateFlow(false)
     val isRefreshingCovers: StateFlow<Boolean> = _isRefreshingCovers.asStateFlow()
@@ -119,15 +143,96 @@ class SettingsViewModel(
     }
 
     fun setThemeMode(mode: ThemeMode) {
+        uiSoundManager.playTick()
         themePreferencesManager.setThemeMode(mode)
     }
 
     fun setDynamicColor(enabled: Boolean) {
+        uiSoundManager.playTick()
         themePreferencesManager.setDynamicColor(enabled)
+    }
+
+    fun setCartridgeAnimationEnabled(enabled: Boolean) {
+        uiSoundManager.playTick()
+        uiSoundManager.setCartridgeAnimationEnabled(enabled)
+    }
+
+    fun setUiSoundsEnabled(enabled: Boolean) {
+        uiSoundManager.setUiSoundsEnabled(enabled)
+        if (enabled) {
+            uiSoundManager.playTick()
+        }
+    }
+
+    fun setUiSoundsVolume(volume: Float) {
+        uiSoundManager.setUiSoundsVolume(volume)
+    }
+
+    fun selectSkinSystem(systemId: String) {
+        uiSoundManager.playTick()
+        _selectedSkinSystemId.value = systemId
+    }
+
+    fun getSkinConfig(systemId: String): GamepadSkinConfig = gamepadSkinManager.getConfig(systemId)
+
+    fun setSkinControlStyle(style: GamepadControlStyle) {
+        uiSoundManager.playTick()
+        gamepadSkinManager.setControlStyle(_selectedSkinSystemId.value, style)
+    }
+
+    fun setSkinTouchGlow(enabled: Boolean) {
+        uiSoundManager.playTick()
+        gamepadSkinManager.setTouchGlowEnabled(_selectedSkinSystemId.value, enabled)
+    }
+
+    fun setSkinHighlightOpacity(opacity: Float) {
+        gamepadSkinManager.setHighlightOpacity(_selectedSkinSystemId.value, opacity)
+    }
+
+    fun onImportSkinImage(uri: Uri?) {
+        if (uri == null || _isImportingSkin.value) return
+        val systemId = _selectedSkinSystemId.value
+        viewModelScope.launch {
+            _isImportingSkin.value = true
+            try {
+                val result = gamepadSkinManager.importSkinImage(systemId, uri)
+                val message =
+                    when (result) {
+                        is SkinImportResult.Success -> {
+                            uiSoundManager.playChimeOn()
+                            appContext.getString(R.string.skin_import_success, systemId.uppercase())
+                        }
+                        is SkinImportResult.Failure ->
+                            result.reason.ifBlank { appContext.getString(R.string.skin_import_failed) }
+                    }
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show()
+                }
+            } finally {
+                _isImportingSkin.value = false
+            }
+        }
+    }
+
+    fun deleteSkin() {
+        uiSoundManager.playTick()
+        gamepadSkinManager.clearSkin(_selectedSkinSystemId.value)
+        Toast.makeText(appContext, R.string.skin_deleted_toast, Toast.LENGTH_SHORT).show()
+    }
+
+    fun saveSkinCalibration(
+        screenBox: NormalizedRect,
+        buttons: List<SkinButtonLayout>,
+    ) {
+        gamepadSkinManager.updateCalibration(_selectedSkinSystemId.value, screenBox, buttons)
+        uiSoundManager.playChimeOn()
+        Toast.makeText(appContext, R.string.skin_saved_toast, Toast.LENGTH_SHORT).show()
     }
 
     fun refreshRuntimeStatus() {
         runtimeStatusTracker.refresh()
+        gamepadSkinManager.reload()
+        uiSoundManager.reloadPreferences()
     }
 
     fun clearRuntimeStatus() {

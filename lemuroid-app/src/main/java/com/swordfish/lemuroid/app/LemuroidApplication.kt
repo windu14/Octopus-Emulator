@@ -7,6 +7,7 @@ import androidx.work.ListenableWorker
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import com.google.android.material.color.DynamicColors
+import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.covers.CoverUtils
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
 import com.swordfish.lemuroid.app.shared.startup.GameProcessInitializer
@@ -25,6 +26,9 @@ class LemuroidApplication : DaggerApplication(), HasWorkerInjector, ImageLoaderF
 
     @Inject
     lateinit var customShaderManager: CustomShaderManager
+
+    @Inject
+    lateinit var uiSoundManager: UiSoundManager
 
     @SuppressLint("CheckResult")
     override fun onCreate() {
@@ -59,5 +63,12 @@ class LemuroidApplication : DaggerApplication(), HasWorkerInjector, ImageLoaderF
 
     override fun newImageLoader(): ImageLoader {
         return CoverUtils.buildImageLoader(applicationContext)
+    }
+
+    override fun onTerminate() {
+        if (::uiSoundManager.isInitialized) {
+            uiSoundManager.release()
+        }
+        super.onTerminate()
     }
 }

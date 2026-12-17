@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Code
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
@@ -44,6 +46,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -69,6 +72,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
+import com.swordfish.lemuroid.app.shared.audio.UiExperiencePreferences
 import com.swordfish.lemuroid.app.shared.settings.ThemeMode
 import com.swordfish.lemuroid.app.shared.settings.ThemeSettings
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderFile
@@ -82,13 +86,18 @@ import com.swordfish.lemuroid.app.shared.status.ShaderExecutionState
 import com.swordfish.lemuroid.app.shared.status.ShaderRuntimeStatus
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.stringListResource
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppearanceSettingsSection(
     themeSettings: ThemeSettings,
+    uiExperiencePreferences: UiExperiencePreferences,
     onSelectThemeMode: (ThemeMode) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
+    onToggleCartridgeAnimation: (Boolean) -> Unit,
+    onToggleUiSounds: (Boolean) -> Unit,
+    onUiSoundsVolumeChanged: (Float) -> Unit,
     modifier: Modifier = Modifier,
     supportsDynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
 ) {
@@ -206,6 +215,130 @@ fun AppearanceSettingsSection(
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            )
+        }
+
+        ListItem(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .toggleable(
+                        value = uiExperiencePreferences.cartridgeAnimationEnabled,
+                        role = Role.Switch,
+                        onValueChange = onToggleCartridgeAnimation,
+                    )
+                    .testTag("settings_cartridge_animation_switch"),
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Rounded.Animation,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            headlineContent = {
+                Text(
+                    text = stringResource(id = R.string.settings_title_cartridge_animation),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = stringResource(id = R.string.settings_description_cartridge_animation),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            },
+            trailingContent = {
+                Switch(
+                    checked = uiExperiencePreferences.cartridgeAnimationEnabled,
+                    onCheckedChange = null,
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+
+        ListItem(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .toggleable(
+                        value = uiExperiencePreferences.uiSoundsEnabled,
+                        role = Role.Switch,
+                        onValueChange = onToggleUiSounds,
+                    )
+                    .testTag("settings_ui_sounds_switch"),
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Rounded.VolumeUp,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            headlineContent = {
+                Text(
+                    text = stringResource(id = R.string.settings_title_ui_sounds),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = stringResource(id = R.string.settings_description_ui_sounds),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            },
+            trailingContent = {
+                Switch(
+                    checked = uiExperiencePreferences.uiSoundsEnabled,
+                    onCheckedChange = null,
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(id = R.string.settings_title_ui_sounds_volume),
+                    style = MaterialTheme.typography.labelLarge,
+                    color =
+                        if (uiExperiencePreferences.uiSoundsEnabled) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        },
+                )
+                Text(
+                    text = "${(uiExperiencePreferences.clampedVolume * 100f).roundToInt()}%",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color =
+                        if (uiExperiencePreferences.uiSoundsEnabled) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                        },
+                )
+            }
+            Slider(
+                value = uiExperiencePreferences.clampedVolume,
+                onValueChange = onUiSoundsVolumeChanged,
+                enabled = uiExperiencePreferences.uiSoundsEnabled,
+                valueRange = 0f..1f,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag("settings_ui_sounds_volume_slider"),
             )
         }
     }
@@ -921,8 +1054,12 @@ private fun AppearanceSettingsDarkPreview() {
         Surface {
             AppearanceSettingsSection(
                 themeSettings = ThemeSettings(themeMode = ThemeMode.DARK, dynamicColor = false),
+                uiExperiencePreferences = UiExperiencePreferences(),
                 onSelectThemeMode = {},
                 onToggleDynamicColor = {},
+                onToggleCartridgeAnimation = {},
+                onToggleUiSounds = {},
+                onUiSoundsVolumeChanged = {},
                 supportsDynamicColor = true,
             )
         }
@@ -936,8 +1073,12 @@ private fun AppearanceSettingsLightPreview() {
         Surface {
             AppearanceSettingsSection(
                 themeSettings = ThemeSettings(themeMode = ThemeMode.LIGHT, dynamicColor = true),
+                uiExperiencePreferences = UiExperiencePreferences(uiSoundsEnabled = false),
                 onSelectThemeMode = {},
                 onToggleDynamicColor = {},
+                onToggleCartridgeAnimation = {},
+                onToggleUiSounds = {},
+                onUiSoundsVolumeChanged = {},
                 supportsDynamicColor = true,
             )
         }

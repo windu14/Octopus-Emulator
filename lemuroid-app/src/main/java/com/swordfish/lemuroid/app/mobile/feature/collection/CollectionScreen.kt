@@ -89,6 +89,7 @@ fun CollectionScreen(
     onOpenCoreSelection: () -> Unit,
     onOpenBiosInfo: () -> Unit,
     onOpenApplyPatch: () -> Unit,
+    onUiTickSound: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -98,9 +99,18 @@ fun CollectionScreen(
         modifier = modifier,
         uiState = uiState,
         games = games,
-        onSelectFilter = viewModel::selectFilter,
-        onToggleViewMode = viewModel::toggleViewMode,
-        onToggleSearch = viewModel::toggleSearch,
+        onSelectFilter = { filter ->
+            onUiTickSound()
+            viewModel.selectFilter(filter)
+        },
+        onToggleViewMode = {
+            onUiTickSound()
+            viewModel.toggleViewMode()
+        },
+        onToggleSearch = {
+            onUiTickSound()
+            viewModel.toggleSearch()
+        },
         onUpdateSearchQuery = viewModel::updateSearchQuery,
         onClearSearch = viewModel::clearSearch,
         onRescanLibrary = viewModel::rescanLibrary,

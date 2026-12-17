@@ -4,14 +4,21 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -21,7 +28,11 @@ import androidx.navigation.NavController
 import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.main.MainRoute
 import com.swordfish.lemuroid.app.mobile.feature.main.navigateToRoute
+import com.swordfish.lemuroid.app.mobile.feature.settings.skins.GamepadSkinStudioSection
+import com.swordfish.lemuroid.app.mobile.feature.settings.skins.SkinCalibrationOverlay
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
+import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinConfig
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
@@ -46,8 +57,17 @@ fun SettingsScreen(
     val indexingInProgress by viewModel.indexingInProgress.collectAsStateWithLifecycle(false)
     val isRefreshingCovers by viewModel.isRefreshingCovers.collectAsStateWithLifecycle()
     val themeSettings by viewModel.themeSettings.collectAsStateWithLifecycle()
+    val uiExperiencePrefs by viewModel.uiExperiencePreferences.collectAsStateWithLifecycle()
     val shaderUiState by viewModel.shaderUiState.collectAsStateWithLifecycle()
     val runtimeStatus by viewModel.runtimeStatus.collectAsStateWithLifecycle()
+    val skinConfigs by viewModel.skinConfigs.collectAsStateWithLifecycle()
+    val selectedSkinSystemId by viewModel.selectedSkinSystemId.collectAsStateWithLifecycle()
+    val isImportingSkin by viewModel.isImportingSkin.collectAsStateWithLifecycle()
+    val currentSkinConfig =
+        remember(skinConfigs, selectedSkinSystemId) {
+            viewModel.getSkinConfig(selectedSkinSystemId)
+        }
+    var showSkinCalibrationDialog by remember { mutableStateOf(false) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, viewModel) {
@@ -85,6 +105,15 @@ fun SettingsScreen(
             }
         }
 
+    val importSkinImageLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.OpenDocument(),
+        ) { imageUri: Uri? ->
+            if (imageUri != null) {
+                viewModel.onImportSkinImage(imageUri)
+            }
+        }
+
     LemuroidSettingsPage(modifier = modifier) {
         RomsSettings(
             state = state,
@@ -96,8 +125,12 @@ fun SettingsScreen(
         )
         AppearanceSettingsSection(
             themeSettings = themeSettings,
+            uiExperiencePreferences = uiExperiencePrefs,
             onSelectThemeMode = viewModel::setThemeMode,
             onToggleDynamicColor = viewModel::setDynamicColor,
+            onToggleCartridgeAnimation = viewModel::setCartridgeAnimationEnabled,
+            onToggleUiSounds = viewModel::setUiSoundsEnabled,
+            onUiSoundsVolumeChanged = viewModel::setUiSoundsVolume,
         )
         GeneralSettings(
             shaderUiState = shaderUiState,
@@ -114,12 +147,47 @@ fun SettingsScreen(
             onRefresh = viewModel::refreshRuntimeStatus,
             onClear = viewModel::clearRuntimeStatus,
         )
-        InputSettings(navController = navController)
+        InputSettings(
+            navController = navController,
+            selectedSkinSystemId = selectedSkinSystemId,
+            skinConfig = currentSkinConfig,
+            isImportingSkin = isImportingSkin,
+            onSelectSkinSystem = viewModel::selectSkinSystem,
+            onSelectSkinControlStyle = viewModel::setSkinControlStyle,
+            onImportSkinClick = {
+                importSkinImageLauncher.launch(arrayOf("image/png", "image/jpeg", "image/webp"))
+            },
+            onOpenSkinCalibration = { showSkinCalibrationDialog = true },
+            onDeleteSkinClick = viewModel::deleteSkin,
+            onToggleSkinGlow = viewModel::setSkinTouchGlow,
+            onSkinHighlightOpacityChanged = viewModel::setSkinHighlightOpacity,
+        )
         MiscSettings(
             indexingInProgress = indexingInProgress,
             isSaveSyncSupported = state.isSaveSyncSupported,
             navController = navController,
         )
+    }
+
+    if (showSkinCalibrationDialog) {
+        Dialog(
+            onDismissRequest = { showSkinCalibrationDialog = false },
+            properties =
+                DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false,
+                ),
+        ) {
+            SkinCalibrationOverlay(
+                skinConfig = currentSkinConfig,
+                onSave = { screenBox, buttons ->
+                    viewModel.saveSkinCalibration(screenBox, buttons)
+                    showSkinCalibrationDialog = false
+                },
+                onDismiss = { showSkinCalibrationDialog = false },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }
 
@@ -167,10 +235,35 @@ private fun MiscSettings(
 }
 
 @Composable
-private fun InputSettings(navController: NavController) {
+private fun InputSettings(
+    navController: NavController,
+    selectedSkinSystemId: String,
+    skinConfig: GamepadSkinConfig,
+    isImportingSkin: Boolean,
+    onSelectSkinSystem: (String) -> Unit,
+    onSelectSkinControlStyle: (GamepadControlStyle) -> Unit,
+    onImportSkinClick: () -> Unit,
+    onOpenSkinCalibration: () -> Unit,
+    onDeleteSkinClick: () -> Unit,
+    onToggleSkinGlow: (Boolean) -> Unit,
+    onSkinHighlightOpacityChanged: (Float) -> Unit,
+) {
     LemuroidCardSettingsGroup(
         title = { Text(text = stringResource(id = R.string.settings_category_input)) },
     ) {
+        GamepadSkinStudioSection(
+            selectedSystemId = selectedSkinSystemId,
+            skinConfig = skinConfig,
+            isImporting = isImportingSkin,
+            onSelectSystem = onSelectSkinSystem,
+            onSelectControlStyle = onSelectSkinControlStyle,
+            onImportSkinClick = onImportSkinClick,
+            onOpenCalibration = onOpenSkinCalibration,
+            onDeleteSkinClick = onDeleteSkinClick,
+            onToggleTouchGlow = onToggleSkinGlow,
+            onHighlightOpacityChanged = onSkinHighlightOpacityChanged,
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         LemuroidSettingsList(
             state =
                 indexPreferenceState(
