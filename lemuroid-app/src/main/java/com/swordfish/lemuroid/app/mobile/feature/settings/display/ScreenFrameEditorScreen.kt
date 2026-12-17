@@ -57,9 +57,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -388,48 +394,61 @@ fun ScreenFrameEditorContent(
             )
         }
 
-        // Section 3: Frame / Bezel Style
+        // Section 3: Frame / Bezel Style (2x2 connected rows so all 4 labels fit without truncation)
         EditorSectionCard(title = stringResource(R.string.screen_frame_style_section)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-            ) {
-                val frameOptions =
+            val frameOptionRows =
+                listOf(
                     listOf(
                         ScreenFrameStyle.NONE to R.string.screen_frame_style_none,
                         ScreenFrameStyle.MINIMAL to R.string.screen_frame_style_minimal,
+                    ),
+                    listOf(
                         ScreenFrameStyle.RETRO_HANDHELD to R.string.screen_frame_style_retro,
-                    )
-                frameOptions.forEachIndexed { index, (style, labelRes) ->
-                    val shapes =
-                        when (index) {
-                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                            frameOptions.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                        }
-                    ToggleButton(
-                        checked = settings.frameStyle == style,
-                        onCheckedChange = { onSelectFrameStyle(style) },
-                        shapes = shapes,
-                        colors =
-                            ToggleButtonDefaults.tonalToggleButtonColors(
-                                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            ),
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .heightIn(min = 48.dp)
-                                .semantics { role = Role.RadioButton }
-                                .testTag("screen_frame_style_${style.prefValue}"),
+                        ScreenFrameStyle.ARCADE_CURVED to R.string.screen_frame_style_arcade_curved,
+                    ),
+                )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                frameOptionRows.forEach { rowOptions ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
                     ) {
-                        Text(
-                            text = stringResource(labelRes),
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        rowOptions.forEachIndexed { index, (style, labelRes) ->
+                            val shapes =
+                                if (index == 0) {
+                                    ButtonGroupDefaults.connectedLeadingButtonShapes()
+                                } else {
+                                    ButtonGroupDefaults.connectedTrailingButtonShapes()
+                                }
+                            ToggleButton(
+                                checked = settings.frameStyle == style,
+                                onCheckedChange = { onSelectFrameStyle(style) },
+                                shapes = shapes,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                                colors =
+                                    ToggleButtonDefaults.tonalToggleButtonColors(
+                                        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    ),
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .semantics { role = Role.RadioButton }
+                                        .testTag("screen_frame_style_${style.prefValue}"),
+                            ) {
+                                Text(
+                                    text = stringResource(labelRes),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -785,6 +804,121 @@ fun ScreenFrameOverlayCanvas(
                     color = Color(0xFF4ADE80).copy(alpha = opacity),
                     radius = ledRadius,
                     center = Offset(size.width - strokePx * 1.1f, strokePx * 0.55f),
+                )
+            }
+
+            ScreenFrameStyle.ARCADE_CURVED -> {
+                val w = size.width
+                val h = size.height
+                if (w <= 4f || h <= 4f) return@Canvas
+
+                // Curved CRT barrel inner cutout (respects thickness & opacity sliders)
+                val insetX = (strokePx * 1.05f).coerceAtMost(w * 0.14f)
+                val insetY = (strokePx * 1.05f).coerceAtMost(h * 0.14f)
+                val cornerInsetX = (w * 0.045f + strokePx * 0.35f).coerceAtMost(w * 0.12f)
+                val cornerInsetY = (h * 0.045f + strokePx * 0.35f).coerceAtMost(h * 0.12f)
+                val bulgeX = (w * 0.022f).coerceAtMost(insetX * 0.85f)
+                val bulgeY = (h * 0.024f).coerceAtMost(insetY * 0.85f)
+
+                val left = insetX
+                val right = w - insetX
+                val top = insetY
+                val bottom = h - insetY
+
+                val curvedScreenPath =
+                    Path().apply {
+                        moveTo(left + cornerInsetX, top)
+                        // Top convex CRT curve
+                        quadraticTo(w * 0.5f, (top - bulgeY).coerceAtLeast(0f), right - cornerInsetX, top)
+                        // Top-right soft rounded corner
+                        quadraticTo(right, top, right, top + cornerInsetY)
+                        // Right convex CRT curve
+                        quadraticTo((right + bulgeX).coerceAtMost(w), h * 0.5f, right, bottom - cornerInsetY)
+                        // Bottom-right soft rounded corner
+                        quadraticTo(right, bottom, right - cornerInsetX, bottom)
+                        // Bottom convex CRT curve
+                        quadraticTo(w * 0.5f, (bottom + bulgeY).coerceAtMost(h), left + cornerInsetX, bottom)
+                        // Bottom-left soft rounded corner
+                        quadraticTo(left, bottom, left, bottom - cornerInsetY)
+                        // Left convex CRT curve
+                        quadraticTo((left - bulgeX).coerceAtLeast(0f), h * 0.5f, left, top + cornerInsetY)
+                        // Top-left soft rounded corner
+                        quadraticTo(left, top, left + cornerInsetX, top)
+                        close()
+                    }
+
+                // Matte dark arcade bezel surrounding the curved CRT aperture (EvenOdd cutout)
+                val bezelPath =
+                    Path().apply {
+                        fillType = PathFillType.EvenOdd
+                        addRect(Rect(0f, 0f, w, h))
+                        addPath(curvedScreenPath)
+                    }
+
+                val matteArcadeColor = Color(0xFF14171E).copy(alpha = opacity)
+                drawPath(path = bezelPath, color = matteArcadeColor)
+
+                // Outer cabinet subtle edge highlight
+                val outerRimStroke = (1.5f.dp.toPx() * previewScale).coerceAtLeast(1f)
+                drawRect(
+                    color = Color(0xFF2E3543).copy(alpha = (opacity * 0.7f).coerceIn(0f, 1f)),
+                    topLeft = Offset(outerRimStroke / 2f, outerRimStroke / 2f),
+                    size = Size((w - outerRimStroke).coerceAtLeast(1f), (h - outerRimStroke).coerceAtLeast(1f)),
+                    style = Stroke(width = outerRimStroke),
+                )
+
+                // Subtle CRT corner vignette + translucent top-left glass specular sheen inside curved aperture
+                clipPath(curvedScreenPath) {
+                    val center = Offset(w * 0.5f, h * 0.5f)
+                    val radius = (maxOf(w, h) * 0.72f).coerceAtLeast(1f)
+                    drawRect(
+                        brush =
+                            Brush.radialGradient(
+                                colorStops =
+                                    arrayOf(
+                                        0.0f to Color.Transparent,
+                                        0.68f to Color.Transparent,
+                                        0.88f to Color.Black.copy(alpha = (opacity * 0.16f).coerceIn(0f, 0.24f)),
+                                        1.0f to Color.Black.copy(alpha = (opacity * 0.34f).coerceIn(0f, 0.42f)),
+                                    ),
+                                center = center,
+                                radius = radius,
+                            ),
+                    )
+
+                    // Thin curved specular glass sheen at top-left (never obscures center gameplay)
+                    val sheenPath =
+                        Path().apply {
+                            moveTo(left + cornerInsetX * 0.85f, top + (h * 0.032f))
+                            quadraticTo(
+                                w * 0.28f,
+                                top + (h * 0.008f),
+                                w * 0.46f,
+                                top + (h * 0.022f),
+                            )
+                        }
+                    drawPath(
+                        path = sheenPath,
+                        color = Color.White.copy(alpha = (opacity * 0.16f).coerceIn(0f, 0.22f)),
+                        style =
+                            Stroke(
+                                width = (2.2f.dp.toPx() * previewScale).coerceAtLeast(1.2f),
+                                cap = StrokeCap.Round,
+                            ),
+                    )
+                }
+
+                // Recessed inner tube shadow stroke along curved cutout
+                drawPath(
+                    path = curvedScreenPath,
+                    color = Color.Black.copy(alpha = (opacity * 0.75f).coerceIn(0f, 0.88f)),
+                    style = Stroke(width = (3.5f.dp.toPx() * previewScale).coerceAtLeast(1.5f)),
+                )
+                // Crisp subtle inner CRT rim bevel
+                drawPath(
+                    path = curvedScreenPath,
+                    color = Color(0xFF475063).copy(alpha = (opacity * 0.42f).coerceIn(0f, 0.55f)),
+                    style = Stroke(width = (1.dp.toPx() * previewScale).coerceAtLeast(0.8f)),
                 )
             }
         }

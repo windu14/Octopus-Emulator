@@ -13,6 +13,7 @@ import com.swordfish.lemuroid.common.paging.buildFlowPaging
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import com.swordfish.lemuroid.lib.patching.PatchedRomContract
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +32,7 @@ enum class SystemFilter(val systemIds: List<String>) {
     ALL(listOf(SystemID.GBA.dbname, SystemID.NDS.dbname)),
     GBA(listOf(SystemID.GBA.dbname)),
     NDS(listOf(SystemID.NDS.dbname)),
+    PATCH(listOf(SystemID.GBA.dbname, SystemID.NDS.dbname)),
 }
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -56,6 +58,7 @@ class CollectionViewModel(
         val isIndexing: Boolean = false,
         val gbaCount: Int = 0,
         val ndsCount: Int = 0,
+        val patchedCount: Int = 0,
     ) {
         val totalCount: Int
             get() = gbaCount + ndsCount
@@ -68,14 +71,14 @@ class CollectionViewModel(
     private val isIndexingFlow = PendingOperationsMonitor(appContext).anyLibraryOperationInProgress()
 
     private val systemCountsFlow =
-        retrogradeDb.gameDao()
-            .selectSystemsWithCount()
-            .map { systems ->
-                val gba = systems.firstOrNull { it.systemId == SystemID.GBA.dbname }?.count ?: 0
-                val nds = systems.firstOrNull { it.systemId == SystemID.NDS.dbname }?.count ?: 0
-                gba to nds
-            }
-            .distinctUntilChanged()
+        combine(
+            retrogradeDb.gameDao().selectSystemsWithCount(),
+            retrogradeDb.gameDao().selectPatchedCount(),
+        ) { systems, patchedCount ->
+            val gba = systems.firstOrNull { it.systemId == SystemID.GBA.dbname }?.count ?: 0
+            val nds = systems.firstOrNull { it.systemId == SystemID.NDS.dbname }?.count ?: 0
+            Triple(gba, nds, patchedCount)
+        }.distinctUntilChanged()
 
     val uiState: StateFlow<UiState> =
         combine(
@@ -93,6 +96,7 @@ class CollectionViewModel(
                 isIndexing = indexing,
                 gbaCount = counts.first,
                 ndsCount = counts.second,
+                patchedCount = counts.third,
             )
         }.stateIn(
             scope = viewModelScope,
@@ -109,13 +113,23 @@ class CollectionViewModel(
         }.flatMapLatest { (filter, query) ->
             if (query.isEmpty()) {
                 buildFlowPaging(24, viewModelScope) {
-                    retrogradeDb.gameDao().selectBySystems(filter.systemIds)
+                    if (filter == SystemFilter.PATCH) {
+                        retrogradeDb.gameDao().selectPatchedGames()
+                    } else {
+                        retrogradeDb.gameDao().selectBySystems(filter.systemIds)
+                    }
                 }
             } else {
                 buildFlowPaging(24, viewModelScope) {
                     retrogradeDb.gameSearchDao().search(query)
                 }.map { pagingData ->
-                    pagingData.filter { game -> game.systemId in filter.systemIds }
+                    pagingData.filter { game ->
+                        if (filter == SystemFilter.PATCH) {
+                            PatchedRomContract.isPatchedGame(game)
+                        } else {
+                            game.systemId in filter.systemIds
+                        }
+                    }
                 }
             }
         }.stateIn(

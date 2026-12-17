@@ -75,6 +75,8 @@ import com.swordfish.lemuroid.app.shared.shaders.CustomShaderFile
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
 import com.swordfish.lemuroid.app.shared.status.CheatExecutionState
 import com.swordfish.lemuroid.app.shared.status.CheatRuntimeStatus
+import com.swordfish.lemuroid.app.shared.status.PatchExecutionState
+import com.swordfish.lemuroid.app.shared.status.PatchRuntimeStatus
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusSnapshot
 import com.swordfish.lemuroid.app.shared.status.ShaderExecutionState
 import com.swordfish.lemuroid.app.shared.status.ShaderRuntimeStatus
@@ -758,6 +760,33 @@ fun RuntimeStatusTrackingCard(
                 isWarning = shaderIsWarning,
             )
 
+            val patchBadgeLabel =
+                when (snapshot.patch.state) {
+                    PatchExecutionState.IDLE -> stringResource(R.string.runtime_status_state_idle)
+                    PatchExecutionState.ACTIVE -> stringResource(R.string.runtime_status_state_active)
+                    PatchExecutionState.FAILED -> stringResource(R.string.runtime_status_state_failed)
+                }
+            val patchDetail =
+                if (snapshot.patch.updatedAtMillis == 0L) {
+                    stringResource(R.string.runtime_status_empty_patch)
+                } else {
+                    buildString {
+                        if (snapshot.patch.gameName.isNotBlank()) {
+                            append(snapshot.patch.gameName)
+                            append(" • ")
+                        }
+                        append(snapshot.patch.message)
+                    }
+                }
+
+            RuntimeTrackingStatusRow(
+                label = stringResource(R.string.runtime_status_patch_label),
+                badgeText = patchBadgeLabel,
+                detailText = patchDetail,
+                isActive = snapshot.patch.state == PatchExecutionState.ACTIVE,
+                isWarning = snapshot.patch.state == PatchExecutionState.FAILED,
+            )
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -939,6 +968,16 @@ private fun RuntimeStatusTrackingCardPreview() {
                                 isCustom = true,
                                 state = ShaderExecutionState.FALLBACK_DEFAULT,
                                 message = "Format single-pass tidak cocok; fallback aman ke Default.",
+                                updatedAtMillis = 1L,
+                            ),
+                        patch =
+                            PatchRuntimeStatus(
+                                gameName = "Pokemon Unbound",
+                                patchName = "unbound_v2.ups",
+                                format = "UPS",
+                                crcStatus = "CRC32 terverifikasi",
+                                state = PatchExecutionState.ACTIVE,
+                                message = "Soft-patch UPS aktif (CRC32 terverifikasi).",
                                 updatedAtMillis = 1L,
                             ),
                     ),

@@ -76,6 +76,27 @@ interface GameDao {
     @Query("SELECT count(*) count, systemId systemId FROM games GROUP BY systemId")
     fun selectSystemsWithCount(): Flow<List<SystemCount>>
 
+    @Query(
+        """
+        SELECT * FROM games
+        WHERE fileUri LIKE 'octopus-patch://%'
+        ORDER BY COALESCE(customName, title) ASC, id DESC
+        """,
+    )
+    fun selectPatchedGames(): PagingSource<Int, Game>
+
+    @Query("SELECT count(*) FROM games WHERE fileUri LIKE 'octopus-patch://%'")
+    fun selectPatchedCount(): Flow<Int>
+
+    @Query(
+        """
+        SELECT * FROM games
+        WHERE fileUri NOT LIKE 'octopus-patch://%'
+        ORDER BY COALESCE(customName, title) ASC, id DESC
+        """,
+    )
+    suspend fun selectBaseGames(): List<Game>
+
     @Insert
     fun insert(games: List<Game>): List<Long>
 

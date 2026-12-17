@@ -27,6 +27,13 @@ enum class ShaderExecutionState {
 }
 
 @Serializable
+enum class PatchExecutionState {
+    IDLE,
+    ACTIVE,
+    FAILED,
+}
+
+@Serializable
 data class CheatRuntimeStatus(
     val gameName: String = "",
     val appliedCount: Int = 0,
@@ -47,9 +54,21 @@ data class ShaderRuntimeStatus(
 )
 
 @Serializable
+data class PatchRuntimeStatus(
+    val gameName: String = "",
+    val patchName: String = "",
+    val format: String = "",
+    val crcStatus: String = "",
+    val state: PatchExecutionState = PatchExecutionState.IDLE,
+    val message: String = "",
+    val updatedAtMillis: Long = 0L,
+)
+
+@Serializable
 data class RuntimeStatusSnapshot(
     val cheat: CheatRuntimeStatus = CheatRuntimeStatus(),
     val shader: ShaderRuntimeStatus = ShaderRuntimeStatus(),
+    val patch: PatchRuntimeStatus = PatchRuntimeStatus(),
 )
 
 /**
@@ -124,6 +143,37 @@ class RuntimeStatusTracker(
                                 gameName = gameName,
                                 shaderName = shaderName,
                                 isCustom = isCustom,
+                                state = state,
+                                message = message,
+                                updatedAtMillis = System.currentTimeMillis(),
+                            ),
+                    )
+                writeSnapshotToDisk(next)
+                next
+            }
+        _snapshot.value = updated
+        return updated
+    }
+
+    fun recordPatchStatus(
+        gameName: String,
+        patchName: String,
+        format: String,
+        crcStatus: String,
+        state: PatchExecutionState,
+        message: String,
+    ): RuntimeStatusSnapshot {
+        val updated =
+            synchronized(lock) {
+                val current = readSnapshotFromDisk()
+                val next =
+                    current.copy(
+                        patch =
+                            PatchRuntimeStatus(
+                                gameName = gameName,
+                                patchName = patchName,
+                                format = format,
+                                crcStatus = crcStatus,
                                 state = state,
                                 message = message,
                                 updatedAtMillis = System.currentTimeMillis(),

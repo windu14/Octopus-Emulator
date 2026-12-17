@@ -357,7 +357,46 @@
     <string name="screen_frame_style_none">Tanpa</string>
     <string name="screen_frame_style_minimal">Minimalis</string>
     <string name="screen_frame_style_retro">Handheld</string>
+    <string name="screen_frame_style_arcade_curved">Arcade Cembung</string>
     <string name="screen_frame_thickness_label">Ketebalan Frame</string>
     <string name="screen_frame_opacity_label">Opasitas Frame</string>
+
+    <string name="filter_patch">Patch</string>
+    <string name="badge_patch_suffix">PATCH</string>
+    <string name="collection_empty_patch_title">Belum ada profil patch ROM</string>
+    <string name="collection_empty_patch_message">Terapkan file patch .ips, .ups, .bps, atau .xdelta ke ROM GBA/NDS tanpa mengubah ROM asli.</string>
+    <string name="patch_apply_quick_action">Terapkan Patch</string>
+    <string name="game_context_menu_apply_patch">Terapkan Patch</string>
+    <string name="game_context_menu_rename_patch">Ubah Nama</string>
+    <string name="game_context_menu_export_patched_rom">Ekspor ROM Hasil Patch</string>
+    <string name="game_context_menu_delete_patch">Hapus Profil Patch</string>
+    <string name="patch_sheet_title">Terapkan Soft-Patch ROM</string>
+    <string name="patch_sheet_subtitle">Non-destruktif • Save &amp; cheat terisolasi per profil</string>
+    <string name="patch_base_rom_label">ROM Sumber (GBA / NDS)</string>
+    <string name="patch_no_base_rom">Belum ada ROM sumber di koleksi</string>
+    <string name="patch_file_label">File Patch</string>
+    <string name="patch_pick_file_action">Pilih File Patch (.ips / .ups / .bps / .xdelta)</string>
+    <string name="patch_supported_formats_hint">Mendukung .ips, .ups, .bps, dan .xdelta/.vcdiff secara streaming tanpa menyentuh ROM asli.</string>
+    <string name="patch_custom_name_label">Nama Tampilan Game</string>
+    <string name="patch_custom_name_placeholder">Contoh: Pokemon Unbound</string>
+    <string name="patch_ignore_crc_title">Abaikan peringatan CRC32</string>
+    <string name="patch_ignore_crc_subtitle">Tetap lanjutkan meski checksum ROM sumber berbeda (hanya jika Anda yakin).</string>
+    <string name="patch_applying_title">Memproses patch ROM…</string>
+    <string name="patch_applying_subtitle">Menulis hasil ke cache internal secara streaming agar aman RAM</string>
+    <string name="patch_apply_action">Terapkan &amp; Simpan Profil</string>
+    <string name="patch_delete_confirm_title">Hapus Profil Patch?</string>
+    <string name="patch_delete_confirm_message">Profil \'%1$s\' dan cache hasil patch akan dihapus dari Koleksi. File ROM asli Anda tidak akan tersentuh.</string>
+    <string name="patch_delete_confirm_action">Hapus</string>
+    <string name="patch_rename_success">Nama profil patch berhasil diperbarui</string>
+    <string name="patch_export_success">ROM hasil patch berhasil diekspor</string>
+    <string name="patch_export_failed">Gagal mengekspor ROM hasil patch</string>
+    <string name="patch_delete_success">Profil patch berhasil dihapus (ROM asli tetap aman)</string>
+    <string name="patch_action_failed">Gagal memproses profil patch</string>
+    <string name="runtime_status_patch_label">Soft-Patch ROM</string>
+    <string name="runtime_status_empty_patch">Belum ada ROM patch yang dijalankan.</string>
+    <string name="runtime_status_patch_active_detail">Soft-patch %1$s aktif (%2$s).</string>
+    <string name="runtime_status_patch_missing_detail">Profil patch tidak ditemukan saat memuat ROM.</string>
+    <string name="runtime_status_patch_idle_detail">Menjalankan ROM asli tanpa soft-patch.</string>
+    <string name="runtime_banner_patch_active">Patch %1$s</string>
 
 </resources>

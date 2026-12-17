@@ -30,6 +30,7 @@ enum class ScreenFrameStyle(val prefValue: String) {
     NONE("none"),
     MINIMAL("minimal"),
     RETRO_HANDHELD("retro_handheld"),
+    ARCADE_CURVED("arcade_curved"),
     ;
 
     companion object {

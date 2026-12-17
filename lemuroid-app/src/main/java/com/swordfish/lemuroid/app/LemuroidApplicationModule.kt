@@ -59,6 +59,7 @@ import com.swordfish.lemuroid.lib.library.db.dao.GameSearchDao
 import com.swordfish.lemuroid.lib.library.db.dao.Migrations
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadataProvider
 import com.swordfish.lemuroid.lib.migration.DesmumeMigrationHandler
+import com.swordfish.lemuroid.lib.patching.PatchedRomManager
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.saves.SavesCoherencyEngine
 import com.swordfish.lemuroid.lib.saves.SavesManager
@@ -185,6 +186,14 @@ abstract class LemuroidApplicationModule {
         @Provides
         @PerApp
         @JvmStatic
+        fun patchedRomManager(
+            context: Context,
+            db: RetrogradeDatabase,
+        ) = PatchedRomManager(context, db)
+
+        @Provides
+        @PerApp
+        @JvmStatic
         fun lemuroidLibrary(
             db: RetrogradeDatabase,
             storageProviderRegistry: Lazy<StorageProviderRegistry>,
@@ -192,6 +201,7 @@ abstract class LemuroidApplicationModule {
             biosManager: BiosManager,
             customCoverManager: CustomCoverManager,
             octopusCoverResolver: OctopusCoverResolver,
+            patchedRomManager: PatchedRomManager,
         ) = LemuroidLibrary(
             db,
             storageProviderRegistry,
@@ -199,6 +209,7 @@ abstract class LemuroidApplicationModule {
             biosManager,
             customCoverManager,
             octopusCoverResolver,
+            patchedRomManager,
         )
 
         @Provides

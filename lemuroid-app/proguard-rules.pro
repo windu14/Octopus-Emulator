@@ -82,6 +82,26 @@
 -keepclasseswithmembers class com.swordfish.lemuroid.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+-keep class com.swordfish.lemuroid.lib.patching.** { *; }
+-keep class com.swordfish.lemuroid.app.shared.status.** { *; }
+-keep class com.swordfish.lemuroid.app.shared.cheats.** { *; }
 
-## LibretroDroid
+## Room & Entities
+-keep class com.swordfish.lemuroid.lib.library.db.** { *; }
+-keep class * extends androidx.room.RoomDatabase
+-keep @androidx.room.Entity class *
+-dontwarn androidx.room.paging.**
+
+## Coroutines
+-keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
+-keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
+-keepclassmembers class kotlinx.coroutines.** {
+    volatile <fields>;
+}
+
+## LibretroDroid & Native JNI Bridges
 -keep class com.swordfish.libretrodroid.** { *; }
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
+-keep class com.octopus.emulator.** { *; }

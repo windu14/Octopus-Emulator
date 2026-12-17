@@ -28,30 +28,38 @@ import androidx.compose.ui.unit.dp
 import com.octopus.emulator.R
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import com.swordfish.lemuroid.lib.patching.PatchedRomContract
 
 @Composable
 fun SystemBadge(
     systemId: String,
     modifier: Modifier = Modifier,
+    isPatched: Boolean = false,
 ) {
     val isNds = systemId.equals(SystemID.NDS.dbname, ignoreCase = true)
-    val label =
+    val baseLabel =
         if (isNds) {
             stringResource(R.string.filter_nds)
         } else {
             stringResource(R.string.filter_gba)
         }
-    val containerColor =
-        if (isNds) {
-            MaterialTheme.colorScheme.secondaryContainer
+    val label =
+        if (isPatched) {
+            "$baseLabel • ${stringResource(R.string.badge_patch_suffix)}"
         } else {
-            MaterialTheme.colorScheme.primaryContainer
+            baseLabel
+        }
+    val containerColor =
+        when {
+            isPatched -> MaterialTheme.colorScheme.tertiaryContainer
+            isNds -> MaterialTheme.colorScheme.secondaryContainer
+            else -> MaterialTheme.colorScheme.primaryContainer
         }
     val contentColor =
-        if (isNds) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-            MaterialTheme.colorScheme.onPrimaryContainer
+        when {
+            isPatched -> MaterialTheme.colorScheme.onTertiaryContainer
+            isNds -> MaterialTheme.colorScheme.onSecondaryContainer
+            else -> MaterialTheme.colorScheme.onPrimaryContainer
         }
 
     Surface(
@@ -64,6 +72,8 @@ fun SystemBadge(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
         )
     }
@@ -111,7 +121,10 @@ fun LemuroidGameCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    SystemBadge(systemId = game.systemId)
+                    SystemBadge(
+                        systemId = game.systemId,
+                        isPatched = PatchedRomContract.isPatchedGame(game),
+                    )
                     if (game.isFavorite) {
                         Surface(
                             shape = CircleShape,

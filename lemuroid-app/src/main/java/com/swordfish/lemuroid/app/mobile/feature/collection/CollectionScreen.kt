@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.GridView
@@ -65,6 +66,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -86,6 +88,7 @@ fun CollectionScreen(
     onGameFavoriteToggle: (Game, Boolean) -> Unit,
     onOpenCoreSelection: () -> Unit,
     onOpenBiosInfo: () -> Unit,
+    onOpenApplyPatch: () -> Unit,
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -107,6 +110,7 @@ fun CollectionScreen(
         onGameFavoriteToggle = onGameFavoriteToggle,
         onOpenCoreSelection = onOpenCoreSelection,
         onOpenBiosInfo = onOpenBiosInfo,
+        onOpenApplyPatch = onOpenApplyPatch,
     )
 }
 
@@ -128,6 +132,7 @@ private fun CollectionScreenContent(
     onGameFavoriteToggle: (Game, Boolean) -> Unit,
     onOpenCoreSelection: () -> Unit,
     onOpenBiosInfo: () -> Unit,
+    onOpenApplyPatch: () -> Unit,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -136,12 +141,14 @@ private fun CollectionScreenContent(
                 totalCount = uiState.totalCount,
                 gbaCount = uiState.gbaCount,
                 ndsCount = uiState.ndsCount,
+                patchedCount = uiState.patchedCount,
                 isIndexing = uiState.isIndexing,
                 onSelectFilter = onSelectFilter,
                 onSelectRomFolder = onSelectRomFolder,
                 onRescanLibrary = onRescanLibrary,
                 onOpenCoreSelection = onOpenCoreSelection,
                 onOpenBiosInfo = onOpenBiosInfo,
+                onOpenApplyPatch = onOpenApplyPatch,
             )
 
             AnimatedVisibility(
@@ -211,8 +218,34 @@ private fun CollectionScreenContent(
                 itemCount == 0 && !uiState.isIndexing -> {
                     LemuroidEmptyView(
                         modifier = Modifier.weight(1f),
-                        title = stringResource(R.string.empty_view_default),
-                        text = stringResource(R.string.collection_empty_filter_message),
+                        title =
+                            stringResource(
+                                if (uiState.selectedFilter == SystemFilter.PATCH) {
+                                    R.string.collection_empty_patch_title
+                                } else {
+                                    R.string.empty_view_default
+                                },
+                            ),
+                        text =
+                            stringResource(
+                                if (uiState.selectedFilter == SystemFilter.PATCH) {
+                                    R.string.collection_empty_patch_message
+                                } else {
+                                    R.string.collection_empty_filter_message
+                                },
+                            ),
+                        actionLabel =
+                            if (uiState.selectedFilter == SystemFilter.PATCH) {
+                                stringResource(R.string.patch_apply_quick_action)
+                            } else {
+                                null
+                            },
+                        onActionClick =
+                            if (uiState.selectedFilter == SystemFilter.PATCH) {
+                                onOpenApplyPatch
+                            } else {
+                                null
+                            },
                     )
                 }
 
@@ -288,6 +321,7 @@ private fun CollectionScreenContent(
             onRescanLibrary = onRescanLibrary,
             onToggleSearch = onToggleSearch,
             onToggleViewMode = onToggleViewMode,
+            onOpenApplyPatch = onOpenApplyPatch,
         )
     }
 }
@@ -299,12 +333,14 @@ private fun CollectionFilterHeader(
     totalCount: Int,
     gbaCount: Int,
     ndsCount: Int,
+    patchedCount: Int,
     isIndexing: Boolean,
     onSelectFilter: (SystemFilter) -> Unit,
     onSelectRomFolder: () -> Unit,
     onRescanLibrary: () -> Unit,
     onOpenCoreSelection: () -> Unit,
     onOpenBiosInfo: () -> Unit,
+    onOpenApplyPatch: () -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -324,6 +360,7 @@ private fun CollectionFilterHeader(
                     Triple(SystemFilter.ALL, stringResource(R.string.filter_all), totalCount),
                     Triple(SystemFilter.GBA, stringResource(R.string.filter_gba), gbaCount),
                     Triple(SystemFilter.NDS, stringResource(R.string.filter_nds), ndsCount),
+                    Triple(SystemFilter.PATCH, stringResource(R.string.filter_patch), patchedCount),
                 )
 
             filters.forEachIndexed { index, (filter, label, count) ->
@@ -339,6 +376,7 @@ private fun CollectionFilterHeader(
                     checked = isSelected,
                     onCheckedChange = { onSelectFilter(filter) },
                     shapes = shape,
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                     colors =
                         ToggleButtonDefaults.tonalToggleButtonColors(
                             checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -351,9 +389,11 @@ private fun CollectionFilterHeader(
                             .testTag("filter_button_${filter.name.lowercase()}"),
                 ) {
                     Text(
-                        text = if (count > 0) "$label ($count)" else label,
-                        style = MaterialTheme.typography.labelLarge,
+                        text = if (count > 0) "$label $count" else label,
+                        style = MaterialTheme.typography.labelMedium,
                         maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -406,6 +446,14 @@ private fun CollectionFilterHeader(
                 expanded = menuExpanded,
                 onDismissRequest = { menuExpanded = false },
             ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.patch_apply_quick_action)) },
+                    leadingIcon = { Icon(Icons.Rounded.AutoFixHigh, contentDescription = null) },
+                    onClick = {
+                        menuExpanded = false
+                        onOpenApplyPatch()
+                    },
+                )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.rescan)) },
                     leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null) },
@@ -475,12 +523,22 @@ private fun CollectionFloatingToolbar(
     onRescanLibrary: () -> Unit,
     onToggleSearch: () -> Unit,
     onToggleViewMode: () -> Unit,
+    onOpenApplyPatch: () -> Unit,
 ) {
     HorizontalFloatingToolbar(
         expanded = true,
         modifier = modifier.testTag("collection_floating_toolbar"),
         colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
     ) {
+        IconButton(
+            onClick = onOpenApplyPatch,
+            modifier = Modifier.testTag("toolbar_apply_patch_button"),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.AutoFixHigh,
+                contentDescription = stringResource(R.string.patch_apply_quick_action),
+            )
+        }
         IconButton(
             onClick = onRescanLibrary,
             enabled = !isIndexing,
@@ -525,12 +583,14 @@ private fun CollectionFilterHeaderPreview() {
                 totalCount = 12,
                 gbaCount = 7,
                 ndsCount = 5,
+                patchedCount = 2,
                 isIndexing = false,
                 onSelectFilter = {},
                 onSelectRomFolder = {},
                 onRescanLibrary = {},
                 onOpenCoreSelection = {},
                 onOpenBiosInfo = {},
+                onOpenApplyPatch = {},
             )
         }
     }

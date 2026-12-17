@@ -33,6 +33,7 @@ import com.swordfish.lemuroid.app.shared.settings.ScreenFrameStyle
 import com.swordfish.lemuroid.app.shared.settings.ScreenPositionPreset
 import com.swordfish.lemuroid.app.shared.settings.ScreenSizePreset
 import com.swordfish.lemuroid.app.shared.status.CheatExecutionState
+import com.swordfish.lemuroid.app.shared.status.PatchExecutionState
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.app.shared.status.ShaderExecutionState
 import com.swordfish.lemuroid.common.longAnimationDuration
@@ -42,6 +43,8 @@ import com.swordfish.lemuroid.lib.game.GameLoader
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import com.swordfish.lemuroid.lib.patching.PatchedRomContract
+import com.swordfish.lemuroid.lib.patching.PatchedRomManager
 import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
@@ -61,6 +64,7 @@ import timber.log.Timber
 
 data class RuntimeBannerState(
     val id: Long,
+    val patchLabel: String? = null,
     val cheatLabel: String,
     val shaderLabel: String,
     val isWarning: Boolean,
@@ -82,6 +86,7 @@ class BaseGameScreenViewModel(
     rumbleManager: RumbleManager,
     private val runtimeStatusTracker: RuntimeStatusTracker,
     private val screenDisplayPreferencesManager: ScreenDisplayPreferencesManager,
+    private val patchedRomManager: PatchedRomManager,
 ) : ViewModel(), DefaultLifecycleObserver {
     class Factory(
         private val appContext: Context,
@@ -99,6 +104,7 @@ class BaseGameScreenViewModel(
         private val rumbleManager: RumbleManager,
         private val runtimeStatusTracker: RuntimeStatusTracker,
         private val screenDisplayPreferencesManager: ScreenDisplayPreferencesManager,
+        private val patchedRomManager: PatchedRomManager,
     ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return BaseGameScreenViewModel(
@@ -117,6 +123,7 @@ class BaseGameScreenViewModel(
                 rumbleManager,
                 runtimeStatusTracker,
                 screenDisplayPreferencesManager,
+                patchedRomManager,
             ) as T
         }
     }
@@ -297,6 +304,16 @@ class BaseGameScreenViewModel(
     }
 
     private fun emitRuntimeBanner(cheatResult: CheatApplyResult) {
+        val activePatchProfile =
+            if (PatchedRomContract.isPatchedGame(currentGame)) {
+                patchedRomManager.getProfileForGame(currentGame)
+            } else {
+                null
+            }
+        val patchLabel =
+            activePatchProfile?.let {
+                appContext.getString(R.string.runtime_banner_patch_active, it.format.displayName)
+            }
         val cheatLabel =
             when (cheatResult.state) {
                 CheatExecutionState.ACTIVE ->
@@ -329,6 +346,7 @@ class BaseGameScreenViewModel(
         _runtimeBannerState.value =
             RuntimeBannerState(
                 id = System.currentTimeMillis(),
+                patchLabel = patchLabel,
                 cheatLabel = cheatLabel,
                 shaderLabel = shaderLabel,
                 isWarning = isWarning,
@@ -353,7 +371,47 @@ class BaseGameScreenViewModel(
         requestLoadSave: Boolean,
     ) {
         Timber.i("Calling load game: $game")
+        recordPatchLaunchStatus(game)
         retroGameView.initialize(applicationContext, game, systemCoreConfig, gameLoader, requestLoadSave)
+    }
+
+    private fun recordPatchLaunchStatus(game: Game) {
+        if (PatchedRomContract.isPatchedGame(game)) {
+            val profile = patchedRomManager.getProfileForGame(game)
+            if (profile != null) {
+                runtimeStatusTracker.recordPatchStatus(
+                    gameName = game.displayName(),
+                    patchName = profile.patchFileName,
+                    format = profile.format.displayName,
+                    crcStatus = profile.crcStatus.label,
+                    state = PatchExecutionState.ACTIVE,
+                    message =
+                        appContext.getString(
+                            R.string.runtime_status_patch_active_detail,
+                            profile.format.displayName,
+                            profile.crcStatus.label,
+                        ),
+                )
+            } else {
+                runtimeStatusTracker.recordPatchStatus(
+                    gameName = game.displayName(),
+                    patchName = game.fileName,
+                    format = "-",
+                    crcStatus = "-",
+                    state = PatchExecutionState.FAILED,
+                    message = appContext.getString(R.string.runtime_status_patch_missing_detail),
+                )
+            }
+        } else {
+            runtimeStatusTracker.recordPatchStatus(
+                gameName = game.displayName(),
+                patchName = "",
+                format = "",
+                crcStatus = "",
+                state = PatchExecutionState.IDLE,
+                message = appContext.getString(R.string.runtime_status_patch_idle_detail),
+            )
+        }
     }
 
     fun showEditControls(show: Boolean) {

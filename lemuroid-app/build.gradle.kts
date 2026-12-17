@@ -46,10 +46,11 @@ android {
         }
 
         maybeCreate("release").apply {
-            storeFile = file("$rootDir/release.jks")
-            keyAlias = "lemuroid"
-            storePassword = "lemuroid"
-            keyPassword = "lemuroid"
+            val envKeystorePath = System.getenv("OCTOPUS_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+            storeFile = if (envKeystorePath != null) file(envKeystorePath) else file("$rootDir/release.jks")
+            keyAlias = System.getenv("OCTOPUS_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "lemuroid"
+            storePassword = System.getenv("OCTOPUS_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() } ?: "lemuroid"
+            keyPassword = System.getenv("OCTOPUS_KEY_PASSWORD")?.takeIf { it.isNotBlank() } ?: "lemuroid"
         }
     }
 

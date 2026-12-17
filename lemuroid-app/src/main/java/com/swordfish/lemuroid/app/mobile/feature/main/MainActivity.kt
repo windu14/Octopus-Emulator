@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -53,6 +54,7 @@ import com.swordfish.lemuroid.app.mobile.feature.games.GamesScreen
 import com.swordfish.lemuroid.app.mobile.feature.games.GamesViewModel
 import com.swordfish.lemuroid.app.mobile.feature.home.HomeScreen
 import com.swordfish.lemuroid.app.mobile.feature.home.HomeViewModel
+import com.swordfish.lemuroid.app.mobile.feature.patching.ApplyPatchBottomSheet
 import com.swordfish.lemuroid.app.mobile.feature.search.SearchScreen
 import com.swordfish.lemuroid.app.mobile.feature.search.SearchViewModel
 import com.swordfish.lemuroid.app.mobile.feature.settings.advanced.AdvancedSettingsScreen
@@ -85,6 +87,7 @@ import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.common.coroutines.safeLaunch
+import com.swordfish.lemuroid.common.displayToast
 import com.swordfish.lemuroid.ext.feature.review.ReviewManager
 import com.swordfish.lemuroid.lib.android.RetrogradeComponentActivity
 import com.swordfish.lemuroid.lib.bios.BiosManager
@@ -96,12 +99,14 @@ import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.covers.CustomCoverManager
 import com.swordfish.lemuroid.lib.library.db.RetrogradeDatabase
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import com.swordfish.lemuroid.lib.patching.PatchedRomManager
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import dagger.Provides
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @OptIn(DelicateCoroutinesApi::class)
@@ -144,6 +149,9 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
     @Inject
     lateinit var screenDisplayPreferencesManager: ScreenDisplayPreferencesManager
+
+    @Inject
+    lateinit var patchedRomManager: PatchedRomManager
 
     private val reviewManager = ReviewManager()
 
@@ -217,6 +225,8 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
             val selectedGameState = remember { mutableStateOf<Game?>(null) }
             val cheatManagerGameState = remember { mutableStateOf<Game?>(null) }
+            val applyPatchSheetVisible = remember { mutableStateOf(false) }
+            val applyPatchBaseGameState = remember { mutableStateOf<Game?>(null) }
 
             val onGameLongClick = { game: Game ->
                 selectedGameState.value = game
@@ -313,6 +323,10 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                     },
                                     onOpenBiosInfo = {
                                         navController.navigateToRoute(MainRoute.SETTINGS_BIOS)
+                                    },
+                                    onOpenApplyPatch = {
+                                        applyPatchBaseGameState.value = null
+                                        applyPatchSheetVisible.value = true
                                     },
                                 )
                             }
@@ -484,6 +498,34 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 onGamePlay = { gameInteractor.onGamePlay(it) },
                 onGameRestart = { gameInteractor.onGameRestart(it) },
                 onManageCheats = { cheatManagerGameState.value = it },
+                onApplyPatch = { baseGame ->
+                    applyPatchBaseGameState.value = baseGame
+                    applyPatchSheetVisible.value = true
+                },
+                onRenamePatchedProfile = { game, newName ->
+                    lifecycleScope.launch {
+                        runCatching { patchedRomManager.renamePatchedProfile(game, newName) }
+                            .onSuccess { displayToast(getString(R.string.patch_rename_success)) }
+                            .onFailure { displayToast(it.message ?: getString(R.string.patch_action_failed)) }
+                    }
+                },
+                onExportPatchedRom = { game, destinationUri ->
+                    lifecycleScope.launch {
+                        runCatching { patchedRomManager.exportPatchedRom(game, destinationUri) }
+                            .onSuccess { displayToast(getString(R.string.patch_export_success)) }
+                            .onFailure { displayToast(it.message ?: getString(R.string.patch_export_failed)) }
+                    }
+                },
+                onDeletePatchedProfile = { game ->
+                    lifecycleScope.launch {
+                        runCatching { patchedRomManager.deletePatchedProfile(game) }
+                            .onSuccess { displayToast(getString(R.string.patch_delete_success)) }
+                            .onFailure { displayToast(it.message ?: getString(R.string.patch_action_failed)) }
+                    }
+                },
+                getSuggestedExportFileName = { game ->
+                    patchedRomManager.getSuggestedExportFileName(game)
+                },
                 onFavoriteToggle = { game: Game, isFavorite: Boolean ->
                     gameInteractor.onFavoriteToggle(game, isFavorite)
                 },
@@ -499,6 +541,23 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     game = cheatGame,
                     isLiveInGame = false,
                     onDismiss = { cheatManagerGameState.value = null },
+                )
+            }
+
+            if (applyPatchSheetVisible.value) {
+                ApplyPatchBottomSheet(
+                    initialBaseGame = applyPatchBaseGameState.value,
+                    patchedRomManager = patchedRomManager,
+                    runtimeStatusTracker = runtimeStatusTracker,
+                    onDismiss = {
+                        applyPatchSheetVisible.value = false
+                        applyPatchBaseGameState.value = null
+                    },
+                    onPatchSuccess = { _, message ->
+                        applyPatchSheetVisible.value = false
+                        applyPatchBaseGameState.value = null
+                        displayToast(message)
+                    },
                 )
             }
 

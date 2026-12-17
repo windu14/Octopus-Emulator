@@ -20,20 +20,25 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AppShortcut
+import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +59,7 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameTexts
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSmallGameImage
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.SystemBadge
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import com.swordfish.lemuroid.lib.patching.PatchedRomContract
 import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,6 +70,11 @@ fun MainGameContextActions(
     onGamePlay: (Game) -> Unit,
     onGameRestart: (Game) -> Unit,
     onManageCheats: (Game) -> Unit,
+    onApplyPatch: (Game) -> Unit,
+    onRenamePatchedProfile: (Game, String) -> Unit,
+    onExportPatchedRom: (Game, Uri) -> Unit,
+    onDeletePatchedProfile: (Game) -> Unit,
+    getSuggestedExportFileName: (Game) -> String,
     onFavoriteToggle: (Game, Boolean) -> Unit,
     onCreateShortcut: (Game) -> Unit,
     onSetCustomName: (Game, String) -> Unit,
@@ -95,6 +106,11 @@ fun MainGameContextActions(
                 selectedGameState = selectedGameState,
                 onGameRestart = onGameRestart,
                 onManageCheats = onManageCheats,
+                onApplyPatch = onApplyPatch,
+                onRenamePatchedProfile = onRenamePatchedProfile,
+                onExportPatchedRom = onExportPatchedRom,
+                onDeletePatchedProfile = onDeletePatchedProfile,
+                getSuggestedExportFileName = getSuggestedExportFileName,
                 onFavoriteToggle = onFavoriteToggle,
                 shortcutSupported = shortcutSupported,
                 onCreateShortcut = onCreateShortcut,
@@ -114,6 +130,11 @@ private fun ContextActionContent(
     selectedGameState: MutableState<Game?>,
     onGameRestart: (Game) -> Unit,
     onManageCheats: (Game) -> Unit,
+    onApplyPatch: (Game) -> Unit,
+    onRenamePatchedProfile: (Game, String) -> Unit,
+    onExportPatchedRom: (Game, Uri) -> Unit,
+    onDeletePatchedProfile: (Game) -> Unit,
+    getSuggestedExportFileName: (Game) -> String,
     onFavoriteToggle: (Game, Boolean) -> Unit,
     shortcutSupported: Boolean,
     onCreateShortcut: (Game) -> Unit,
@@ -123,7 +144,19 @@ private fun ContextActionContent(
     onClearCustomCoverUri: (Game) -> Unit,
 ) {
     val context = LocalContext.current
+    val isPatchedGame = PatchedRomContract.isPatchedGame(selectedGame)
     var showCustomNameDialog by remember { mutableStateOf(false) }
+    var showDeletePatchDialog by remember { mutableStateOf(false) }
+
+    val exportRomLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.CreateDocument("application/octet-stream"),
+        ) { destinationUri: Uri? ->
+            if (destinationUri != null) {
+                onExportPatchedRom(selectedGame, destinationUri)
+                selectedGameState.value = null
+            }
+        }
 
     val imagePickerLauncher =
         rememberLauncherForActivityResult(
@@ -182,6 +215,27 @@ private fun ContextActionContent(
             },
         )
 
+        if (!isPatchedGame) {
+            ContextActionEntry(
+                modifier = Modifier.testTag("game_context_menu_apply_patch"),
+                label = stringResource(id = R.string.game_context_menu_apply_patch),
+                icon = Icons.Rounded.AutoFixHigh,
+                onClick = {
+                    selectedGameState.value = null
+                    onApplyPatch(selectedGame)
+                },
+            )
+        } else {
+            ContextActionEntry(
+                modifier = Modifier.testTag("game_context_menu_export_patched_rom"),
+                label = stringResource(id = R.string.game_context_menu_export_patched_rom),
+                icon = Icons.Rounded.FileDownload,
+                onClick = {
+                    exportRomLauncher.launch(getSuggestedExportFileName(selectedGame))
+                },
+            )
+        }
+
         if (selectedGame.isFavorite) {
             ContextActionEntry(
                 label = stringResource(id = R.string.game_context_menu_remove_from_favorites),
@@ -213,7 +267,16 @@ private fun ContextActionContent(
             )
         }
 
-        if (selectedGame.customName != null) {
+        if (isPatchedGame) {
+            ContextActionEntry(
+                modifier = Modifier.testTag("game_context_menu_rename_patch"),
+                label = stringResource(id = R.string.game_context_menu_rename_patch),
+                icon = Icons.Rounded.Edit,
+                onClick = {
+                    showCustomNameDialog = true
+                },
+            )
+        } else if (selectedGame.customName != null) {
             ContextActionEntry(
                 label = stringResource(id = R.string.game_context_menu_remove_custom_name),
                 icon = Icons.Rounded.Clear,
@@ -254,16 +317,69 @@ private fun ContextActionContent(
                 },
             )
         }
+
+        if (isPatchedGame) {
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+            ContextActionEntry(
+                modifier = Modifier.testTag("game_context_menu_delete_patch"),
+                label = stringResource(id = R.string.game_context_menu_delete_patch),
+                icon = Icons.Rounded.DeleteOutline,
+                isDestructive = true,
+                onClick = {
+                    showDeletePatchDialog = true
+                },
+            )
+        }
     }
 
     if (showCustomNameDialog) {
         CustomNameDialog(
-            initialName = selectedGame.fileName,
+            initialName = if (isPatchedGame) selectedGame.displayName() else selectedGame.fileName,
             onDismiss = { showCustomNameDialog = false },
             onConfirm = { newName ->
                 showCustomNameDialog = false
-                onSetCustomName(selectedGame, newName)
+                if (isPatchedGame) {
+                    onRenamePatchedProfile(selectedGame, newName)
+                } else {
+                    onSetCustomName(selectedGame, newName)
+                }
                 selectedGameState.value = null
+            },
+        )
+    }
+
+    if (showDeletePatchDialog) {
+        AlertDialog(
+            shape = MaterialTheme.shapes.large,
+            onDismissRequest = { showDeletePatchDialog = false },
+            title = { Text(text = stringResource(R.string.patch_delete_confirm_title)) },
+            text = {
+                Text(
+                    text = stringResource(R.string.patch_delete_confirm_message, selectedGame.displayName()),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeletePatchDialog = false
+                        onDeletePatchedProfile(selectedGame)
+                        selectedGameState.value = null
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.patch_delete_confirm_action),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeletePatchDialog = false }) {
+                    Text(text = stringResource(R.string.cancel))
+                }
             },
         )
     }
@@ -291,7 +407,10 @@ private fun ContextActionHeader(game: Game) {
                 game = game,
                 compact = true,
             )
-            SystemBadge(systemId = game.systemId)
+            SystemBadge(
+                systemId = game.systemId,
+                isPatched = PatchedRomContract.isPatchedGame(game),
+            )
         }
     }
 }
@@ -301,8 +420,11 @@ private fun ContextActionEntry(
     modifier: Modifier = Modifier,
     label: String,
     icon: ImageVector,
+    isDestructive: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val iconTint = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    val textColor = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     Row(
         modifier =
             modifier
@@ -316,12 +438,12 @@ private fun ContextActionEntry(
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = iconTint,
         )
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = textColor,
         )
     }
 }

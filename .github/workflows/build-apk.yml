@@ -9,7 +9,7 @@ on:
 
 jobs:
   build-apk:
-    name: Build GBA & NDS Standalone APK
+    name: Build GBA & NDS Standalone APK (Debug + Release)
     runs-on: ubuntu-latest
 
     steps:
@@ -40,50 +40,59 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
-      - name: Build Debug APK (Free Standalone)
-        run: ./gradlew assembleFreeDebug --stacktrace
-
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Octopus-Emulator-APK
-          path: lemuroid-app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-
-      - name: Check signing secrets for Release build
-        id: release_check
+      - name: Set up Release Keystore (Secrets or Auto-Generated)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          KEYSTORE_FILE="$RUNNER_TEMP/octopus-release.jks"
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "can_sign=true" >> "$GITHUB_OUTPUT"
+            echo "Decoding release keystore from GitHub Secrets..."
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+            echo "OCTOPUS_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "OCTOPUS_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "OCTOPUS_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "OCTOPUS_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
           else
-            echo "can_sign=false" >> "$GITHUB_OUTPUT"
-            echo "Signing secrets not configured; skipping optional Release APK build."
+            echo "Signing secrets not set; generating ephemeral CI release keystore via keytool..."
+            AUTO_PASS="octopus-ci-release-key"
+            AUTO_ALIAS="octopus"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "$AUTO_PASS" \
+              -keypass "$AUTO_PASS" \
+              -alias "$AUTO_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Octopus Emulator, OU=Mobile, O=Octopus, L=ID, ST=ID, C=ID"
+            echo "OCTOPUS_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "OCTOPUS_KEYSTORE_PASSWORD=$AUTO_PASS" >> "$GITHUB_ENV"
+            echo "OCTOPUS_KEY_ALIAS=$AUTO_ALIAS" >> "$GITHUB_ENV"
+            echo "OCTOPUS_KEY_PASSWORD=$AUTO_PASS" >> "$GITHUB_ENV"
           fi
 
-      - name: Build Signed Release APK (Optional)
-        if: steps.release_check.outputs.can_sign == 'true'
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/octopus-release.jks"
-          ./gradlew assembleFreeRelease --stacktrace \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/octopus-release.jks" \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+      - name: Build Debug & Signed Release APKs
+        run: ./gradlew assembleFreeDebug assembleFreeRelease --stacktrace
 
-      - name: Upload Signed Release APK (Optional)
-        if: steps.release_check.outputs.can_sign == 'true'
+      - name: Package Dual APK Artifacts
+        run: |
+          mkdir -p "$RUNNER_TEMP/octopus-apks"
+          DEBUG_APK=$(find lemuroid-app/build/outputs/apk/debug -maxdepth 2 -name "*.apk" | head -n 1)
+          RELEASE_APK=$(find lemuroid-app/build/outputs/apk/release -maxdepth 2 -name "*.apk" | head -n 1)
+          if [ -z "$DEBUG_APK" ] || [ -z "$RELEASE_APK" ]; then
+            echo "Missing expected APK output(s): debug='$DEBUG_APK' release='$RELEASE_APK'"
+            exit 1
+          fi
+          cp "$DEBUG_APK" "$RUNNER_TEMP/octopus-apks/Octopus-Emulator-debug.apk"
+          cp "$RELEASE_APK" "$RUNNER_TEMP/octopus-apks/Octopus-Emulator-release.apk"
+          ls -lh "$RUNNER_TEMP/octopus-apks"
+
+      - name: Upload Debug & Release APKs
         uses: actions/upload-artifact@v4
         with:
-          name: Octopus-Emulator-Release-APK
-          path: lemuroid-app/build/outputs/apk/release/*.apk
+          name: Octopus-Emulator-APKs
+          path: ${{ runner.temp }}/octopus-apks/*.apk
           if-no-files-found: error

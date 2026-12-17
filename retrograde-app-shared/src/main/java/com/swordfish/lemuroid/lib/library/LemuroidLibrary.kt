@@ -29,6 +29,8 @@ import com.swordfish.lemuroid.lib.library.db.entity.DataFile
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadata
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadataProvider
+import com.swordfish.lemuroid.lib.patching.PatchedRomContract
+import com.swordfish.lemuroid.lib.patching.PatchedRomManager
 import com.swordfish.lemuroid.lib.storage.BaseStorageFile
 import com.swordfish.lemuroid.lib.storage.GroupedStorageFiles
 import com.swordfish.lemuroid.lib.storage.RomFiles
@@ -65,6 +67,7 @@ class LemuroidLibrary(
     private val biosManager: BiosManager,
     private val customCoverManager: CustomCoverManager,
     private val octopusCoverResolver: OctopusCoverResolver,
+    private val patchedRomManager: PatchedRomManager,
 ) {
     suspend fun indexLibrary() {
         val startedAtMs = System.currentTimeMillis()
@@ -91,7 +94,8 @@ class LemuroidLibrary(
             val games = retrogradedb.gameDao().selectAll()
             val candidates =
                 games.filter { game ->
-                    game.customCoverUri == null &&
+                    !PatchedRomContract.isPatchedGame(game) &&
+                        game.customCoverUri == null &&
                         (forceRefresh || needsCoverResolution(game))
                 }
 
@@ -429,7 +433,10 @@ class LemuroidLibrary(
 
     private fun removeDeletedGames(startedAtMs: Long) {
         Timber.d("Deleting games from db before: $startedAtMs")
-        val games = retrogradedb.gameDao().selectByLastIndexedAtLessThan(startedAtMs)
+        val games =
+            retrogradedb.gameDao()
+                .selectByLastIndexedAtLessThan(startedAtMs)
+                .filterNot { PatchedRomContract.isPatchedGame(it) }
 
         // Clean up custom cover files before removing the database rows
         customCoverManager.deleteCoversForGames(games)
@@ -442,6 +449,10 @@ class LemuroidLibrary(
         dataFiles: List<DataFile>,
         allowVirtualFiles: Boolean,
     ): RomFiles {
+        if (PatchedRomContract.isPatchedGame(game)) {
+            val patchedFile = patchedRomManager.resolveOrRebuildPatchedRom(game)
+            return RomFiles.Standard(listOf(patchedFile))
+        }
         val provider = storageProviderRegistry.get()
         return provider.getProvider(game).getGameRomFiles(game, dataFiles, allowVirtualFiles)
     }

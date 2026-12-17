@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import com.swordfish.lemuroid.lib.patching.PatchedRomContract
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -63,7 +64,10 @@ fun LemuroidGameListRow(
                     game = game,
                     compact = true,
                 )
-                SystemBadge(systemId = game.systemId)
+                SystemBadge(
+                    systemId = game.systemId,
+                    isPatched = PatchedRomContract.isPatchedGame(game),
+                )
             }
             FavoriteToggle(
                 isToggled = game.isFavorite,

@@ -41,6 +41,7 @@ import com.swordfish.lemuroid.lib.library.ExposedSetting
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.lemuroid.lib.library.db.entity.Game
+import com.swordfish.lemuroid.lib.patching.PatchedRomManager
 import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
@@ -98,6 +99,9 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     @Inject
     lateinit var screenDisplayPreferencesManager: ScreenDisplayPreferencesManager
 
+    @Inject
+    lateinit var patchedRomManager: PatchedRomManager
+
     private lateinit var baseGameScreenViewModel: BaseGameScreenViewModel
 
     private val startGameTime = System.currentTimeMillis()
@@ -129,6 +133,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 rumbleManager,
                 runtimeStatusTracker,
                 screenDisplayPreferencesManager,
+                patchedRomManager,
             )
         }
 
