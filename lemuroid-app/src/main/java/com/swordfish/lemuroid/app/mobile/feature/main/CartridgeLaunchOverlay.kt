@@ -14,9 +14,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -167,13 +165,13 @@ fun CartridgeLaunchOverlay(
                     if (isNds) {
                         NdsCartridgeArtwork(
                             title = game.displayName(),
-                            coverUri = game.effectiveCoverUri(),
+                            coverUri = game.displayCoverUrl(),
                             isPatched = isPatched,
                         )
                     } else {
                         GbaCartridgeArtwork(
                             title = game.displayName(),
-                            coverUri = game.effectiveCoverUri(),
+                            coverUri = game.displayCoverUrl(),
                             isPatched = isPatched,
                         )
                     }

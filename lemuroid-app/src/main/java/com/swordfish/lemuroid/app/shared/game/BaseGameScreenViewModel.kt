@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.game.GameService
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
+import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.cheats.CheatApplyResult
 import com.swordfish.lemuroid.app.shared.cheats.CheatEntry
 import com.swordfish.lemuroid.app.shared.cheats.CheatRepository
@@ -31,7 +32,6 @@ import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManage
 import com.swordfish.lemuroid.app.shared.settings.ScreenDisplaySettings
 import com.swordfish.lemuroid.app.shared.settings.ScreenFrameStyle
 import com.swordfish.lemuroid.app.shared.settings.ScreenPositionPreset
-import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.settings.ScreenSizePreset
 import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinConfig
@@ -69,8 +69,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.io.File
 import timber.log.Timber
+import java.io.File
 
 data class RuntimeBannerState(
     val id: Long,

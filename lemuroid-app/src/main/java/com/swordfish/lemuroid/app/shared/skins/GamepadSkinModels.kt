@@ -144,23 +144,59 @@ object GamepadSkinPresets {
                 listOf(
                     SkinButtonLayout(SkinButtonId.L, centerX = 0.15f, centerY = 0.58f, width = 0.24f, height = 0.08f),
                     SkinButtonLayout(SkinButtonId.R, centerX = 0.85f, centerY = 0.58f, width = 0.24f, height = 0.08f),
-                    SkinButtonLayout(SkinButtonId.DPAD, centerX = 0.22f, centerY = 0.74f, width = 0.30f, height = 0.18f),
+                    SkinButtonLayout(
+                        SkinButtonId.DPAD,
+                        centerX = 0.22f,
+                        centerY = 0.74f,
+                        width = 0.30f,
+                        height = 0.18f,
+                    ),
                     SkinButtonLayout(SkinButtonId.X, centerX = 0.78f, centerY = 0.67f, width = 0.13f, height = 0.08f),
                     SkinButtonLayout(SkinButtonId.Y, centerX = 0.66f, centerY = 0.74f, width = 0.13f, height = 0.08f),
                     SkinButtonLayout(SkinButtonId.A, centerX = 0.90f, centerY = 0.74f, width = 0.13f, height = 0.08f),
                     SkinButtonLayout(SkinButtonId.B, centerX = 0.78f, centerY = 0.81f, width = 0.13f, height = 0.08f),
-                    SkinButtonLayout(SkinButtonId.SELECT, centerX = 0.38f, centerY = 0.91f, width = 0.18f, height = 0.065f),
-                    SkinButtonLayout(SkinButtonId.START, centerX = 0.62f, centerY = 0.91f, width = 0.18f, height = 0.065f),
+                    SkinButtonLayout(
+                        SkinButtonId.SELECT,
+                        centerX = 0.38f,
+                        centerY = 0.91f,
+                        width = 0.18f,
+                        height = 0.065f,
+                    ),
+                    SkinButtonLayout(
+                        SkinButtonId.START,
+                        centerX = 0.62f,
+                        centerY = 0.91f,
+                        width = 0.18f,
+                        height = 0.065f,
+                    ),
                 )
             else ->
                 listOf(
                     SkinButtonLayout(SkinButtonId.L, centerX = 0.15f, centerY = 0.55f, width = 0.24f, height = 0.085f),
                     SkinButtonLayout(SkinButtonId.R, centerX = 0.85f, centerY = 0.55f, width = 0.24f, height = 0.085f),
-                    SkinButtonLayout(SkinButtonId.DPAD, centerX = 0.23f, centerY = 0.72f, width = 0.32f, height = 0.19f),
+                    SkinButtonLayout(
+                        SkinButtonId.DPAD,
+                        centerX = 0.23f,
+                        centerY = 0.72f,
+                        width = 0.32f,
+                        height = 0.19f,
+                    ),
                     SkinButtonLayout(SkinButtonId.B, centerX = 0.68f, centerY = 0.75f, width = 0.15f, height = 0.095f),
                     SkinButtonLayout(SkinButtonId.A, centerX = 0.86f, centerY = 0.69f, width = 0.15f, height = 0.095f),
-                    SkinButtonLayout(SkinButtonId.SELECT, centerX = 0.38f, centerY = 0.90f, width = 0.18f, height = 0.065f),
-                    SkinButtonLayout(SkinButtonId.START, centerX = 0.62f, centerY = 0.90f, width = 0.18f, height = 0.065f),
+                    SkinButtonLayout(
+                        SkinButtonId.SELECT,
+                        centerX = 0.38f,
+                        centerY = 0.90f,
+                        width = 0.18f,
+                        height = 0.065f,
+                    ),
+                    SkinButtonLayout(
+                        SkinButtonId.START,
+                        centerX = 0.62f,
+                        centerY = 0.90f,
+                        width = 0.18f,
+                        height = 0.065f,
+                    ),
                 )
         }
     }
