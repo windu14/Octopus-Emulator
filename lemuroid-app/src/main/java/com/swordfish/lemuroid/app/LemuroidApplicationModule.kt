@@ -36,9 +36,11 @@ import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.main.GameLaunchTaskHandler
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
+import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManager
 import com.swordfish.lemuroid.app.shared.settings.StorageFrameworkPickerLauncher
 import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
+import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.ext.feature.core.CoreUpdaterImpl
 import com.swordfish.lemuroid.ext.feature.review.ReviewManager
 import com.swordfish.lemuroid.ext.feature.savesync.SaveSyncManagerImpl
@@ -403,5 +405,18 @@ abstract class LemuroidApplicationModule {
             context: Context,
             sharedPreferences: SharedPreferences,
         ) = CustomShaderManager(context, sharedPreferences)
+
+        @Provides
+        @PerApp
+        @JvmStatic
+        fun screenDisplayPreferencesManager(
+            context: Context,
+            sharedPreferences: SharedPreferences,
+        ) = ScreenDisplayPreferencesManager(context, sharedPreferences)
+
+        @Provides
+        @PerApp
+        @JvmStatic
+        fun runtimeStatusTracker(context: Context) = RuntimeStatusTracker(context)
     }
 }

@@ -50,7 +50,7 @@ fun LemuroidSettingsPage(
                     .widthIn(max = 720.dp)
                     .verticalScroll(rememberScrollState())
                     .navigationBarsPadding()
-                    .padding(top = 12.dp, bottom = 112.dp),
+                    .padding(top = 12.dp, bottom = 124.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             content()

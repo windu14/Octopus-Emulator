@@ -9,13 +9,16 @@ import android.view.MotionEvent
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.swordfish.lemuroid.app.mobile.feature.game.GameActivity
 import com.swordfish.lemuroid.app.mobile.feature.game.GameService
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.AppTheme
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
 import com.swordfish.lemuroid.app.shared.GameMenuContract
 import com.swordfish.lemuroid.app.shared.ImmersiveActivity
 import com.swordfish.lemuroid.app.shared.coreoptions.CoreOption
@@ -24,6 +27,9 @@ import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelSideEffects
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
+import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManager
+import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
+import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.common.animationDuration
 import com.swordfish.lemuroid.common.coroutines.launchOnState
 import com.swordfish.lemuroid.common.displayToast
@@ -83,6 +89,15 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     @Inject
     lateinit var sharedPreferences: Lazy<SharedPreferences>
 
+    @Inject
+    lateinit var themePreferencesManager: ThemePreferencesManager
+
+    @Inject
+    lateinit var runtimeStatusTracker: RuntimeStatusTracker
+
+    @Inject
+    lateinit var screenDisplayPreferencesManager: ScreenDisplayPreferencesManager
+
     private lateinit var baseGameScreenViewModel: BaseGameScreenViewModel
 
     private val startGameTime = System.currentTimeMillis()
@@ -91,6 +106,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setUpExceptionsHandler()
+        screenDisplayPreferencesManager.reload()
         GameService.startService(applicationContext, intent)
         game = intent.getSerializableExtra(EXTRA_GAME) as Game
         systemCoreConfig = intent.getSerializableExtra(EXTRA_SYSTEM_CORE_CONFIG) as SystemCoreConfig
@@ -111,6 +127,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 statesPreviewManager,
                 coreVariablesManager,
                 rumbleManager,
+                runtimeStatusTracker,
+                screenDisplayPreferencesManager,
             )
         }
 
@@ -119,7 +137,11 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         lifecycle.addObserver(baseGameScreenViewModel)
 
         setContent {
-            AppTheme {
+            val themeSettings by themePreferencesManager.settings.collectAsStateWithLifecycle()
+            OctopusTheme(
+                darkTheme = themeSettings.resolveDarkTheme(isSystemInDarkTheme()),
+                dynamicColor = themeSettings.dynamicColor,
+            ) {
                 BaseGameScreen(viewModel = baseGameScreenViewModel) {
                     GameScreen(viewModel)
                 }
@@ -413,6 +435,9 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             }
             if (data?.getBooleanExtra(GameMenuContract.RESULT_OPEN_CHEATS, false) == true) {
                 baseGameScreenViewModel.showCheatsSheet(true)
+            }
+            if (data?.getBooleanExtra(GameMenuContract.RESULT_OPEN_SCREEN_FRAME, false) == true) {
+                baseGameScreenViewModel.showScreenFrameSheet(true)
             }
         }
     }

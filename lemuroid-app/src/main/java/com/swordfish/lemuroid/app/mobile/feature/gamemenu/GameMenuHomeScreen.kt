@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material3.Button
@@ -34,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.alorma.compose.settings.storage.memory.rememberMemoryBooleanSettingState
@@ -61,6 +64,8 @@ fun GameMenuHomeScreen(
         activeCheatsCount = cheatRepository.loadCheats(gameMenuRequest.game).count { it.enabled }
     }
 
+    val compactActionPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+
     Column(
         modifier =
             Modifier
@@ -74,15 +79,16 @@ fun GameMenuHomeScreen(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Button(
                     onClick = { navController.navigateToRoute(GameMenuRoute.SAVE) },
                     shape = MaterialTheme.shapes.medium,
+                    contentPadding = compactActionPadding,
                     modifier =
                         Modifier
                             .weight(1f)
-                            .heightIn(min = 52.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("game_menu_save_button"),
                 ) {
                     Icon(
@@ -90,16 +96,22 @@ fun GameMenuHomeScreen(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(id = R.string.game_menu_save))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(id = R.string.game_menu_save),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 FilledTonalButton(
                     onClick = { navController.navigateToRoute(GameMenuRoute.LOAD) },
                     shape = MaterialTheme.shapes.medium,
+                    contentPadding = compactActionPadding,
                     modifier =
                         Modifier
                             .weight(1f)
-                            .heightIn(min = 52.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("game_menu_load_button"),
                 ) {
                     Icon(
@@ -107,8 +119,13 @@ fun GameMenuHomeScreen(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = stringResource(id = R.string.game_menu_load))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(id = R.string.game_menu_load),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             HorizontalDivider(
@@ -206,6 +223,23 @@ fun GameMenuHomeScreen(
             },
         )
 
+        Box(
+            modifier = Modifier.testTag("game_menu_screen_frame_button"),
+        ) {
+            LemuroidSettingsMenuLink(
+                title = { Text(text = stringResource(id = R.string.game_menu_screen_frame)) },
+                icon = {
+                    Icon(
+                        imageVector = Icons.Rounded.AspectRatio,
+                        contentDescription = stringResource(id = R.string.game_menu_screen_frame),
+                    )
+                },
+                onClick = {
+                    onResult { putExtra(GameMenuContract.RESULT_OPEN_SCREEN_FRAME, true) }
+                },
+            )
+        }
+
         if (gameMenuRequest.advancedCoreOptions.isNotEmpty() || gameMenuRequest.coreOptions.isNotEmpty()) {
             LemuroidSettingsMenuLink(
                 title = { Text(text = stringResource(id = R.string.game_menu_settings)) },
@@ -260,15 +294,16 @@ fun GameMenuHomeScreen(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             FilledTonalButton(
                 onClick = { onResult { putExtra(GameMenuContract.RESULT_RESET, true) } },
                 shape = MaterialTheme.shapes.medium,
+                contentPadding = compactActionPadding,
                 modifier =
                     Modifier
                         .weight(1f)
-                        .heightIn(min = 52.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("game_menu_restart_button"),
             ) {
                 Icon(
@@ -277,12 +312,18 @@ fun GameMenuHomeScreen(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(text = stringResource(id = R.string.game_menu_restart))
+                Text(
+                    text = stringResource(id = R.string.game_menu_restart),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
 
             Button(
                 onClick = { onResult { putExtra(GameMenuContract.RESULT_QUIT, true) } },
                 shape = MaterialTheme.shapes.medium,
+                contentPadding = compactActionPadding,
                 colors =
                     ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -291,7 +332,7 @@ fun GameMenuHomeScreen(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .heightIn(min = 52.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("game_menu_quit_button"),
             ) {
                 Icon(
@@ -300,7 +341,12 @@ fun GameMenuHomeScreen(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(text = stringResource(id = R.string.game_menu_quit))
+                Text(
+                    text = stringResource(id = R.string.game_menu_quit),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

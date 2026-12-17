@@ -3,8 +3,10 @@ package com.swordfish.lemuroid.app.mobile.feature.main
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
@@ -39,8 +41,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -54,7 +61,7 @@ fun MainNavigationBar(
     modifier: Modifier = Modifier,
     scrollBehavior: FloatingToolbarScrollBehavior? = null,
 ) {
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
 
     AnimatedVisibility(
@@ -94,22 +101,25 @@ fun OctopusFloatingBottomBar(
                 toolbarContentColor = MaterialTheme.colorScheme.onSurface,
             ),
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-        expandedShadowElevation = 10.dp,
+        expandedShadowElevation = 8.dp,
         modifier =
             modifier
-                .padding(horizontal = 24.dp, vertical = 12.dp)
                 .navigationBarsPadding()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 12.dp)
                 .testTag("floating_bottom_navigation"),
     ) {
         MainNavigationRoutes.entries.forEach { destination ->
             val isSelected = currentRoute?.root == destination.route
             val iconDrawable =
                 if (isSelected) destination.selectedIcon else destination.unselectedIcon
+            val labelText = stringResource(destination.titleId)
+
             val containerColor by
                 animateColorAsState(
                     targetValue =
                         if (isSelected) {
-                            MaterialTheme.colorScheme.primaryContainer
+                            MaterialTheme.colorScheme.secondaryContainer
                         } else {
                             Color.Transparent
                         },
@@ -120,7 +130,7 @@ fun OctopusFloatingBottomBar(
                 animateColorAsState(
                     targetValue =
                         if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
+                            MaterialTheme.colorScheme.onSecondaryContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
@@ -137,25 +147,44 @@ fun OctopusFloatingBottomBar(
                     Modifier
                         .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         .animateContentSize(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec())
+                        .semantics {
+                            role = Role.Tab
+                            selected = isSelected
+                            contentDescription = labelText
+                        }
                         .testTag("bottom_nav_${destination.name.lowercase()}"),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    modifier =
+                        Modifier.padding(
+                            horizontal = if (isSelected) 16.dp else 13.dp,
+                            vertical = 11.dp,
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.Center,
                 ) {
                     Icon(
                         imageVector = iconDrawable,
-                        contentDescription = stringResource(destination.titleId),
+                        contentDescription = if (isSelected) null else labelText,
                         modifier = Modifier.size(22.dp),
                     )
-                    Text(
-                        text = stringResource(destination.titleId),
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    AnimatedVisibility(
+                        visible = isSelected,
+                        enter =
+                            fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                                expandHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()),
+                        exit =
+                            fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                                shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()),
+                    ) {
+                        Text(
+                            text = labelText,
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
+                    }
                 }
             }
         }
@@ -203,13 +232,14 @@ fun OctopusNavigationRail(
                             text = stringResource(destination.titleId),
                             style = MaterialTheme.typography.labelMedium,
                             maxLines = 1,
+                            softWrap = false,
                         )
                     },
                     colors =
                         NavigationRailItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                            indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
@@ -240,7 +270,7 @@ private fun OctopusFloatingBottomBarDarkPreview() {
     OctopusTheme(darkTheme = true, dynamicColor = false) {
         Surface {
             OctopusFloatingBottomBar(
-                currentRoute = MainRoute.COLLECTION,
+                currentRoute = MainRoute.SETTINGS,
                 onNavigate = {},
             )
         }

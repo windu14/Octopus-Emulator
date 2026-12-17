@@ -9,9 +9,12 @@ import androidx.lifecycle.LifecycleOwner
 import com.octopus.emulator.BuildConfig
 import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
+import com.swordfish.lemuroid.app.shared.game.ResolvedShader
 import com.swordfish.lemuroid.app.shared.game.ShaderChooser
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
+import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
+import com.swordfish.lemuroid.app.shared.status.ShaderExecutionState
 import com.swordfish.lemuroid.common.coroutines.MutableStateProperty
 import com.swordfish.lemuroid.common.coroutines.launchOnState
 import com.swordfish.lemuroid.common.view.disableTouchEvents
@@ -55,6 +58,7 @@ class GameViewModelRetroGameView(
     private val coreVariablesManager: CoreVariablesManager,
     private val sideEffects: GameViewModelSideEffects,
     private val rumbleManager: RumbleManager,
+    private val runtimeStatusTracker: RuntimeStatusTracker,
     private val scope: CoroutineScope,
 ) : DefaultLifecycleObserver {
     sealed interface GameState {
@@ -74,6 +78,13 @@ class GameViewModelRetroGameView(
 
     private val retroGameViewFlow = MutableStateFlow<GLRetroView?>(null)
     var retroGameView: GLRetroView? by MutableStateProperty(retroGameViewFlow)
+
+    @Volatile
+    var lastResolvedShader: ResolvedShader? = null
+        private set
+
+    @Volatile
+    private var lastGameDisplayName: String = ""
 
     fun getGameState(): Flow<GameState> {
         return gameState.debounce(200)
@@ -234,14 +245,24 @@ class GameViewModelRetroGameView(
             savesDirectory = gameData.savesDirectory.absolutePath
             variables = gameData.coreVariables.map { Variable(it.key, it.value) }.toTypedArray()
             saveRAMState = gameData.saveRAMData
-            shader =
-                ShaderChooser.getShaderForSystem(
+            val resolvedShader =
+                ShaderChooser.resolveShaderForSystem(
                     appContext,
                     hdMode,
                     hdModeQuality,
                     screenFilter,
                     GameSystem.findById(gameData.game.systemId),
                 )
+            lastResolvedShader = resolvedShader
+            lastGameDisplayName = gameData.game.displayName()
+            runtimeStatusTracker.recordShaderStatus(
+                gameName = lastGameDisplayName,
+                shaderName = resolvedShader.displayName,
+                isCustom = resolvedShader.isCustom,
+                state = resolvedShader.state,
+                message = resolvedShader.message,
+            )
+            shader = resolvedShader.config
             viewportAlignment =
                 when (alignment) {
                     "top" -> ViewportAlignment.TOP
@@ -340,6 +361,15 @@ class GameViewModelRetroGameView(
 
     private fun handleRetroViewError(errorCode: Int) {
         Timber.e("Error in GLRetroView $errorCode")
+        if (errorCode == GLRetroView.ERROR_GL_NOT_COMPATIBLE) {
+            runtimeStatusTracker.recordShaderStatus(
+                gameName = lastGameDisplayName,
+                shaderName = lastResolvedShader?.displayName ?: "OpenGL ES",
+                isCustom = lastResolvedShader?.isCustom ?: false,
+                state = ShaderExecutionState.FAILED,
+                message = "OpenGL ES tidak kompatibel dengan core/shader yang dipilih.",
+            )
+        }
         val gameLoaderError =
             when (errorCode) {
                 GLRetroView.ERROR_GL_NOT_COMPATIBLE -> GameLoaderError.GLIncompatible

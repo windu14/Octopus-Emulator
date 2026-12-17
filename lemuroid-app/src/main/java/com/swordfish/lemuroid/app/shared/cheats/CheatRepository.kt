@@ -150,26 +150,74 @@ class CheatRepository(
         fun applyActiveCheats(
             retroGameView: GLRetroView,
             cheats: List<CheatEntry>,
-        ) {
-            runCatching {
-                retroGameView.resetCheats()
+        ): CheatApplyResult {
+            val enabledCheats =
                 cheats
                     .asSequence()
                     .filter { it.enabled }
                     .sortedBy { it.slotIndex }
-                    .forEach { cheat ->
-                        val normalized = CheatCodeNormalizer.normalize(cheat.code)
-                        if (normalized.isNotBlank()) {
+                    .toList()
+
+            return runCatching {
+                retroGameView.resetCheats()
+                var appliedCount = 0
+                var failedCount = 0
+                enabledCheats.forEach { cheat ->
+                    val normalized = CheatCodeNormalizer.normalize(cheat.code)
+                    if (normalized.isNotBlank()) {
+                        runCatching {
                             retroGameView.setCheat(
                                 index = cheat.slotIndex,
                                 enabled = true,
                                 code = normalized,
                             )
+                            appliedCount++
+                        }.onFailure { error ->
+                            failedCount++
+                            Timber.e(error, "Failed to apply cheat slot=%d", cheat.slotIndex)
                         }
+                    } else {
+                        failedCount++
                     }
-            }.onFailure { error ->
+                }
+                val state =
+                    when {
+                        failedCount > 0 && appliedCount == 0 ->
+                            com.swordfish.lemuroid.app.shared.status.CheatExecutionState.FAILED
+                        appliedCount > 0 ->
+                            com.swordfish.lemuroid.app.shared.status.CheatExecutionState.ACTIVE
+                        else ->
+                            com.swordfish.lemuroid.app.shared.status.CheatExecutionState.IDLE
+                    }
+                val message =
+                    when {
+                        failedCount > 0 && appliedCount == 0 -> "Gagal menerapkan $failedCount slot cheat ke core."
+                        failedCount > 0 -> "$appliedCount aktif, $failedCount slot gagal diterapkan."
+                        appliedCount > 0 -> "$appliedCount slot cheat aktif di core Libretro."
+                        else -> "Semua slot cheat dinonaktifkan."
+                    }
+                CheatApplyResult(
+                    appliedCount = appliedCount,
+                    failedCount = failedCount,
+                    state = state,
+                    message = message,
+                )
+            }.getOrElse { error ->
                 Timber.e(error, "Failed to apply active cheats to GLRetroView")
+                CheatApplyResult(
+                    appliedCount = 0,
+                    failedCount = enabledCheats.size.coerceAtLeast(1),
+                    state = com.swordfish.lemuroid.app.shared.status.CheatExecutionState.FAILED,
+                    message = error.localizedMessage ?: "Core gagal mereset atau menerapkan cheat JNI.",
+                )
             }
         }
     }
 }
+
+data class CheatApplyResult(
+    val appliedCount: Int,
+    val failedCount: Int,
+    val state: com.swordfish.lemuroid.app.shared.status.CheatExecutionState,
+    val message: String,
+)

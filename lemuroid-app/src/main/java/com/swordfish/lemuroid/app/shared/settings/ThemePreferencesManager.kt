@@ -67,10 +67,6 @@ class ThemePreferencesManager(
         _settings.value = _settings.value.copy(themeMode = mode)
     }
 
-    fun setDarkModeQuickToggle(darkEnabled: Boolean) {
-        setThemeMode(if (darkEnabled) ThemeMode.DARK else ThemeMode.LIGHT)
-    }
-
     fun setDynamicColor(enabled: Boolean) {
         sharedPreferences.edit()
             .putBoolean(dynamicColorKey, enabled)

@@ -61,6 +61,7 @@ import com.swordfish.lemuroid.app.mobile.feature.settings.bios.BiosScreen
 import com.swordfish.lemuroid.app.mobile.feature.settings.bios.BiosSettingsViewModel
 import com.swordfish.lemuroid.app.mobile.feature.settings.coreselection.CoresSelectionScreen
 import com.swordfish.lemuroid.app.mobile.feature.settings.coreselection.CoresSelectionViewModel
+import com.swordfish.lemuroid.app.mobile.feature.settings.display.ScreenFrameEditorScreen
 import com.swordfish.lemuroid.app.mobile.feature.settings.general.SettingsScreen
 import com.swordfish.lemuroid.app.mobile.feature.settings.general.SettingsViewModel
 import com.swordfish.lemuroid.app.mobile.feature.settings.inputdevices.InputDevicesSettingsScreen
@@ -78,9 +79,11 @@ import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.app.shared.main.BusyActivity
 import com.swordfish.lemuroid.app.shared.main.GameLaunchTaskHandler
+import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManager
 import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
 import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
+import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.common.coroutines.safeLaunch
 import com.swordfish.lemuroid.ext.feature.review.ReviewManager
 import com.swordfish.lemuroid.lib.android.RetrogradeComponentActivity
@@ -135,6 +138,12 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
     @Inject
     lateinit var customShaderManager: CustomShaderManager
+
+    @Inject
+    lateinit var runtimeStatusTracker: RuntimeStatusTracker
+
+    @Inject
+    lateinit var screenDisplayPreferencesManager: ScreenDisplayPreferencesManager
 
     private val reviewManager = ReviewManager()
 
@@ -381,6 +390,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                                     ),
                                                     themePreferencesManager,
                                                     customShaderManager,
+                                                    runtimeStatusTracker,
                                                 ),
                                         ),
                                     navController = navController,
@@ -446,6 +456,12 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                                     saveSyncManager,
                                                 ),
                                         ),
+                                )
+                            }
+                            composable(MainRoute.SETTINGS_SCREEN_FRAME) {
+                                ScreenFrameEditorScreen(
+                                    modifier = Modifier.padding(padding),
+                                    preferencesManager = screenDisplayPreferencesManager,
                                 )
                             }
                         }

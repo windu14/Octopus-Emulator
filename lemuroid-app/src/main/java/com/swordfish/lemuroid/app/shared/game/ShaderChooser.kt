@@ -3,12 +3,21 @@ package com.swordfish.lemuroid.app.shared.game
 import android.content.Context
 import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
+import com.swordfish.lemuroid.app.shared.status.ShaderExecutionState
 import com.swordfish.lemuroid.app.utils.android.getGLSLVersion
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.libretrodroid.ShaderConfig
 import timber.log.Timber
+
+data class ResolvedShader(
+    val config: ShaderConfig,
+    val displayName: String,
+    val isCustom: Boolean,
+    val state: ShaderExecutionState,
+    val message: String,
+)
 
 object ShaderChooser {
     fun getShaderForSystem(
@@ -18,6 +27,22 @@ object ShaderChooser {
         screenFilter: String,
         system: GameSystem,
     ): ShaderConfig {
+        return resolveShaderForSystem(
+            context = context,
+            hdMode = hdMode,
+            requestedHdModeQuality = requestedHdModeQuality,
+            screenFilter = screenFilter,
+            system = system,
+        ).config
+    }
+
+    fun resolveShaderForSystem(
+        context: Context,
+        hdMode: Boolean,
+        requestedHdModeQuality: HDModeQuality,
+        screenFilter: String,
+        system: GameSystem,
+    ): ResolvedShader {
         Timber.i(
             "Choosing shader for this config: screenFilter= $screenFilter hdMode=$hdMode hdModeQuality=$requestedHdModeQuality",
         )
@@ -28,16 +53,58 @@ object ShaderChooser {
                 HDModeQuality.LOW
             }
         return when {
-            hdMode -> getHDShaderForSystem(system, hdModeQuality)
+            hdMode ->
+                ResolvedShader(
+                    config = getHDShaderForSystem(system, hdModeQuality),
+                    displayName = "HD ${hdModeQuality.name}",
+                    isCustom = false,
+                    state = ShaderExecutionState.ACTIVE,
+                    message = "Filter upscaling HD (${hdModeQuality.name}) aktif.",
+                )
             CustomShaderManager.isCustomShaderValue(screenFilter) ->
                 resolveCustomShaderSafely(context, screenFilter, system)
             else ->
                 when (screenFilter) {
-                    "crt" -> ShaderConfig.CRT
-                    "lcd" -> ShaderConfig.LCD
-                    "smooth" -> ShaderConfig.Default
-                    "sharp" -> ShaderConfig.Sharp
-                    else -> getDefaultShaderForSystem(system)
+                    "crt" ->
+                        ResolvedShader(
+                            config = ShaderConfig.CRT,
+                            displayName = "CRT",
+                            isCustom = false,
+                            state = ShaderExecutionState.ACTIVE,
+                            message = "Shader bawaan CRT aktif.",
+                        )
+                    "lcd" ->
+                        ResolvedShader(
+                            config = ShaderConfig.LCD,
+                            displayName = "LCD",
+                            isCustom = false,
+                            state = ShaderExecutionState.ACTIVE,
+                            message = "Shader bawaan LCD aktif.",
+                        )
+                    "smooth" ->
+                        ResolvedShader(
+                            config = ShaderConfig.Default,
+                            displayName = "Smooth",
+                            isCustom = false,
+                            state = ShaderExecutionState.ACTIVE,
+                            message = "Shader bawaan Smooth aktif.",
+                        )
+                    "sharp" ->
+                        ResolvedShader(
+                            config = ShaderConfig.Sharp,
+                            displayName = "Sharp",
+                            isCustom = false,
+                            state = ShaderExecutionState.ACTIVE,
+                            message = "Shader bawaan Sharp aktif.",
+                        )
+                    else ->
+                        ResolvedShader(
+                            config = getDefaultShaderForSystem(system),
+                            displayName = "LCD (Auto)",
+                            isCustom = false,
+                            state = ShaderExecutionState.ACTIVE,
+                            message = "Shader bawaan otomatis (LCD) aktif untuk ${system.id.name}.",
+                        )
                 }
         }
     }
@@ -46,13 +113,16 @@ object ShaderChooser {
         context: Context,
         screenFilter: String,
         system: GameSystem,
-    ): ShaderConfig {
+    ): ResolvedShader {
+        val shaderManager =
+            CustomShaderManager(
+                context = context.applicationContext,
+                sharedPreferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext),
+            )
+        val requestedName =
+            shaderManager.extractDisplayNameFromFilterValue(screenFilter).ifBlank { "Custom .glsl" }
+
         return runCatching {
-            val shaderManager =
-                CustomShaderManager(
-                    context = context.applicationContext,
-                    sharedPreferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext),
-                )
             val parsed = shaderManager.parseSinglePassGlsl(screenFilter)
             if (parsed == null) {
                 Timber.w(
@@ -60,21 +130,40 @@ object ShaderChooser {
                     screenFilter,
                     system.id,
                 )
-                ShaderConfig.Default
+                ResolvedShader(
+                    config = ShaderConfig.Default,
+                    displayName = "$requestedName -> Default",
+                    isCustom = true,
+                    state = ShaderExecutionState.FALLBACK_DEFAULT,
+                    message = "File $requestedName gagal diparsing (format single-pass #pragma tidak ditemukan); fallback ke Default.",
+                )
             } else {
                 Timber.i(
                     "Applying custom GLSL shader via native bridge (%d vertex chars, %d fragment chars)",
                     parsed.vertexSource.length,
                     parsed.fragmentSource.length,
                 )
-                ShaderConfig.Custom(
-                    vertexSource = parsed.vertexSource,
-                    fragmentSource = parsed.fragmentSource,
+                ResolvedShader(
+                    config =
+                        ShaderConfig.Custom(
+                            vertexSource = parsed.vertexSource,
+                            fragmentSource = parsed.fragmentSource,
+                        ),
+                    displayName = requestedName,
+                    isCustom = true,
+                    state = ShaderExecutionState.ACTIVE,
+                    message = "Custom GLSL $requestedName diterapkan ke bridge OpenGL ES.",
                 )
             }
         }.getOrElse { error ->
             Timber.e(error, "Error while resolving custom GLSL shader; falling back to Default shader")
-            ShaderConfig.Default
+            ResolvedShader(
+                config = ShaderConfig.Default,
+                displayName = "$requestedName -> Default",
+                isCustom = true,
+                state = ShaderExecutionState.FALLBACK_DEFAULT,
+                message = "Gagal memuat $requestedName (${error.localizedMessage ?: "error IO"}); fallback ke Default.",
+            )
         }
     }
 

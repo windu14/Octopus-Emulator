@@ -11,8 +11,10 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.game.GameService
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
+import com.swordfish.lemuroid.app.shared.cheats.CheatApplyResult
 import com.swordfish.lemuroid.app.shared.cheats.CheatEntry
 import com.swordfish.lemuroid.app.shared.cheats.CheatRepository
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelInput
@@ -25,6 +27,14 @@ import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
+import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManager
+import com.swordfish.lemuroid.app.shared.settings.ScreenDisplaySettings
+import com.swordfish.lemuroid.app.shared.settings.ScreenFrameStyle
+import com.swordfish.lemuroid.app.shared.settings.ScreenPositionPreset
+import com.swordfish.lemuroid.app.shared.settings.ScreenSizePreset
+import com.swordfish.lemuroid.app.shared.status.CheatExecutionState
+import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
+import com.swordfish.lemuroid.app.shared.status.ShaderExecutionState
 import com.swordfish.lemuroid.common.longAnimationDuration
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
 import com.swordfish.lemuroid.lib.core.CoreVariablesManager
@@ -40,6 +50,7 @@ import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import gg.padkit.inputevents.InputEvent
 import gg.padkit.inputstate.InputState
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +58,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
+
+data class RuntimeBannerState(
+    val id: Long,
+    val cheatLabel: String,
+    val shaderLabel: String,
+    val isWarning: Boolean,
+)
 
 class BaseGameScreenViewModel(
     private val appContext: Context,
@@ -62,6 +80,8 @@ class BaseGameScreenViewModel(
     statesPreviewManager: StatesPreviewManager,
     coreVariablesManager: CoreVariablesManager,
     rumbleManager: RumbleManager,
+    private val runtimeStatusTracker: RuntimeStatusTracker,
+    private val screenDisplayPreferencesManager: ScreenDisplayPreferencesManager,
 ) : ViewModel(), DefaultLifecycleObserver {
     class Factory(
         private val appContext: Context,
@@ -77,6 +97,8 @@ class BaseGameScreenViewModel(
         private val statesPreviewManager: StatesPreviewManager,
         private val coreVariablesManager: CoreVariablesManager,
         private val rumbleManager: RumbleManager,
+        private val runtimeStatusTracker: RuntimeStatusTracker,
+        private val screenDisplayPreferencesManager: ScreenDisplayPreferencesManager,
     ) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return BaseGameScreenViewModel(
@@ -93,6 +115,8 @@ class BaseGameScreenViewModel(
                 statesPreviewManager,
                 coreVariablesManager,
                 rumbleManager,
+                runtimeStatusTracker,
+                screenDisplayPreferencesManager,
             ) as T
         }
     }
@@ -107,6 +131,7 @@ class BaseGameScreenViewModel(
             coreVariablesManager,
             sideEffects,
             rumbleManager,
+            runtimeStatusTracker,
             viewModelScope,
         )
     private val tilt = GameViewModelTilt(appContext, settingsManager)
@@ -135,6 +160,12 @@ class BaseGameScreenViewModel(
     val currentGame: Game = game
     private val cheatRepository = CheatRepository(appContext)
     private val cheatsSheetVisible = MutableStateFlow(false)
+    private val screenFrameSheetVisible = MutableStateFlow(false)
+    private val _runtimeBannerState = MutableStateFlow<RuntimeBannerState?>(null)
+    val runtimeBannerState: StateFlow<RuntimeBannerState?> = _runtimeBannerState.asStateFlow()
+    private var bannerDismissJob: Job? = null
+
+    val screenDisplaySettings: StateFlow<ScreenDisplaySettings> = screenDisplayPreferencesManager.settings
 
     private val saves =
         GameViewModelSaves(
@@ -198,7 +229,7 @@ class BaseGameScreenViewModel(
             } else {
                 retroGameView.waitGLEvent<GLRetroView.GLRetroEvents.FrameRendered>()
             }
-            applyActiveCheats()
+            applyActiveCheats(showBanner = true)
         }
         return result
     }
@@ -209,12 +240,109 @@ class BaseGameScreenViewModel(
         cheatsSheetVisible.value = show
     }
 
-    fun applyActiveCheats(cheatsOverride: List<CheatEntry>? = null) {
+    fun isScreenFrameSheetShown(): StateFlow<Boolean> = screenFrameSheetVisible.asStateFlow()
+
+    fun showScreenFrameSheet(show: Boolean) {
+        if (show) {
+            screenDisplayPreferencesManager.reload()
+        }
+        screenFrameSheetVisible.value = show
+    }
+
+    fun setScreenSizePreset(preset: ScreenSizePreset) = screenDisplayPreferencesManager.setSizePreset(preset)
+
+    fun setScreenScalePercent(scalePercent: Int) = screenDisplayPreferencesManager.setScalePercent(scalePercent)
+
+    fun setScreenPositionPreset(preset: ScreenPositionPreset) =
+        screenDisplayPreferencesManager.setPositionPreset(
+            preset,
+        )
+
+    fun setScreenOffsetX(offsetX: Float) = screenDisplayPreferencesManager.setOffsetX(offsetX)
+
+    fun setScreenOffsetY(offsetY: Float) = screenDisplayPreferencesManager.setOffsetY(offsetY)
+
+    fun resetScreenPosition() = screenDisplayPreferencesManager.resetPosition()
+
+    fun setScreenFrameStyle(style: ScreenFrameStyle) = screenDisplayPreferencesManager.setFrameStyle(style)
+
+    fun setScreenFrameThicknessDp(thicknessDp: Int) = screenDisplayPreferencesManager.setFrameThicknessDp(thicknessDp)
+
+    fun setScreenFrameOpacity(opacity: Float) = screenDisplayPreferencesManager.setFrameOpacity(opacity)
+
+    fun dismissRuntimeBanner() {
+        bannerDismissJob?.cancel()
+        _runtimeBannerState.value = null
+    }
+
+    fun applyActiveCheats(
+        cheatsOverride: List<CheatEntry>? = null,
+        showBanner: Boolean = false,
+    ) {
         viewModelScope.launch {
             val retroView = retroGameView.retroGameView ?: return@launch
             val cheats = cheatsOverride ?: cheatRepository.loadCheats(currentGame)
-            CheatRepository.applyActiveCheats(retroView, cheats)
+            val result = CheatRepository.applyActiveCheats(retroView, cheats)
+            runtimeStatusTracker.recordCheatStatus(
+                gameName = currentGame.displayName(),
+                appliedCount = result.appliedCount,
+                failedCount = result.failedCount,
+                state = result.state,
+                message = result.message,
+            )
+            if (showBanner) {
+                emitRuntimeBanner(result)
+            }
         }
+    }
+
+    private fun emitRuntimeBanner(cheatResult: CheatApplyResult) {
+        val cheatLabel =
+            when (cheatResult.state) {
+                CheatExecutionState.ACTIVE ->
+                    appContext.getString(R.string.runtime_banner_cheats_active, cheatResult.appliedCount)
+                CheatExecutionState.FAILED, CheatExecutionState.UNSUPPORTED ->
+                    appContext.getString(
+                        R.string.runtime_banner_cheats_failed,
+                        cheatResult.failedCount.coerceAtLeast(1),
+                    )
+                CheatExecutionState.IDLE ->
+                    appContext.getString(R.string.runtime_banner_cheats_off)
+            }
+        val resolvedShader = retroGameView.lastResolvedShader
+        val shaderLabel =
+            when (resolvedShader?.state) {
+                ShaderExecutionState.FALLBACK_DEFAULT, ShaderExecutionState.FAILED ->
+                    appContext.getString(R.string.runtime_banner_shader_fallback)
+                else ->
+                    appContext.getString(
+                        R.string.runtime_banner_shader_prefix,
+                        resolvedShader?.displayName ?: "LCD (Auto)",
+                    )
+            }
+        val isWarning =
+            cheatResult.state == CheatExecutionState.FAILED ||
+                cheatResult.state == CheatExecutionState.UNSUPPORTED ||
+                resolvedShader?.state == ShaderExecutionState.FALLBACK_DEFAULT ||
+                resolvedShader?.state == ShaderExecutionState.FAILED
+
+        _runtimeBannerState.value =
+            RuntimeBannerState(
+                id = System.currentTimeMillis(),
+                cheatLabel = cheatLabel,
+                shaderLabel = shaderLabel,
+                isWarning = isWarning,
+            )
+        bannerDismissJob?.cancel()
+        bannerDismissJob =
+            viewModelScope.launch {
+                delay(BANNER_AUTO_DISMISS_MILLIS)
+                _runtimeBannerState.value = null
+            }
+    }
+
+    companion object {
+        private const val BANNER_AUTO_DISMISS_MILLIS = 3500L
     }
 
     suspend fun loadGame(

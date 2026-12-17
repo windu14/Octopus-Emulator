@@ -6,6 +6,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContent
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -37,9 +38,7 @@ import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -165,8 +164,8 @@ internal fun CheatManagerSheetContent(
         modifier =
             modifier
                 .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.safeContent.only(WindowInsetsSides.Bottom))
-                .padding(horizontal = 20.dp)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -219,7 +218,7 @@ internal fun CheatManagerSheetContent(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 160.dp),
+                            .heightIn(min = 120.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     ContainedLoadingIndicator()
@@ -237,9 +236,9 @@ internal fun CheatManagerSheetContent(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 380.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                            .heightIn(max = 360.dp),
+                    contentPadding = PaddingValues(bottom = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(
                         items = uiState.filteredCheats,
@@ -269,26 +268,27 @@ private fun CheatSheetHeader(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Surface(
             shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.size(44.dp),
+            modifier = Modifier.size(40.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = Icons.Rounded.Code,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -296,43 +296,13 @@ private fun CheatSheetHeader(
             ) {
                 Text(
                     text = stringResource(R.string.cheats_sheet_title),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 SystemBadge(systemId = systemId)
-            }
-
-            Text(
-                text = gameTitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.cheats_summary_count, totalCount, activeCount),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (activeCount > 0) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.cheats_active_badge, activeCount),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        )
-                    }
-                }
                 if (isLiveInGame) {
                     Surface(
                         shape = CircleShape,
@@ -342,11 +312,35 @@ private fun CheatSheetHeader(
                             text = stringResource(R.string.cheats_applied_live_badge),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 1,
+                            softWrap = false,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         )
                     }
                 }
             }
+
+            Text(
+                text = gameTitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            Text(
+                text = stringResource(R.string.cheats_summary_single, activeCount, totalCount),
+                style = MaterialTheme.typography.labelMedium,
+                color =
+                    if (activeCount > 0) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
 
         IconButton(
@@ -407,6 +401,9 @@ private fun CheatFilterAndActionsBar(
                     Text(
                         text = stringResource(labelRes),
                         style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -415,11 +412,13 @@ private fun CheatFilterAndActionsBar(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(
                 onClick = onOpenAddForm,
                 enabled = !isFormVisible,
                 shape = MaterialTheme.shapes.medium,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 modifier =
                     Modifier
                         .weight(1f)
@@ -435,6 +434,7 @@ private fun CheatFilterAndActionsBar(
                 Text(
                     text = stringResource(R.string.cheats_add_button),
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -443,9 +443,9 @@ private fun CheatFilterAndActionsBar(
                 onClick = onDisableAll,
                 enabled = activeCount > 0,
                 shape = MaterialTheme.shapes.medium,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                 modifier =
                     Modifier
-                        .weight(1f)
                         .heightIn(min = 48.dp)
                         .testTag("cheats_disable_all_button"),
             ) {
@@ -456,8 +456,9 @@ private fun CheatFilterAndActionsBar(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = stringResource(R.string.cheats_disable_all),
+                    text = stringResource(R.string.cheats_disable_all_short),
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -478,12 +479,10 @@ private fun CheatEditorFormCard(
     onSaveAndActivate: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ElevatedCard(
+    Surface(
         shape = MaterialTheme.shapes.large,
-        colors =
-            CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -493,8 +492,8 @@ private fun CheatEditorFormCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -506,7 +505,8 @@ private fun CheatEditorFormCard(
                         stringResource(
                             if (isEditing) R.string.cheats_form_edit_title else R.string.cheats_form_add_title,
                         ),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 IconButton(
@@ -553,7 +553,7 @@ private fun CheatEditorFormCard(
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         )
                     }
                     FilledTonalIconButton(
@@ -599,8 +599,8 @@ private fun CheatEditorFormCard(
                     )
                 },
                 isError = hasValidationError,
-                minLines = 3,
-                maxLines = 5,
+                minLines = 2,
+                maxLines = 4,
                 textStyle =
                     MaterialTheme.typography.bodyMedium.copy(
                         fontFamily = FontFamily.Monospace,
@@ -618,7 +618,7 @@ private fun CheatEditorFormCard(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 52.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("cheats_form_save_activate_button"),
             ) {
                 Icon(
@@ -627,7 +627,11 @@ private fun CheatEditorFormCard(
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = stringResource(R.string.cheats_form_save_and_activate))
+                Text(
+                    text = stringResource(R.string.cheats_form_save_and_activate),
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
         }
     }
@@ -644,17 +648,28 @@ private fun CheatSlotCard(
     val containerColor by animateColorAsState(
         targetValue =
             if (cheat.enabled) {
-                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
             } else {
                 MaterialTheme.colorScheme.surfaceContainer
             },
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "CheatCardContainerColor",
     )
+    val borderColor by animateColorAsState(
+        targetValue =
+            if (cheat.enabled) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "CheatCardBorderColor",
+    )
 
-    ElevatedCard(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.elevatedCardColors(containerColor = containerColor),
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor),
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -664,13 +679,13 @@ private fun CheatSlotCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Surface(
                     shape = CircleShape,
@@ -683,7 +698,7 @@ private fun CheatSlotCard(
                 ) {
                     Text(
                         text = stringResource(R.string.cheats_slot_label, cheat.slotIndex + 1),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color =
                             if (cheat.enabled) {
@@ -691,27 +706,21 @@ private fun CheatSlotCard(
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                     )
                 }
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = cheat.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (cheat.enabled) {
-                        Text(
-                            text = stringResource(R.string.cheats_status_active),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
+                Text(
+                    text = cheat.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
 
                 val toggleDesc = stringResource(R.string.cheats_toggle_action, cheat.name)
                 Switch(
@@ -719,53 +728,67 @@ private fun CheatSlotCard(
                     onCheckedChange = onToggle,
                     modifier =
                         Modifier
+                            .padding(end = 6.dp)
                             .semantics { contentDescription = toggleDesc }
                             .testTag("cheat_slot_switch_${cheat.slotIndex}"),
                 )
             }
 
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = cheat.code,
-                    style =
-                        MaterialTheme.typography.bodySmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                        ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                )
-            }
+            Text(
+                text = cheat.code,
+                style =
+                    MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                    ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(end = 6.dp),
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(
-                    onClick = onEdit,
-                    modifier = Modifier.testTag("cheat_slot_edit_${cheat.slotIndex}"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Edit,
-                        contentDescription = stringResource(R.string.cheats_edit_action),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                IconButton(
-                    onClick = onDelete,
-                    modifier = Modifier.testTag("cheat_slot_delete_${cheat.slotIndex}"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = stringResource(R.string.cheats_delete_action),
-                        tint = MaterialTheme.colorScheme.error,
-                    )
+                Text(
+                    text =
+                        stringResource(
+                            if (cheat.enabled) R.string.cheats_status_active else R.string.cheats_status_inactive,
+                        ),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (cheat.enabled) FontWeight.SemiBold else FontWeight.Normal,
+                    color =
+                        if (cheat.enabled) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                )
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onEdit,
+                        modifier = Modifier.testTag("cheat_slot_edit_${cheat.slotIndex}"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Edit,
+                            contentDescription = stringResource(R.string.cheats_edit_action),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    IconButton(
+                        onClick = onDelete,
+                        modifier = Modifier.testTag("cheat_slot_delete_${cheat.slotIndex}"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = stringResource(R.string.cheats_delete_action),
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
             }
         }
@@ -783,22 +806,22 @@ private fun CheatEmptyCard(isFilteredActive: Boolean) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 28.dp),
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(
                 imageVector = Icons.Rounded.Code,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(28.dp),
             )
             Text(
                 text =
                     stringResource(
                         if (isFilteredActive) R.string.cheats_empty_active_title else R.string.cheats_empty_title,
                     ),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
@@ -813,7 +836,7 @@ private fun CheatEmptyCard(isFilteredActive: Boolean) {
     }
 }
 
-@Preview(name = "Cheat Manager Sheet - Dark", showBackground = true)
+@Preview(name = "Cheat Manager Sheet - Dark", widthDp = 360, showBackground = true)
 @Composable
 private fun CheatManagerSheetDarkPreview() {
     OctopusTheme(darkTheme = true, dynamicColor = false) {
@@ -860,7 +883,7 @@ private fun CheatManagerSheetDarkPreview() {
     }
 }
 
-@Preview(name = "Cheat Manager Editor Form - Light", showBackground = true)
+@Preview(name = "Cheat Manager Editor Form - Light", widthDp = 360, showBackground = true)
 @Composable
 private fun CheatManagerEditorLightPreview() {
     OctopusTheme(darkTheme = false, dynamicColor = false) {

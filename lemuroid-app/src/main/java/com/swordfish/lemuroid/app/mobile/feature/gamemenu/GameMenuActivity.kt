@@ -265,12 +265,12 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                 Modifier
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(12.dp),
+                    .padding(16.dp),
             contentAlignment = Alignment.CenterEnd,
         ) {
             val panelWidth =
                 remember(maxWidth) {
-                    minOf(maxWidth * 0.86f, 400.dp)
+                    minOf(maxWidth * 0.90f, 360.dp)
                 }
 
             Surface(

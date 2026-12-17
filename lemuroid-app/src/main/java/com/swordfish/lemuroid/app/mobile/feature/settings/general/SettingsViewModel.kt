@@ -17,6 +17,8 @@ import com.swordfish.lemuroid.app.shared.settings.ThemeSettings
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderFile
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
 import com.swordfish.lemuroid.app.shared.shaders.ShaderImportResult
+import com.swordfish.lemuroid.app.shared.status.RuntimeStatusSnapshot
+import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
 import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +41,7 @@ class SettingsViewModel(
     sharedPreferences: FlowSharedPreferences,
     private val themePreferencesManager: ThemePreferencesManager,
     private val customShaderManager: CustomShaderManager,
+    private val runtimeStatusTracker: RuntimeStatusTracker,
 ) : ViewModel() {
     class Factory(
         private val context: Context,
@@ -48,6 +51,7 @@ class SettingsViewModel(
         private val sharedPreferences: FlowSharedPreferences,
         private val themePreferencesManager: ThemePreferencesManager,
         private val customShaderManager: CustomShaderManager,
+        private val runtimeStatusTracker: RuntimeStatusTracker,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -59,6 +63,7 @@ class SettingsViewModel(
                 sharedPreferences,
                 themePreferencesManager,
                 customShaderManager,
+                runtimeStatusTracker,
             ) as T
         }
     }
@@ -81,6 +86,8 @@ class SettingsViewModel(
     val directoryScanInProgress = PendingOperationsMonitor(appContext).isDirectoryScanInProgress()
 
     val themeSettings: StateFlow<ThemeSettings> = themePreferencesManager.settings
+
+    val runtimeStatus: StateFlow<RuntimeStatusSnapshot> = runtimeStatusTracker.snapshot
 
     private val _isRefreshingCovers = MutableStateFlow(false)
     val isRefreshingCovers: StateFlow<Boolean> = _isRefreshingCovers.asStateFlow()
@@ -115,12 +122,16 @@ class SettingsViewModel(
         themePreferencesManager.setThemeMode(mode)
     }
 
-    fun setDarkModeQuickToggle(darkEnabled: Boolean) {
-        themePreferencesManager.setDarkModeQuickToggle(darkEnabled)
-    }
-
     fun setDynamicColor(enabled: Boolean) {
         themePreferencesManager.setDynamicColor(enabled)
+    }
+
+    fun refreshRuntimeStatus() {
+        runtimeStatusTracker.refresh()
+    }
+
+    fun clearRuntimeStatus() {
+        runtimeStatusTracker.clearLogs()
     }
 
     fun selectShaderFilter(filterValue: String) {

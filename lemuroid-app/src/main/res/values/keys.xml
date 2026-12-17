@@ -32,6 +32,13 @@
     <string name="pref_key_viewport_alignment" translatable="false">viewport_alignment</string>
     <string name="pref_key_theme_mode" translatable="false">theme_mode</string>
     <string name="pref_key_dynamic_color" translatable="false">dynamic_color</string>
+    <string name="pref_key_screen_size_preset" translatable="false">screen_size_preset</string>
+    <string name="pref_key_screen_scale_percent" translatable="false">screen_scale_percent</string>
+    <string name="pref_key_screen_offset_x" translatable="false">screen_offset_x</string>
+    <string name="pref_key_screen_offset_y" translatable="false">screen_offset_y</string>
+    <string name="pref_key_screen_frame_style" translatable="false">screen_frame_style</string>
+    <string name="pref_key_screen_frame_thickness" translatable="false">screen_frame_thickness</string>
+    <string name="pref_key_screen_frame_opacity" translatable="false">screen_frame_opacity</string>
 
     <string-array translatable="false" name="pref_key_haptic_feedback_mode_values">
         <item>none</item>

@@ -106,6 +106,12 @@ enum class MainRoute(
         parent = SETTINGS,
         showBottomNavigation = false,
     ),
+    SETTINGS_SCREEN_FRAME(
+        route = "settings/screenframe",
+        titleId = R.string.settings_title_screen_frame,
+        parent = SETTINGS,
+        showBottomNavigation = false,
+    ),
     ;
 
     val root: MainRoute

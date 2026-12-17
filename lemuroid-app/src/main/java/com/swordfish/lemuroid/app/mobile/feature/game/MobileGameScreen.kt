@@ -1,6 +1,12 @@
 package com.swordfish.lemuroid.app.mobile.feature.game
 
 import android.graphics.RectF
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,15 +18,23 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Height
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.RotateLeft
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
@@ -30,6 +44,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,7 +63,12 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -56,8 +76,11 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.swordfish.lemuroid.app.mobile.feature.cheats.CheatManagerBottomSheet
+import com.swordfish.lemuroid.app.mobile.feature.settings.display.ScreenFrameEditorBottomSheet
+import com.swordfish.lemuroid.app.mobile.feature.settings.display.ScreenFrameOverlayCanvas
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
 import com.swordfish.lemuroid.app.shared.game.BaseGameScreenViewModel
+import com.swordfish.lemuroid.app.shared.game.RuntimeBannerState
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelTouchControls.Companion.MENU_LOADING_ANIMATION_MILLIS
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
@@ -75,184 +98,332 @@ import gg.padkit.inputstate.InputState
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
-    OctopusTheme {
-        val colorScheme = MaterialTheme.colorScheme
-        val octopusPadTheme =
-            remember(colorScheme) {
-                LemuroidPadTheme(
-                    primaryAccent = colorScheme.primary,
-                    onPrimaryAccent = colorScheme.onPrimary,
-                    secondaryAccent = colorScheme.secondary,
-                    onSecondaryAccent = colorScheme.onSecondary,
-                    tertiaryAccent = colorScheme.tertiary,
-                    onTertiaryAccent = colorScheme.onTertiary,
-                    surfaceBase = colorScheme.surfaceContainerLow,
-                    onSurfaceBase = colorScheme.onSurface,
-                    outlineBase = colorScheme.outline,
-                )
-            }
+    val colorScheme = MaterialTheme.colorScheme
+    val octopusPadTheme =
+        remember(colorScheme) {
+            LemuroidPadTheme(
+                primaryAccent = colorScheme.primary,
+                onPrimaryAccent = colorScheme.onPrimary,
+                secondaryAccent = colorScheme.secondary,
+                onSecondaryAccent = colorScheme.onSecondary,
+                tertiaryAccent = colorScheme.tertiary,
+                onTertiaryAccent = colorScheme.onTertiary,
+                surfaceBase = colorScheme.surfaceContainerLow,
+                onSurfaceBase = colorScheme.onSurface,
+                outlineBase = colorScheme.outline,
+            )
+        }
 
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val isLandscape = constraints.maxWidth > constraints.maxHeight
+    val screenDisplaySettings by viewModel.screenDisplaySettings.collectAsStateWithLifecycle()
+    val runtimeBanner by viewModel.runtimeBannerState.collectAsStateWithLifecycle()
 
-            LaunchedEffect(isLandscape) {
-                val orientation =
-                    if (isLandscape) {
-                        TouchControllerSettingsManager.Orientation.LANDSCAPE
-                    } else {
-                        TouchControllerSettingsManager.Orientation.PORTRAIT
-                    }
-                viewModel.onScreenOrientationChanged(orientation)
-            }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isLandscape = constraints.maxWidth > constraints.maxHeight
 
-            val controllerConfigState = viewModel.getTouchControllerConfig().collectAsStateWithLifecycle(null)
-            val touchControlsVisibleState = viewModel.isTouchControllerVisible().collectAsStateWithLifecycle(false)
-            val touchControllerSettingsState =
-                viewModel
-                    .getTouchControlsSettings(LocalDensity.current, WindowInsets.displayCutout)
-                    .collectAsStateWithLifecycle(null)
-
-            val touchControllerSettings = touchControllerSettingsState.value
-            val currentControllerConfig = controllerConfigState.value
-
-            val tiltConfiguration =
-                viewModel.getTiltConfiguration().collectAsStateWithLifecycle(TiltConfiguration.Disabled)
-            val tiltSimulatedStates = viewModel.getSimulatedTiltEvents().collectAsStateWithLifecycle(InputState())
-            val tiltSimulatedControls = remember { derivedStateOf { tiltConfiguration.value.controlIds() } }
-
-            val touchGamePads = currentControllerConfig?.getTouchControllerConfig()
-            val leftGamePad = touchGamePads?.leftComposable
-            val rightGamePad = touchGamePads?.rightComposable
-
-            val hapticFeedbackMode =
-                viewModel
-                    .getTouchHapticFeedbackMode()
-                    .collectAsStateWithLifecycle(HapticFeedbackMode.NONE)
-
-            val padHapticFeedback =
-                when (hapticFeedbackMode.value) {
-                    HapticFeedbackMode.NONE -> HapticFeedbackType.NONE
-                    HapticFeedbackMode.PRESS -> HapticFeedbackType.PRESS
-                    HapticFeedbackMode.PRESS_RELEASE -> HapticFeedbackType.PRESS_RELEASE
+        LaunchedEffect(isLandscape) {
+            val orientation =
+                if (isLandscape) {
+                    TouchControllerSettingsManager.Orientation.LANDSCAPE
+                } else {
+                    TouchControllerSettingsManager.Orientation.PORTRAIT
                 }
+            viewModel.onScreenOrientationChanged(orientation)
+        }
 
-            PadKit(
+        val controllerConfigState = viewModel.getTouchControllerConfig().collectAsStateWithLifecycle(null)
+        val touchControlsVisibleState = viewModel.isTouchControllerVisible().collectAsStateWithLifecycle(false)
+        val touchControllerSettingsState =
+            viewModel
+                .getTouchControlsSettings(LocalDensity.current, WindowInsets.displayCutout)
+                .collectAsStateWithLifecycle(null)
+
+        val touchControllerSettings = touchControllerSettingsState.value
+        val currentControllerConfig = controllerConfigState.value
+
+        val tiltConfiguration =
+            viewModel.getTiltConfiguration().collectAsStateWithLifecycle(TiltConfiguration.Disabled)
+        val tiltSimulatedStates = viewModel.getSimulatedTiltEvents().collectAsStateWithLifecycle(InputState())
+        val tiltSimulatedControls = remember { derivedStateOf { tiltConfiguration.value.controlIds() } }
+
+        val touchGamePads = currentControllerConfig?.getTouchControllerConfig()
+        val leftGamePad = touchGamePads?.leftComposable
+        val rightGamePad = touchGamePads?.rightComposable
+
+        val hapticFeedbackMode =
+            viewModel
+                .getTouchHapticFeedbackMode()
+                .collectAsStateWithLifecycle(HapticFeedbackMode.NONE)
+
+        val padHapticFeedback =
+            when (hapticFeedbackMode.value) {
+                HapticFeedbackMode.NONE -> HapticFeedbackType.NONE
+                HapticFeedbackMode.PRESS -> HapticFeedbackType.PRESS
+                HapticFeedbackMode.PRESS_RELEASE -> HapticFeedbackType.PRESS_RELEASE
+            }
+
+        PadKit(
+            modifier = Modifier.fillMaxSize(),
+            onInputEvents = { viewModel.handleVirtualInputEvent(it) },
+            hapticFeedbackType = padHapticFeedback,
+            simulatedState = tiltSimulatedStates,
+            simulatedControlIds = tiltSimulatedControls,
+        ) {
+            val localContext = LocalContext.current
+            val lifecycle = LocalLifecycleOwner.current
+
+            val fullScreenPosition = remember { mutableStateOf<Rect?>(null) }
+            val viewportPosition = remember { mutableStateOf<Rect?>(null) }
+
+            AndroidView(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .onGloballyPositioned { fullScreenPosition.value = it.boundsInRoot() },
+                factory = {
+                    viewModel.createRetroView(localContext, lifecycle)
+                },
+            )
+
+            val fullPos = fullScreenPosition.value
+            val viewPos = viewportPosition.value
+
+            LaunchedEffect(fullPos, viewPos) {
+                val gameView = viewModel.retroGameView.retroGameViewFlow()
+                if (fullPos == null || viewPos == null) return@LaunchedEffect
+                if (fullPos.width <= 0f || fullPos.height <= 0f) return@LaunchedEffect
+                val viewport =
+                    RectF(
+                        ((viewPos.left - fullPos.left) / fullPos.width).coerceIn(0f, 1f),
+                        ((viewPos.top - fullPos.top) / fullPos.height).coerceIn(0f, 1f),
+                        ((viewPos.right - fullPos.left) / fullPos.width).coerceIn(0f, 1f),
+                        ((viewPos.bottom - fullPos.top) / fullPos.height).coerceIn(0f, 1f),
+                    )
+                gameView.viewport = viewport
+            }
+
+            ConstraintLayout(
                 modifier = Modifier.fillMaxSize(),
-                onInputEvents = { viewModel.handleVirtualInputEvent(it) },
-                hapticFeedbackType = padHapticFeedback,
-                simulatedState = tiltSimulatedStates,
-                simulatedControlIds = tiltSimulatedControls,
+                constraintSet =
+                    GameScreenLayout.buildConstraintSet(
+                        isLandscape,
+                        currentControllerConfig?.allowTouchOverlay ?: true,
+                    ),
             ) {
-                val localContext = LocalContext.current
-                val lifecycle = LocalLifecycleOwner.current
-
-                val fullScreenPosition = remember { mutableStateOf<Rect?>(null) }
-                val viewportPosition = remember { mutableStateOf<Rect?>(null) }
-
-                AndroidView(
+                // Viewport region scaled & positioned cleanly without clipping GLSurfaceView
+                BoxWithConstraints(
                     modifier =
                         Modifier
-                            .fillMaxSize()
-                            .onGloballyPositioned { fullScreenPosition.value = it.boundsInRoot() },
-                    factory = {
-                        viewModel.createRetroView(localContext, lifecycle)
-                    },
-                )
-
-                val fullPos = fullScreenPosition.value
-                val viewPos = viewportPosition.value
-
-                LaunchedEffect(fullPos, viewPos) {
-                    val gameView = viewModel.retroGameView.retroGameViewFlow()
-                    if (fullPos == null || viewPos == null) return@LaunchedEffect
-                    val viewport =
-                        RectF(
-                            (viewPos.left - fullPos.left) / fullPos.width,
-                            (viewPos.top - fullPos.top) / fullPos.height,
-                            (viewPos.right - fullPos.left) / fullPos.width,
-                            (viewPos.bottom - fullPos.top) / fullPos.height,
-                        )
-                    gameView.viewport = viewport
-                }
-
-                ConstraintLayout(
-                    modifier = Modifier.fillMaxSize(),
-                    constraintSet =
-                        GameScreenLayout.buildConstraintSet(
-                            isLandscape,
-                            currentControllerConfig?.allowTouchOverlay ?: true,
-                        ),
+                            .layoutId(GameScreenLayout.CONSTRAINTS_GAME_VIEW)
+                            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)),
+                    contentAlignment = Alignment.Center,
                 ) {
+                    val scale = screenDisplaySettings.effectiveScaleFraction
+                    val targetWidth = maxWidth * scale
+                    val targetHeight = maxHeight * scale
+                    val spareX = (maxWidth - targetWidth) / 2f
+                    val spareY = (maxHeight - targetHeight) / 2f
+                    val shiftX = spareX * screenDisplaySettings.clampedOffsetX
+                    val shiftY = spareY * screenDisplaySettings.clampedOffsetY
+
                     Box(
                         modifier =
                             Modifier
-                                .layoutId(GameScreenLayout.CONSTRAINTS_GAME_VIEW)
-                                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
+                                .offset {
+                                    IntOffset(
+                                        x = shiftX.roundToPx(),
+                                        y = shiftY.roundToPx(),
+                                    )
+                                }
+                                .size(width = targetWidth, height = targetHeight)
                                 .onGloballyPositioned { viewportPosition.value = it.boundsInRoot() },
-                    )
+                    ) {
+                        ScreenFrameOverlayCanvas(
+                            settings = screenDisplaySettings,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
 
-                    val isVisible =
-                        touchControllerSettings != null &&
-                            currentControllerConfig != null &&
-                            touchControlsVisibleState.value
+                val isVisible =
+                    touchControllerSettings != null &&
+                        currentControllerConfig != null &&
+                        touchControlsVisibleState.value
 
-                    if (isVisible) {
-                        CompositionLocalProvider(LocalLemuroidPadTheme provides octopusPadTheme) {
-                            if (!isLandscape) {
-                                PadContainer(
-                                    modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_BOTTOM_CONTAINER),
-                                )
-                            } else if (!currentControllerConfig.allowTouchOverlay) {
-                                PadContainer(
-                                    modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_CONTAINER),
-                                )
-                                PadContainer(
-                                    modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_CONTAINER),
-                                )
-                            }
-
-                            leftGamePad?.invoke(
-                                this,
-                                Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_PAD),
-                                touchControllerSettings,
+                if (isVisible) {
+                    CompositionLocalProvider(LocalLemuroidPadTheme provides octopusPadTheme) {
+                        if (!isLandscape) {
+                            PadContainer(
+                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_BOTTOM_CONTAINER),
                             )
-                            rightGamePad?.invoke(
-                                this,
-                                Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_PAD),
-                                touchControllerSettings,
+                        } else if (!currentControllerConfig.allowTouchOverlay) {
+                            PadContainer(
+                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_CONTAINER),
                             )
-
-                            GameScreenRunningCentralMenu(
-                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_GAME_CONTAINER),
-                                controllerConfig = currentControllerConfig,
-                                touchControllerSettings = touchControllerSettings,
-                                viewModel = viewModel,
+                            PadContainer(
+                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_CONTAINER),
                             )
                         }
+
+                        leftGamePad?.invoke(
+                            this,
+                            Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_PAD),
+                            touchControllerSettings,
+                        )
+                        rightGamePad?.invoke(
+                            this,
+                            Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_PAD),
+                            touchControllerSettings,
+                        )
+
+                        GameScreenRunningCentralMenu(
+                            modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_GAME_CONTAINER),
+                            controllerConfig = currentControllerConfig,
+                            touchControllerSettings = touchControllerSettings,
+                            viewModel = viewModel,
+                        )
                     }
                 }
             }
+        }
 
-            val isLoading by viewModel.loadingState.collectAsStateWithLifecycle(true)
+        // Non-blocking floating top status capsule (Cheat JNI + Shader)
+        Box(
+            modifier =
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                    .padding(top = 12.dp, start = 16.dp, end = 16.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            RuntimeStatusFloatingBanner(banner = runtimeBanner)
+        }
 
-            if (isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ContainedLoadingIndicator()
-                }
+        val isLoading by viewModel.loadingState.collectAsStateWithLifecycle(true)
+
+        if (isLoading) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                ContainedLoadingIndicator()
+            }
+        }
+
+        val showCheatsSheet by viewModel.isCheatsSheetShown().collectAsStateWithLifecycle()
+        if (showCheatsSheet) {
+            CheatManagerBottomSheet(
+                game = viewModel.currentGame,
+                isLiveInGame = true,
+                onDismiss = { viewModel.showCheatsSheet(false) },
+                onCheatsChanged = { updatedCheats ->
+                    viewModel.applyActiveCheats(updatedCheats, showBanner = true)
+                },
+            )
+        }
+
+        val showScreenFrameSheet by viewModel.isScreenFrameSheetShown().collectAsStateWithLifecycle()
+        if (showScreenFrameSheet) {
+            ScreenFrameEditorBottomSheet(
+                settings = screenDisplaySettings,
+                onSelectSizePreset = viewModel::setScreenSizePreset,
+                onScalePercentChanged = viewModel::setScreenScalePercent,
+                onSelectPositionPreset = viewModel::setScreenPositionPreset,
+                onOffsetXChanged = viewModel::setScreenOffsetX,
+                onOffsetYChanged = viewModel::setScreenOffsetY,
+                onResetPosition = viewModel::resetScreenPosition,
+                onSelectFrameStyle = viewModel::setScreenFrameStyle,
+                onFrameThicknessChanged = viewModel::setScreenFrameThicknessDp,
+                onFrameOpacityChanged = viewModel::setScreenFrameOpacity,
+                onDismiss = { viewModel.showScreenFrameSheet(false) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun RuntimeStatusFloatingBanner(
+    banner: RuntimeBannerState?,
+    modifier: Modifier = Modifier,
+) {
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+
+    AnimatedVisibility(
+        visible = banner != null,
+        enter = slideInVertically(spatialSpec) { -it } + fadeIn(effectsSpec),
+        exit = slideOutVertically(spatialSpec) { -it } + fadeOut(effectsSpec),
+        modifier = modifier,
+    ) {
+        val current = banner ?: return@AnimatedVisibility
+        val containerColor =
+            if (current.isWarning) {
+                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.94f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f)
+            }
+        val contentColor =
+            if (current.isWarning) {
+                MaterialTheme.colorScheme.onErrorContainer
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+        val borderColor =
+            if (current.isWarning) {
+                MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
             }
 
-            val showCheatsSheet by viewModel.isCheatsSheetShown().collectAsStateWithLifecycle()
-            if (showCheatsSheet) {
-                CheatManagerBottomSheet(
-                    game = viewModel.currentGame,
-                    isLiveInGame = true,
-                    onDismiss = { viewModel.showCheatsSheet(false) },
-                    onCheatsChanged = { updatedCheats ->
-                        viewModel.applyActiveCheats(updatedCheats)
-                    },
+        Surface(
+            shape = CircleShape,
+            color = containerColor,
+            contentColor = contentColor,
+            tonalElevation = 6.dp,
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, borderColor),
+            modifier =
+                Modifier
+                    .widthIn(max = 360.dp)
+                    .testTag("in_game_runtime_status_banner"),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = if (current.isWarning) Icons.Rounded.WarningAmber else Icons.Rounded.Code,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = current.cheatLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "•",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = contentColor.copy(alpha = 0.6f),
+                )
+                Icon(
+                    imageVector = Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    modifier = Modifier.size(15.dp),
+                    tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.secondary,
+                )
+                Text(
+                    text = current.shaderLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
             }
         }
@@ -413,5 +584,41 @@ private fun MenuEditTouchControlRow(
             tint = MaterialTheme.colorScheme.primary,
         )
         slider()
+    }
+}
+
+@Preview(name = "In-Game Runtime Banner - Active", widthDp = 360, showBackground = true)
+@Composable
+private fun RuntimeStatusFloatingBannerPreview() {
+    OctopusTheme(darkTheme = true, dynamicColor = false) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            RuntimeStatusFloatingBanner(
+                banner =
+                    RuntimeBannerState(
+                        id = 1L,
+                        cheatLabel = "2 Cheat aktif",
+                        shaderLabel = "Shader: LCD (Auto)",
+                        isWarning = false,
+                    ),
+            )
+        }
+    }
+}
+
+@Preview(name = "In-Game Runtime Banner - Warning", widthDp = 360, showBackground = true)
+@Composable
+private fun RuntimeStatusFloatingBannerWarningPreview() {
+    OctopusTheme(darkTheme = false, dynamicColor = false) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            RuntimeStatusFloatingBanner(
+                banner =
+                    RuntimeBannerState(
+                        id = 2L,
+                        cheatLabel = "Cheat gagal (1)",
+                        shaderLabel = "Shader: Fallback Default",
+                        isWarning = true,
+                    ),
+            )
+        }
     }
 }

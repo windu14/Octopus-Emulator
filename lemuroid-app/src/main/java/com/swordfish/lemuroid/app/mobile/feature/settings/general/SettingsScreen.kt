@@ -6,12 +6,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.documentfile.provider.DocumentFile
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.octopus.emulator.R
@@ -43,6 +47,19 @@ fun SettingsScreen(
     val isRefreshingCovers by viewModel.isRefreshingCovers.collectAsStateWithLifecycle()
     val themeSettings by viewModel.themeSettings.collectAsStateWithLifecycle()
     val shaderUiState by viewModel.shaderUiState.collectAsStateWithLifecycle()
+    val runtimeStatus by viewModel.runtimeStatus.collectAsStateWithLifecycle()
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    viewModel.refreshRuntimeStatus()
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val shaderFolderLauncher =
         rememberLauncherForActivityResult(
@@ -80,7 +97,6 @@ fun SettingsScreen(
         AppearanceSettingsSection(
             themeSettings = themeSettings,
             onSelectThemeMode = viewModel::setThemeMode,
-            onToggleDarkModeQuick = viewModel::setDarkModeQuickToggle,
             onToggleDynamicColor = viewModel::setDynamicColor,
         )
         GeneralSettings(
@@ -91,6 +107,12 @@ fun SettingsScreen(
             onImportGlslFile = { importGlslLauncher.launch(arrayOf("*/*")) },
             onResetShaderFolder = viewModel::resetShaderFolderToDefault,
             onRefreshShaders = viewModel::refreshShaders,
+            onOpenScreenFrameEditor = { navController.navigateToRoute(MainRoute.SETTINGS_SCREEN_FRAME) },
+        )
+        RuntimeStatusTrackingCard(
+            snapshot = runtimeStatus,
+            onRefresh = viewModel::refreshRuntimeStatus,
+            onClear = viewModel::clearRuntimeStatus,
         )
         InputSettings(navController = navController)
         MiscSettings(
@@ -180,6 +202,7 @@ private fun GeneralSettings(
     onImportGlslFile: () -> Unit,
     onResetShaderFolder: () -> Unit,
     onRefreshShaders: () -> Unit,
+    onOpenScreenFrameEditor: () -> Unit,
 ) {
     val hdMode = booleanPreferenceState(R.string.pref_key_hd_mode, false)
     val immersiveMode = booleanPreferenceState(R.string.pref_key_enable_immersive_mode, false)
@@ -191,6 +214,11 @@ private fun GeneralSettings(
             state = booleanPreferenceState(R.string.pref_key_autosave, true),
             title = { Text(text = stringResource(id = R.string.settings_title_enable_autosave)) },
             subtitle = { Text(text = stringResource(id = R.string.settings_description_enable_autosave)) },
+        )
+        LemuroidSettingsMenuLink(
+            title = { Text(text = stringResource(id = R.string.settings_title_screen_frame)) },
+            subtitle = { Text(text = stringResource(id = R.string.settings_description_screen_frame)) },
+            onClick = onOpenScreenFrameEditor,
         )
         LemuroidSettingsSwitch(
             state = immersiveMode,
