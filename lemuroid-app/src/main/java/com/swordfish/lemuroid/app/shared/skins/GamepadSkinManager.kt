@@ -694,25 +694,23 @@ class GamepadSkinManager(
     }
 
     private fun readStoreFromDisk(): Map<String, SystemSkinLibrary> {
-        return runCatching {
+        return try {
             val file = configFile
             if (!file.exists()) return emptyMap()
             val raw = file.readText()
             if (raw.isBlank()) return emptyMap()
 
             val decoded = json.decodeFromString<GamepadSkinStore>(raw)
-            if (decoded.libraries.isNotEmpty()) {
-                return sanitizeLibraries(decoded.libraries)
+            when {
+                decoded.libraries.isNotEmpty() -> sanitizeLibraries(decoded.libraries)
+                decoded.configs.isNotEmpty() -> {
+                    val migrated = migrateLegacyConfigs(decoded.configs)
+                    writeStoreToDisk(migrated)
+                    migrated
+                }
+                else -> emptyMap()
             }
-
-            if (decoded.configs.isNotEmpty()) {
-                val migrated = migrateLegacyConfigs(decoded.configs)
-                writeStoreToDisk(migrated)
-                return migrated
-            }
-
-            emptyMap()
-        }.getOrElse { error ->
+        } catch (error: Throwable) {
             Timber.w(error, "Unable to decode gamepad skin store")
             emptyMap()
         }

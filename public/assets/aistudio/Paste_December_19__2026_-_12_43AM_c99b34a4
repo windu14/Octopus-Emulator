@@ -1,0 +1,1894 @@
+Run ./gradlew assembleFreeDebug assembleFreeRelease --stacktrace
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: assembleFreeDebug assembleFreeRelease
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors
+> Task :buildSrc:compileKotlin FROM-CACHE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources NO-SOURCE
+> Task :buildSrc:classes UP-TO-DATE
+
+> Task :buildSrc:jar
+:jar: No valid plugin descriptors were found in META-INF/gradle-plugins
+
+> Configure project :baselineprofile
+WARNING: The option 'android.enableD8.desugaring' is deprecated.
+The current default is 'true'.
+It was removed in version 7.0 of the Android Gradle plugin.
+D8 desugaring is used by default, when applicable.
+This version of the Baseline Profile Gradle Plugin was tested at most with the Android
+Gradle Plugin version Android Gradle Plugin version 8.3.0 and it may not work as intended.
+Current version is Android Gradle Plugin version 8.7.1.
+
+> Configure project :lemuroid-app
+This version of the Baseline Profile Gradle Plugin was tested at most with the Android
+Gradle Plugin version Android Gradle Plugin version 8.3.0 and it may not work as intended.
+Current version is Android Gradle Plugin version 8.7.1.
+This version of the Baseline Profile Gradle Plugin was tested at most with the Android
+Gradle Plugin version Android Gradle Plugin version 8.3.0 and it may not work as intended.
+Current version is Android Gradle Plugin version 8.7.1.
+
+> Task :lemuroid-metadata-libretro-db:preBuild UP-TO-DATE
+> Task :lemuroid-app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lemuroid-app-ext-free:preBuild UP-TO-DATE
+> Task :lemuroid-app-ext-free:preDebugBuild UP-TO-DATE
+> Task :lemuroid-touchinput:preBuild UP-TO-DATE
+> Task :lemuroid-touchinput:preDebugBuild UP-TO-DATE
+> Task :lemuroid-metadata-libretro-db:preDebugBuild UP-TO-DATE
+> Task :lemuroid-app:preBuild UP-TO-DATE
+> Task :lemuroid-app:preDebugBuild UP-TO-DATE
+> Task :lemuroid-app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :lemuroid-app:generateDebugBuildConfig FROM-CACHE
+> Task :libretrodroid:preBuild UP-TO-DATE
+> Task :libretrodroid:preDebugBuild UP-TO-DATE
+> Task :lemuroid-touchinput:writeDebugAarMetadata
+> Task :lemuroid-metadata-libretro-db:writeDebugAarMetadata
+> Task :lemuroid-app-ext-free:writeDebugAarMetadata
+> Task :retrograde-util:preBuild UP-TO-DATE
+> Task :retrograde-util:preDebugBuild UP-TO-DATE
+> Task :retrograde-app-shared:preBuild UP-TO-DATE
+> Task :retrograde-app-shared:preDebugBuild UP-TO-DATE
+> Task :libretrodroid:writeDebugAarMetadata
+> Task :lemuroid-app:generateDebugResValues FROM-CACHE
+> Task :retrograde-app-shared:writeDebugAarMetadata
+> Task :lemuroid-touchinput:generateDebugResValues FROM-CACHE
+> Task :lemuroid-app-ext-free:generateDebugResValues FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:generateDebugResValues FROM-CACHE
+> Task :retrograde-util:writeDebugAarMetadata
+> Task :lemuroid-metadata-libretro-db:generateDebugResources FROM-CACHE
+> Task :lemuroid-app-ext-free:generateDebugResources FROM-CACHE
+> Task :lemuroid-touchinput:generateDebugResources FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:packageDebugResources FROM-CACHE
+> Task :libretrodroid:generateDebugResValues FROM-CACHE
+> Task :libretrodroid:generateDebugResources FROM-CACHE
+> Task :lemuroid-touchinput:packageDebugResources FROM-CACHE
+> Task :retrograde-app-shared:generateDebugResValues FROM-CACHE
+> Task :lemuroid-app-ext-free:packageDebugResources FROM-CACHE
+> Task :retrograde-util:generateDebugResValues FROM-CACHE
+> Task :libretrodroid:packageDebugResources FROM-CACHE
+> Task :retrograde-util:generateDebugResources FROM-CACHE
+> Task :retrograde-app-shared:generateDebugResources FROM-CACHE
+> Task :retrograde-util:packageDebugResources FROM-CACHE
+> Task :lemuroid-app:createDebugCompatibleScreenManifests
+> Task :lemuroid-app:extractDeepLinksDebug FROM-CACHE
+> Task :lemuroid-app-ext-free:extractDeepLinksDebug FROM-CACHE
+> Task :lemuroid-app-ext-free:processDebugManifest FROM-CACHE
+> Task :retrograde-app-shared:packageDebugResources FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:extractDeepLinksDebug FROM-CACHE
+> Task :lemuroid-app:generateDebugResources
+> Task :lemuroid-metadata-libretro-db:processDebugManifest FROM-CACHE
+> Task :lemuroid-app:mapDebugSourceSetPaths
+> Task :lemuroid-touchinput:extractDeepLinksDebug FROM-CACHE
+> Task :lemuroid-app:checkDebugAarMetadata
+> Task :lemuroid-touchinput:processDebugManifest FROM-CACHE
+> Task :libretrodroid:extractDeepLinksDebug FROM-CACHE
+> Task :retrograde-app-shared:extractDeepLinksDebug FROM-CACHE
+> Task :libretrodroid:processDebugManifest FROM-CACHE
+> Task :retrograde-util:extractDeepLinksDebug FROM-CACHE
+> Task :retrograde-app-shared:processDebugManifest FROM-CACHE
+> Task :retrograde-util:processDebugManifest FROM-CACHE
+> Task :lemuroid-app-ext-free:compileDebugLibraryResources FROM-CACHE
+> Task :lemuroid-app:packageDebugResources
+> Task :lemuroid-app-ext-free:parseDebugLocalResources FROM-CACHE
+> Task :lemuroid-app-ext-free:generateDebugRFile FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:compileDebugLibraryResources FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:parseDebugLocalResources FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:generateDebugRFile FROM-CACHE
+> Task :lemuroid-touchinput:compileDebugLibraryResources FROM-CACHE
+> Task :lemuroid-touchinput:parseDebugLocalResources FROM-CACHE
+> Task :lemuroid-touchinput:generateDebugRFile FROM-CACHE
+> Task :libretrodroid:compileDebugLibraryResources FROM-CACHE
+> Task :libretrodroid:parseDebugLocalResources FROM-CACHE
+> Task :libretrodroid:generateDebugRFile FROM-CACHE
+> Task :retrograde-app-shared:compileDebugLibraryResources FROM-CACHE
+> Task :retrograde-app-shared:parseDebugLocalResources FROM-CACHE
+> Task :retrograde-app-shared:generateDebugRFile FROM-CACHE
+> Task :retrograde-util:compileDebugLibraryResources FROM-CACHE
+> Task :retrograde-util:parseDebugLocalResources FROM-CACHE
+> Task :retrograde-util:generateDebugRFile FROM-CACHE
+> Task :lemuroid-app-ext-free:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lemuroid-touchinput:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :retrograde-util:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lemuroid-app:processDebugMainManifest FROM-CACHE
+> Task :lemuroid-app:processDebugManifest FROM-CACHE
+> Task :lemuroid-app:processDebugManifestForPackage FROM-CACHE
+> Task :retrograde-util:javaPreCompileDebug FROM-CACHE
+> Task :lemuroid-touchinput:javaPreCompileDebug FROM-CACHE
+> Task :retrograde-app-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :retrograde-app-shared:javaPreCompileDebug FROM-CACHE
+> Task :lemuroid-app-ext-free:javaPreCompileDebug FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lemuroid-metadata-libretro-db:javaPreCompileDebug FROM-CACHE
+> Task :libretrodroid:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :lemuroid-app:parseDebugLocalResources
+> Task :libretrodroid:javaPreCompileDebug FROM-CACHE
+> Task :lemuroid-app:javaPreCompileDebug FROM-CACHE
+> Task :lemuroid-app:mergeDebugShaders
+> Task :lemuroid-app:compileDebugShaders NO-SOURCE
+> Task :lemuroid-app:generateDebugAssets UP-TO-DATE
+> Task :lemuroid-app-ext-free:mergeDebugShaders
+> Task :lemuroid-app-ext-free:compileDebugShaders NO-SOURCE
+> Task :lemuroid-app-ext-free:generateDebugAssets UP-TO-DATE
+> Task :lemuroid-app-ext-free:packageDebugAssets
+> Task :retrograde-util:kaptGenerateStubsDebugKotlin FROM-CACHE
+> Task :retrograde-util:kaptDebugKotlin SKIPPED
+> Task :lemuroid-metadata-libretro-db:mergeDebugShaders
+> Task :lemuroid-metadata-libretro-db:compileDebugShaders NO-SOURCE
+> Task :lemuroid-metadata-libretro-db:generateDebugAssets UP-TO-DATE
+> Task :libretrodroid:compileDebugKotlin FROM-CACHE
+> Task :retrograde-util:compileDebugKotlin FROM-CACHE
+> Task :retrograde-util:compileDebugJavaWithJavac NO-SOURCE
+> Task :lemuroid-metadata-libretro-db:packageDebugAssets
+> Task :libretrodroid:compileDebugJavaWithJavac FROM-CACHE
+> Task :lemuroid-touchinput:mergeDebugShaders
+> Task :lemuroid-touchinput:compileDebugShaders NO-SOURCE
+> Task :lemuroid-touchinput:generateDebugAssets UP-TO-DATE
+> Task :lemuroid-touchinput:packageDebugAssets
+> Task :libretrodroid:mergeDebugShaders
+> Task :libretrodroid:compileDebugShaders NO-SOURCE
+> Task :libretrodroid:generateDebugAssets UP-TO-DATE
+> Task :libretrodroid:bundleLibCompileToJarDebug
+> Task :retrograde-util:bundleLibCompileToJarDebug
+> Task :libretrodroid:packageDebugAssets
+> Task :retrograde-app-shared:mergeDebugShaders
+> Task :retrograde-app-shared:compileDebugShaders NO-SOURCE
+> Task :retrograde-app-shared:generateDebugAssets UP-TO-DATE
+> Task :retrograde-app-shared:packageDebugAssets
+> Task :retrograde-util:mergeDebugShaders
+> Task :retrograde-util:compileDebugShaders NO-SOURCE
+> Task :retrograde-util:generateDebugAssets UP-TO-DATE
+> Task :retrograde-util:bundleLibRuntimeToJarDebug
+> Task :retrograde-util:packageDebugAssets
+> Task :lemuroid-app:mergeDebugAssets
+> Task :lemuroid-touchinput:kaptGenerateStubsDebugKotlin FROM-CACHE
+> Task :lemuroid-touchinput:kaptDebugKotlin FROM-CACHE
+> Task :libretrodroid:bundleLibRuntimeToJarDebug
+> Task :lemuroid-touchinput:compileDebugKotlin FROM-CACHE
+> Task :lemuroid-touchinput:compileDebugJavaWithJavac NO-SOURCE
+> Task :lemuroid-app:desugarDebugFileDependencies FROM-CACHE
+> Task :lemuroid-touchinput:bundleLibCompileToJarDebug
+> Task :lemuroid-touchinput:bundleLibRuntimeToJarDebug
+> Task :lemuroid-app:compressDebugAssets
+> Task :lemuroid-touchinput:processDebugJavaRes
+> Task :retrograde-util:processDebugJavaRes
+> Task :libretrodroid:processDebugJavaRes
+> Task :retrograde-app-shared:kaptGenerateStubsDebugKotlin FROM-CACHE
+> Task :lemuroid-app:checkDebugDuplicateClasses
+> Task :retrograde-app-shared:kaptDebugKotlin FROM-CACHE
+> Task :lemuroid-app:mergeDebugJniLibFolders
+> Task :lemuroid-app-ext-free:mergeDebugJniLibFolders
+> Task :retrograde-app-shared:compileDebugKotlin FROM-CACHE
+> Task :lemuroid-app-ext-free:mergeDebugNativeLibs NO-SOURCE
+> Task :lemuroid-app-ext-free:copyDebugJniLibsProjectOnly
+> Task :lemuroid-metadata-libretro-db:mergeDebugJniLibFolders
+> Task :lemuroid-metadata-libretro-db:mergeDebugNativeLibs NO-SOURCE
+> Task :lemuroid-metadata-libretro-db:copyDebugJniLibsProjectOnly
+> Task :lemuroid-touchinput:mergeDebugJniLibFolders
+> Task :lemuroid-touchinput:mergeDebugNativeLibs NO-SOURCE
+> Task :lemuroid-touchinput:copyDebugJniLibsProjectOnly
+> Task :retrograde-app-shared:compileDebugJavaWithJavac FROM-CACHE
+> Task :retrograde-app-shared:bundleLibCompileToJarDebug
+> Task :lemuroid-app:mergeExtDexDebug FROM-CACHE
+> Task :lemuroid-app:mergeDebugResources
+> Task :lemuroid-app-ext-free:kaptGenerateStubsDebugKotlin FROM-CACHE
+> Task :lemuroid-app-ext-free:kaptDebugKotlin SKIPPED
+> Task :lemuroid-app-ext-free:compileDebugKotlin FROM-CACHE
+> Task :lemuroid-app-ext-free:compileDebugJavaWithJavac NO-SOURCE
+> Task :lemuroid-metadata-libretro-db:kaptGenerateStubsDebugKotlin FROM-CACHE
+> Task :lemuroid-app-ext-free:bundleLibCompileToJarDebug
+> Task :lemuroid-metadata-libretro-db:kaptDebugKotlin FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:compileDebugKotlin FROM-CACHE
+> Task :retrograde-app-shared:bundleLibRuntimeToJarDebug
+> Task :lemuroid-app-ext-free:bundleLibRuntimeToJarDebug
+> Task :lemuroid-metadata-libretro-db:compileDebugJavaWithJavac FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:bundleLibCompileToJarDebug
+> Task :lemuroid-metadata-libretro-db:bundleLibRuntimeToJarDebug
+
+> Task :libretrodroid:configureCMakeDebug[arm64-v8a]
+C/C++: CMake Warning (dev) in CMakeLists.txt:
+C/C++:   No project() command is present.  The top-level CMakeLists.txt file must
+C/C++:   contain a literal, direct call to the project() command.  Add a line of
+C/C++:   code such as
+C/C++:     project(ProjectName)
+C/C++:   near the top of the file, but after cmake_minimum_required().
+C/C++:   CMake is pretending there is a "project(Project)" command on the first
+C/C++:   line.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+
+> Task :lemuroid-metadata-libretro-db:processDebugJavaRes
+> Task :lemuroid-app-ext-free:processDebugJavaRes
+> Task :retrograde-app-shared:processDebugJavaRes
+> Task :lemuroid-app:mergeLibDexDebug FROM-CACHE
+
+> Task :libretrodroid:configureCMakeDebug[armeabi-v7a]
+C/C++: CMake Warning (dev) in CMakeLists.txt:
+C/C++:   No project() command is present.  The top-level CMakeLists.txt file must
+C/C++:   contain a literal, direct call to the project() command.  Add a line of
+C/C++:   code such as
+C/C++:     project(ProjectName)
+C/C++:   near the top of the file, but after cmake_minimum_required().
+C/C++:   CMake is pretending there is a "project(Project)" command on the first
+C/C++:   line.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+warn: removing resource com.octopus.emulator.debug:string/tv_folder_picker_action_cancel without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_folder_picker_action_choose without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_folder_picker_title without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_folder_storage_primary without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_folder_storage_secondary without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_folder_storage_title without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_game_message_missing_gamepad without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_home_section_favorites without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_home_section_recents without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_home_section_settings without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_home_section_systems without required default value.
+warn: removing resource com.octopus.emulator.debug:string/tv_search_results without required default value.
+
+
+> Task :libretrodroid:configureCMakeDebug[x86]
+C/C++: CMake Warning (dev) in CMakeLists.txt:
+C/C++:   No project() command is present.  The top-level CMakeLists.txt file must
+C/C++:   contain a literal, direct call to the project() command.  Add a line of
+C/C++:   code such as
+C/C++:     project(ProjectName)
+C/C++:   near the top of the file, but after cmake_minimum_required().
+C/C++:   CMake is pretending there is a "project(Project)" command on the first
+C/C++:   line.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+
+> Task :libretrodroid:buildCMakeDebug[arm64-v8a]
+C/C++: ninja: Entering directory `/home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/.cxx/Debug/4e2z4x34/arm64-v8a'
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/videolayout.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/core.cpp:21:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.cpp:27:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :lemuroid-app:processDebugResources
+
+> Task :libretrodroid:buildCMakeDebug[armeabi-v7a]
+C/C++: ninja: Entering directory `/home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/.cxx/Debug/4e2z4x34/armeabi-v7a'
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/videolayout.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/core.cpp:21:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/immersivemode.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/es3utils.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/audio.cpp:18:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.cpp:27:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroidjni.cpp:29:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/fpssync.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/rumble.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/environment.cpp:29:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.cpp:18:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.h:26:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../environment.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/utils.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/vfs.cpp:24:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphoneinterface.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphone.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :libretrodroid:buildCMakeDebug[x86]
+C/C++: ninja: Entering directory `/home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/.cxx/Debug/4e2z4x34/x86'
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/videolayout.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/core.cpp:21:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/immersivemode.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/es3utils.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.cpp:27:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroidjni.cpp:29:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/audio.cpp:18:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/fpssync.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/rumble.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/environment.cpp:29:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.cpp:18:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.h:26:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../environment.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/utils.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/vfs.cpp:24:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphoneinterface.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphone.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :libretrodroid:buildCMakeDebug[arm64-v8a]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/immersivemode.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/audio.cpp:18:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/es3utils.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroidjni.cpp:29:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/fpssync.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/rumble.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/environment.cpp:29:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.cpp:18:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.h:26:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../environment.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/utils.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/vfs.cpp:24:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphone.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphoneinterface.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :lemuroid-app:kaptGenerateStubsDebugKotlin
+> Task :libretrodroid:mergeDebugJniLibFolders
+> Task :retrograde-app-shared:mergeDebugJniLibFolders
+> Task :retrograde-app-shared:mergeDebugNativeLibs NO-SOURCE
+> Task :retrograde-app-shared:copyDebugJniLibsProjectOnly
+> Task :retrograde-util:mergeDebugJniLibFolders
+> Task :retrograde-util:mergeDebugNativeLibs NO-SOURCE
+> Task :retrograde-util:copyDebugJniLibsProjectOnly
+> Task :lemuroid-app:validateSigningDebug
+> Task :lemuroid-app:writeDebugAppMetadata
+> Task :lemuroid-app:writeDebugSigningConfigVersions
+> Task :lemuroid-app:preReleaseBuild UP-TO-DATE
+> Task :lemuroid-app:generateReleaseBuildConfig FROM-CACHE
+> Task :lemuroid-app-ext-free:preReleaseBuild UP-TO-DATE
+> Task :lemuroid-app:buildKotlinToolingMetadata
+> Task :lemuroid-metadata-libretro-db:preReleaseBuild UP-TO-DATE
+> Task :lemuroid-app-ext-free:writeReleaseAarMetadata
+> Task :lemuroid-touchinput:preReleaseBuild UP-TO-DATE
+> Task :lemuroid-metadata-libretro-db:writeReleaseAarMetadata
+> Task :libretrodroid:preReleaseBuild UP-TO-DATE
+> Task :lemuroid-touchinput:writeReleaseAarMetadata
+> Task :retrograde-app-shared:preReleaseBuild UP-TO-DATE
+> Task :libretrodroid:writeReleaseAarMetadata
+> Task :retrograde-app-shared:writeReleaseAarMetadata
+> Task :retrograde-util:preReleaseBuild UP-TO-DATE
+> Task :lemuroid-app:generateReleaseResValues FROM-CACHE
+> Task :retrograde-util:writeReleaseAarMetadata
+> Task :lemuroid-app-ext-free:generateReleaseResValues FROM-CACHE
+> Task :lemuroid-app-ext-free:generateReleaseResources FROM-CACHE
+
+> Task :libretrodroid:configureCMakeDebug[x86_64]
+C/C++: CMake Warning (dev) in CMakeLists.txt:
+C/C++:   No project() command is present.  The top-level CMakeLists.txt file must
+C/C++:   contain a literal, direct call to the project() command.  Add a line of
+C/C++:   code such as
+C/C++:     project(ProjectName)
+C/C++:   near the top of the file, but after cmake_minimum_required().
+C/C++:   CMake is pretending there is a "project(Project)" command on the first
+C/C++:   line.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+
+> Task :lemuroid-app:checkReleaseAarMetadata
+> Task :lemuroid-metadata-libretro-db:generateReleaseResValues FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:generateReleaseResources FROM-CACHE
+> Task :lemuroid-app-ext-free:packageReleaseResources FROM-CACHE
+> Task :lemuroid-touchinput:generateReleaseResValues FROM-CACHE
+> Task :lemuroid-touchinput:generateReleaseResources FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:packageReleaseResources FROM-CACHE
+> Task :libretrodroid:generateReleaseResValues FROM-CACHE
+> Task :libretrodroid:generateReleaseResources FROM-CACHE
+> Task :lemuroid-touchinput:packageReleaseResources FROM-CACHE
+> Task :libretrodroid:packageReleaseResources FROM-CACHE
+> Task :retrograde-app-shared:generateReleaseResValues FROM-CACHE
+> Task :retrograde-util:generateReleaseResValues FROM-CACHE
+> Task :retrograde-app-shared:generateReleaseResources FROM-CACHE
+> Task :retrograde-util:generateReleaseResources FROM-CACHE
+> Task :retrograde-util:packageReleaseResources FROM-CACHE
+> Task :lemuroid-app:generateReleaseResources
+> Task :retrograde-app-shared:packageReleaseResources FROM-CACHE
+> Task :lemuroid-app:mapReleaseSourceSetPaths
+> Task :lemuroid-app:packageReleaseResources
+> Task :lemuroid-app:parseReleaseLocalResources
+> Task :lemuroid-app:createReleaseCompatibleScreenManifests
+> Task :lemuroid-app:extractDeepLinksRelease FROM-CACHE
+> Task :lemuroid-app-ext-free:extractDeepLinksRelease FROM-CACHE
+> Task :lemuroid-app-ext-free:processReleaseManifest FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:extractDeepLinksRelease FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:processReleaseManifest FROM-CACHE
+> Task :lemuroid-touchinput:extractDeepLinksRelease FROM-CACHE
+> Task :lemuroid-touchinput:processReleaseManifest FROM-CACHE
+> Task :libretrodroid:extractDeepLinksRelease FROM-CACHE
+> Task :libretrodroid:processReleaseManifest FROM-CACHE
+> Task :retrograde-app-shared:extractDeepLinksRelease FROM-CACHE
+> Task :retrograde-app-shared:processReleaseManifest FROM-CACHE
+> Task :retrograde-util:extractDeepLinksRelease FROM-CACHE
+> Task :retrograde-util:processReleaseManifest FROM-CACHE
+> Task :lemuroid-app:processReleaseMainManifest FROM-CACHE
+> Task :lemuroid-app:processReleaseManifest FROM-CACHE
+> Task :lemuroid-app:processReleaseManifestForPackage FROM-CACHE
+> Task :lemuroid-app-ext-free:compileReleaseLibraryResources FROM-CACHE
+> Task :lemuroid-app-ext-free:parseReleaseLocalResources FROM-CACHE
+> Task :lemuroid-app-ext-free:generateReleaseRFile FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:compileReleaseLibraryResources FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:parseReleaseLocalResources FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:generateReleaseRFile FROM-CACHE
+> Task :lemuroid-touchinput:compileReleaseLibraryResources FROM-CACHE
+> Task :lemuroid-touchinput:parseReleaseLocalResources FROM-CACHE
+> Task :lemuroid-touchinput:generateReleaseRFile FROM-CACHE
+
+> Task :libretrodroid:buildCMakeDebug[x86_64]
+C/C++: ninja: Entering directory `/home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/.cxx/Debug/4e2z4x34/x86_64'
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/videolayout.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/core.cpp:21:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :libretrodroid:compileReleaseLibraryResources FROM-CACHE
+> Task :libretrodroid:parseReleaseLocalResources FROM-CACHE
+> Task :libretrodroid:generateReleaseRFile FROM-CACHE
+> Task :retrograde-app-shared:compileReleaseLibraryResources FROM-CACHE
+> Task :retrograde-app-shared:parseReleaseLocalResources FROM-CACHE
+> Task :retrograde-app-shared:generateReleaseRFile FROM-CACHE
+> Task :retrograde-util:compileReleaseLibraryResources FROM-CACHE
+> Task :retrograde-util:parseReleaseLocalResources FROM-CACHE
+> Task :retrograde-util:generateReleaseRFile FROM-CACHE
+> Task :retrograde-util:kaptGenerateStubsReleaseKotlin FROM-CACHE
+> Task :retrograde-util:kaptReleaseKotlin SKIPPED
+> Task :retrograde-util:compileReleaseKotlin FROM-CACHE
+> Task :retrograde-util:javaPreCompileRelease FROM-CACHE
+> Task :retrograde-util:compileReleaseJavaWithJavac NO-SOURCE
+> Task :retrograde-util:bundleLibCompileToJarRelease
+> Task :lemuroid-touchinput:kaptGenerateStubsReleaseKotlin FROM-CACHE
+> Task :lemuroid-touchinput:kaptReleaseKotlin FROM-CACHE
+> Task :lemuroid-touchinput:compileReleaseKotlin FROM-CACHE
+> Task :lemuroid-touchinput:javaPreCompileRelease FROM-CACHE
+> Task :lemuroid-touchinput:compileReleaseJavaWithJavac NO-SOURCE
+> Task :lemuroid-touchinput:bundleLibCompileToJarRelease
+
+> Task :libretrodroid:buildCMakeDebug[x86_64]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/immersivemode.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :retrograde-app-shared:kaptGenerateStubsReleaseKotlin FROM-CACHE
+> Task :retrograde-app-shared:kaptReleaseKotlin FROM-CACHE
+> Task :retrograde-app-shared:compileReleaseKotlin FROM-CACHE
+> Task :retrograde-app-shared:javaPreCompileRelease FROM-CACHE
+> Task :retrograde-app-shared:compileReleaseJavaWithJavac FROM-CACHE
+
+> Task :libretrodroid:buildCMakeDebug[x86_64]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroidjni.cpp:29:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/es3utils.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.cpp:27:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/audio.cpp:18:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :retrograde-app-shared:bundleLibCompileToJarRelease
+> Task :lemuroid-app-ext-free:kaptGenerateStubsReleaseKotlin FROM-CACHE
+> Task :lemuroid-app-ext-free:kaptReleaseKotlin SKIPPED
+> Task :lemuroid-app-ext-free:compileReleaseKotlin FROM-CACHE
+> Task :lemuroid-app-ext-free:javaPreCompileRelease FROM-CACHE
+> Task :lemuroid-app-ext-free:compileReleaseJavaWithJavac NO-SOURCE
+> Task :lemuroid-app-ext-free:bundleLibCompileToJarRelease
+> Task :lemuroid-metadata-libretro-db:kaptGenerateStubsReleaseKotlin FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:kaptReleaseKotlin FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:compileReleaseKotlin FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:javaPreCompileRelease FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:compileReleaseJavaWithJavac FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:bundleLibCompileToJarRelease
+> Task :libretrodroid:compileReleaseKotlin FROM-CACHE
+> Task :libretrodroid:javaPreCompileRelease FROM-CACHE
+> Task :libretrodroid:compileReleaseJavaWithJavac FROM-CACHE
+> Task :libretrodroid:bundleLibCompileToJarRelease
+> Task :lemuroid-app:javaPreCompileRelease FROM-CACHE
+> Task :lemuroid-app:extractProguardFiles
+> Task :lemuroid-app-ext-free:bundleLibRuntimeToJarRelease
+> Task :lemuroid-app-ext-free:processReleaseJavaRes
+> Task :lemuroid-app-ext-free:createFullJarRelease
+> Task :lemuroid-app-ext-free:extractProguardFiles
+> Task :lemuroid-touchinput:bundleLibRuntimeToJarRelease
+> Task :lemuroid-touchinput:processReleaseJavaRes
+> Task :lemuroid-touchinput:createFullJarRelease
+> Task :lemuroid-touchinput:extractProguardFiles
+> Task :retrograde-util:bundleLibRuntimeToJarRelease
+> Task :retrograde-util:processReleaseJavaRes
+> Task :retrograde-util:createFullJarRelease
+> Task :retrograde-util:extractProguardFiles
+
+> Task :libretrodroid:buildCMakeDebug[x86_64]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/fpssync.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/rumble.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :retrograde-util:generateReleaseLintModel
+> Task :retrograde-util:prepareLintJarForPublish
+> Task :lemuroid-touchinput:generateReleaseLintModel
+> Task :lemuroid-touchinput:prepareLintJarForPublish
+> Task :retrograde-app-shared:bundleLibRuntimeToJarRelease
+> Task :retrograde-app-shared:processReleaseJavaRes
+> Task :retrograde-app-shared:createFullJarRelease
+> Task :retrograde-app-shared:extractProguardFiles
+> Task :retrograde-app-shared:generateReleaseLintModel
+> Task :retrograde-app-shared:prepareLintJarForPublish
+> Task :lemuroid-app-ext-free:generateReleaseLintModel
+> Task :lemuroid-app-ext-free:prepareLintJarForPublish
+> Task :lemuroid-metadata-libretro-db:bundleLibRuntimeToJarRelease
+> Task :lemuroid-metadata-libretro-db:processReleaseJavaRes
+> Task :lemuroid-metadata-libretro-db:createFullJarRelease
+> Task :lemuroid-metadata-libretro-db:extractProguardFiles
+> Task :lemuroid-metadata-libretro-db:generateReleaseLintModel
+> Task :lemuroid-metadata-libretro-db:prepareLintJarForPublish
+> Task :libretrodroid:bundleLibRuntimeToJarRelease
+> Task :libretrodroid:processReleaseJavaRes
+> Task :libretrodroid:createFullJarRelease
+> Task :libretrodroid:extractProguardFiles
+> Task :libretrodroid:generateReleaseLintModel
+> Task :libretrodroid:prepareLintJarForPublish
+> Task :lemuroid-metadata-libretro-db:mergeReleaseJniLibFolders
+> Task :lemuroid-metadata-libretro-db:mergeReleaseNativeLibs NO-SOURCE
+> Task :lemuroid-metadata-libretro-db:stripReleaseDebugSymbols NO-SOURCE
+> Task :lemuroid-metadata-libretro-db:copyReleaseJniLibsProjectAndLocalJars
+> Task :lemuroid-metadata-libretro-db:extractDeepLinksForAarRelease FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:extractReleaseAnnotations FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:mergeReleaseGeneratedProguardFiles
+> Task :lemuroid-metadata-libretro-db:mergeReleaseConsumerProguardFiles
+> Task :lemuroid-metadata-libretro-db:mergeReleaseShaders
+> Task :lemuroid-metadata-libretro-db:compileReleaseShaders NO-SOURCE
+> Task :lemuroid-metadata-libretro-db:generateReleaseAssets UP-TO-DATE
+> Task :lemuroid-metadata-libretro-db:packageReleaseAssets
+> Task :lemuroid-metadata-libretro-db:prepareReleaseArtProfile
+> Task :lemuroid-metadata-libretro-db:mergeReleaseJavaResource
+> Task :lemuroid-metadata-libretro-db:syncReleaseLibJars FROM-CACHE
+
+> Task :libretrodroid:buildCMakeDebug[x86_64]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/environment.cpp:29:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.cpp:18:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.h:26:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../environment.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :lemuroid-metadata-libretro-db:bundleReleaseLocalLintAar
+> Task :lemuroid-app:mergeReleaseResources
+> Task :lemuroid-app-ext-free:mergeReleaseJniLibFolders
+> Task :lemuroid-app-ext-free:mergeReleaseNativeLibs NO-SOURCE
+> Task :lemuroid-app-ext-free:stripReleaseDebugSymbols NO-SOURCE
+> Task :lemuroid-app-ext-free:copyReleaseJniLibsProjectAndLocalJars
+> Task :lemuroid-app-ext-free:extractDeepLinksForAarRelease FROM-CACHE
+> Task :lemuroid-app-ext-free:extractReleaseAnnotations FROM-CACHE
+> Task :lemuroid-app-ext-free:mergeReleaseGeneratedProguardFiles
+> Task :lemuroid-app-ext-free:mergeReleaseConsumerProguardFiles
+> Task :lemuroid-app-ext-free:mergeReleaseShaders
+> Task :lemuroid-app-ext-free:compileReleaseShaders NO-SOURCE
+> Task :lemuroid-app-ext-free:generateReleaseAssets UP-TO-DATE
+> Task :lemuroid-app-ext-free:packageReleaseAssets
+> Task :lemuroid-app-ext-free:prepareReleaseArtProfile
+> Task :lemuroid-app-ext-free:mergeReleaseJavaResource
+> Task :lemuroid-app-ext-free:syncReleaseLibJars FROM-CACHE
+> Task :lemuroid-app-ext-free:bundleReleaseLocalLintAar
+> Task :retrograde-app-shared:mergeReleaseJniLibFolders
+> Task :retrograde-app-shared:mergeReleaseNativeLibs NO-SOURCE
+> Task :retrograde-app-shared:stripReleaseDebugSymbols NO-SOURCE
+> Task :retrograde-app-shared:copyReleaseJniLibsProjectAndLocalJars
+> Task :retrograde-app-shared:extractDeepLinksForAarRelease FROM-CACHE
+> Task :retrograde-app-shared:extractReleaseAnnotations FROM-CACHE
+> Task :retrograde-app-shared:mergeReleaseGeneratedProguardFiles
+> Task :retrograde-app-shared:mergeReleaseConsumerProguardFiles
+> Task :retrograde-app-shared:mergeReleaseShaders
+> Task :retrograde-app-shared:compileReleaseShaders NO-SOURCE
+> Task :retrograde-app-shared:generateReleaseAssets UP-TO-DATE
+> Task :retrograde-app-shared:packageReleaseAssets
+> Task :retrograde-app-shared:prepareReleaseArtProfile
+> Task :retrograde-app-shared:mergeReleaseJavaResource
+> Task :retrograde-app-shared:syncReleaseLibJars FROM-CACHE
+> Task :retrograde-app-shared:bundleReleaseLocalLintAar
+> Task :lemuroid-touchinput:mergeReleaseJniLibFolders
+> Task :lemuroid-touchinput:mergeReleaseNativeLibs NO-SOURCE
+> Task :lemuroid-touchinput:stripReleaseDebugSymbols NO-SOURCE
+> Task :lemuroid-touchinput:copyReleaseJniLibsProjectAndLocalJars
+> Task :lemuroid-touchinput:extractDeepLinksForAarRelease FROM-CACHE
+> Task :lemuroid-touchinput:extractReleaseAnnotations FROM-CACHE
+> Task :lemuroid-touchinput:mergeReleaseGeneratedProguardFiles
+> Task :lemuroid-touchinput:mergeReleaseConsumerProguardFiles
+> Task :lemuroid-touchinput:mergeReleaseShaders
+> Task :lemuroid-touchinput:compileReleaseShaders NO-SOURCE
+> Task :lemuroid-touchinput:generateReleaseAssets UP-TO-DATE
+> Task :lemuroid-touchinput:packageReleaseAssets
+> Task :lemuroid-touchinput:prepareReleaseArtProfile
+> Task :lemuroid-touchinput:mergeReleaseJavaResource
+> Task :lemuroid-touchinput:syncReleaseLibJars FROM-CACHE
+> Task :lemuroid-touchinput:bundleReleaseLocalLintAar
+> Task :retrograde-util:mergeReleaseJniLibFolders
+> Task :retrograde-util:mergeReleaseNativeLibs NO-SOURCE
+> Task :retrograde-util:stripReleaseDebugSymbols NO-SOURCE
+> Task :retrograde-util:copyReleaseJniLibsProjectAndLocalJars
+> Task :retrograde-util:extractDeepLinksForAarRelease FROM-CACHE
+> Task :retrograde-util:extractReleaseAnnotations FROM-CACHE
+> Task :retrograde-util:mergeReleaseGeneratedProguardFiles
+
+> Task :libretrodroid:buildCMakeDebug[x86_64]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/utils.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphoneinterface.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/vfs.cpp:24:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :retrograde-util:mergeReleaseConsumerProguardFiles
+> Task :retrograde-util:mergeReleaseShaders
+> Task :retrograde-util:compileReleaseShaders NO-SOURCE
+> Task :retrograde-util:generateReleaseAssets UP-TO-DATE
+> Task :retrograde-util:packageReleaseAssets
+> Task :retrograde-util:prepareReleaseArtProfile
+> Task :retrograde-util:mergeReleaseJavaResource
+> Task :retrograde-util:syncReleaseLibJars FROM-CACHE
+> Task :retrograde-util:bundleReleaseLocalLintAar
+
+> Task :libretrodroid:configureCMakeRelWithDebInfo[arm64-v8a]
+C/C++: CMake Warning (dev) in CMakeLists.txt:
+C/C++:   No project() command is present.  The top-level CMakeLists.txt file must
+C/C++:   contain a literal, direct call to the project() command.  Add a line of
+C/C++:   code such as
+C/C++:     project(ProjectName)
+C/C++:   near the top of the file, but after cmake_minimum_required().
+C/C++:   CMake is pretending there is a "project(Project)" command on the first
+C/C++:   line.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+warn: removing resource com.octopus.emulator:string/tv_folder_picker_action_cancel without required default value.
+warn: removing resource com.octopus.emulator:string/tv_folder_picker_action_choose without required default value.
+warn: removing resource com.octopus.emulator:string/tv_folder_picker_title without required default value.
+warn: removing resource com.octopus.emulator:string/tv_folder_storage_primary without required default value.
+warn: removing resource com.octopus.emulator:string/tv_folder_storage_secondary without required default value.
+warn: removing resource com.octopus.emulator:string/tv_folder_storage_title without required default value.
+warn: removing resource com.octopus.emulator:string/tv_game_message_missing_gamepad without required default value.
+warn: removing resource com.octopus.emulator:string/tv_home_section_favorites without required default value.
+warn: removing resource com.octopus.emulator:string/tv_home_section_recents without required default value.
+warn: removing resource com.octopus.emulator:string/tv_home_section_settings without required default value.
+warn: removing resource com.octopus.emulator:string/tv_home_section_systems without required default value.
+warn: removing resource com.octopus.emulator:string/tv_search_results without required default value.
+
+
+> Task :libretrodroid:buildCMakeDebug[x86_64]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphone.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :lemuroid-app:processReleaseResources
+
+> Task :libretrodroid:buildCMakeRelWithDebInfo[arm64-v8a]
+C/C++: ninja: Entering directory `/home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/.cxx/RelWithDebInfo/371rk554/arm64-v8a'
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/core.cpp:21:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/videolayout.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/immersivemode.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/es3utils.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/audio.cpp:18:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroidjni.cpp:29:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.cpp:27:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/fpssync.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/rumble.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/utils.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.cpp:18:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.h:26:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../environment.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphoneinterface.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphone.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/vfs.cpp:24:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/environment.cpp:29:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :libretrodroid:mergeDebugNativeLibs
+> Task :libretrodroid:copyDebugJniLibsProjectOnly
+> Task :lemuroid-app:kaptGenerateStubsReleaseKotlin
+> Task :lemuroid-app:mergeDebugNativeLibs
+> Task :lemuroid-app:stripDebugDebugSymbols
+
+> Task :libretrodroid:configureCMakeRelWithDebInfo[armeabi-v7a]
+C/C++: CMake Warning (dev) in CMakeLists.txt:
+C/C++:   No project() command is present.  The top-level CMakeLists.txt file must
+C/C++:   contain a literal, direct call to the project() command.  Add a line of
+C/C++:   code such as
+C/C++:     project(ProjectName)
+C/C++:   near the top of the file, but after cmake_minimum_required().
+C/C++:   CMake is pretending there is a "project(Project)" command on the first
+C/C++:   line.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+
+> Task :libretrodroid:buildCMakeRelWithDebInfo[armeabi-v7a]
+C/C++: ninja: Entering directory `/home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/.cxx/RelWithDebInfo/371rk554/armeabi-v7a'
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/videolayout.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/core.cpp:21:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/immersivemode.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/es3utils.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/audio.cpp:18:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.cpp:27:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroidjni.cpp:29:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/fpssync.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/rumble.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/utils.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.cpp:18:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.h:26:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../environment.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :libretrodroid:configureCMakeRelWithDebInfo[x86]
+C/C++: CMake Warning (dev) in CMakeLists.txt:
+C/C++:   No project() command is present.  The top-level CMakeLists.txt file must
+C/C++:   contain a literal, direct call to the project() command.  Add a line of
+C/C++:   code such as
+C/C++:     project(ProjectName)
+C/C++:   near the top of the file, but after cmake_minimum_required().
+C/C++:   CMake is pretending there is a "project(Project)" command on the first
+C/C++:   line.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+
+> Task :libretrodroid:buildCMakeRelWithDebInfo[armeabi-v7a]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/vfs.cpp:24:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/environment.cpp:29:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphoneinterface.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphone.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :lemuroid-app:kaptGenerateStubsDebugKotlin
+w: Kapt currently doesn't support language version 2.0+. Falling back to 1.9.
+
+> Task :lemuroid-app:kaptGenerateStubsReleaseKotlin
+w: Kapt currently doesn't support language version 2.0+. Falling back to 1.9.
+
+> Task :libretrodroid:buildCMakeRelWithDebInfo[x86]
+C/C++: ninja: Entering directory `/home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/.cxx/RelWithDebInfo/371rk554/x86'
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/videolayout.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/core.cpp:21:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/immersivemode.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/es3utils.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/audio.cpp:18:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.cpp:27:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroidjni.cpp:29:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/fpssync.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/utils.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/rumble.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/vfs.cpp:24:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.cpp:18:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.h:26:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../environment.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphoneinterface.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphone.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/environment.cpp:29:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :libretrodroid:configureCMakeRelWithDebInfo[x86_64]
+C/C++: CMake Warning (dev) in CMakeLists.txt:
+C/C++:   No project() command is present.  The top-level CMakeLists.txt file must
+C/C++:   contain a literal, direct call to the project() command.  Add a line of
+C/C++:   code such as
+C/C++:     project(ProjectName)
+C/C++:   near the top of the file, but after cmake_minimum_required().
+C/C++:   CMake is pretending there is a "project(Project)" command on the first
+C/C++:   line.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+
+> Task :lemuroid-app:kaptDebugKotlin
+
+> Task :lemuroid-app:kaptReleaseKotlin
+[WARN] Incremental annotation processing requested, but support is disabled because the following processors are not incremental: dagger.internal.codegen.ComponentProcessor (DYNAMIC).
+
+> Task :libretrodroid:buildCMakeRelWithDebInfo[x86_64]
+C/C++: ninja: Entering directory `/home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/.cxx/RelWithDebInfo/371rk554/x86_64'
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/videolayout.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/core.cpp:21:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/immersivemode.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :lemuroid-app:kaptDebugKotlin
+[WARN] Incremental annotation processing requested, but support is disabled because the following processors are not incremental: dagger.internal.codegen.ComponentProcessor (DYNAMIC).
+
+> Task :libretrodroid:buildCMakeRelWithDebInfo[x86_64]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/es3utils.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/audio.cpp:18:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/framebufferrenderer.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/renderers/es3/../../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroidjni.cpp:29:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.cpp:27:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/libretrodroid.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/fpssync.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/rumble.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :libretrodroid:mergeReleaseJniLibFolders
+> Task :libretrodroid:extractDeepLinksForAarRelease FROM-CACHE
+> Task :libretrodroid:extractReleaseAnnotations FROM-CACHE
+> Task :libretrodroid:mergeReleaseGeneratedProguardFiles
+> Task :libretrodroid:mergeReleaseConsumerProguardFiles
+> Task :libretrodroid:mergeReleaseShaders
+> Task :libretrodroid:compileReleaseShaders NO-SOURCE
+> Task :libretrodroid:generateReleaseAssets UP-TO-DATE
+> Task :libretrodroid:packageReleaseAssets
+> Task :libretrodroid:prepareReleaseArtProfile
+> Task :libretrodroid:mergeReleaseJavaResource
+> Task :libretrodroid:syncReleaseLibJars FROM-CACHE
+> Task :lemuroid-touchinput:writeReleaseLintModelMetadata
+> Task :retrograde-app-shared:writeReleaseLintModelMetadata
+> Task :retrograde-util:writeReleaseLintModelMetadata
+> Task :lemuroid-app-ext-free:lintVitalAnalyzeRelease FROM-CACHE
+> Task :lemuroid-app-ext-free:writeReleaseLintModelMetadata
+> Task :lemuroid-metadata-libretro-db:lintVitalAnalyzeRelease FROM-CACHE
+> Task :lemuroid-metadata-libretro-db:writeReleaseLintModelMetadata
+> Task :lemuroid-touchinput:lintVitalAnalyzeRelease FROM-CACHE
+> Task :libretrodroid:lintVitalAnalyzeRelease FROM-CACHE
+> Task :libretrodroid:writeReleaseLintModelMetadata
+> Task :retrograde-app-shared:lintVitalAnalyzeRelease FROM-CACHE
+> Task :retrograde-util:lintVitalAnalyzeRelease FROM-CACHE
+> Task :lemuroid-app-ext-free:generateReleaseLintVitalModel
+> Task :lemuroid-metadata-libretro-db:generateReleaseLintVitalModel
+> Task :lemuroid-touchinput:generateReleaseLintVitalModel
+> Task :libretrodroid:generateReleaseLintVitalModel
+> Task :retrograde-app-shared:generateReleaseLintVitalModel
+> Task :retrograde-util:generateReleaseLintVitalModel
+
+> Task :libretrodroid:buildCMakeRelWithDebInfo[x86_64]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.cpp:18:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/javautils.h:26:
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../environment.h:32:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/utils.cpp:23:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/utils/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :lemuroid-app:mergeReleaseJniLibFolders
+> Task :lemuroid-app-ext-free:copyReleaseJniLibsProjectOnly
+> Task :lemuroid-metadata-libretro-db:copyReleaseJniLibsProjectOnly
+> Task :lemuroid-touchinput:copyReleaseJniLibsProjectOnly
+> Task :retrograde-app-shared:copyReleaseJniLibsProjectOnly
+> Task :retrograde-util:copyReleaseJniLibsProjectOnly
+> Task :lemuroid-metadata-libretro-db:exportReleaseConsumerProguardFiles
+> Task :lemuroid-app-ext-free:exportReleaseConsumerProguardFiles
+> Task :retrograde-app-shared:exportReleaseConsumerProguardFiles
+> Task :lemuroid-touchinput:exportReleaseConsumerProguardFiles
+> Task :retrograde-util:exportReleaseConsumerProguardFiles
+> Task :libretrodroid:exportReleaseConsumerProguardFiles
+> Task :lemuroid-app:checkReleaseDuplicateClasses
+> Task :lemuroid-app:mergeReleaseArtProfile
+> Task :lemuroid-app:mergeReleaseStartupProfile
+> Task :lemuroid-app:mergeReleaseShaders
+> Task :lemuroid-app:compileReleaseShaders NO-SOURCE
+> Task :lemuroid-app:generateReleaseAssets UP-TO-DATE
+> Task :lemuroid-app:mergeReleaseAssets
+
+> Task :libretrodroid:buildCMakeRelWithDebInfo[x86_64]
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/vfs.cpp:24:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/vfs/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphoneinterface.cpp:19:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/microphone.cpp:20:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/microphone/../log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: In file included from /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/environment.cpp:29:
+C/C++: /home/runner/work/Octopus-Emulator/Octopus-Emulator/libretrodroid/src/main/cpp/log.h:83:13: warning: unused function 'initializeGLESLogCallbackIfNeeded' [-Wunused-function]
+C/C++:    83 | static bool initializeGLESLogCallbackIfNeeded() {
+C/C++:       |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :lemuroid-app:compressReleaseAssets
+> Task :lemuroid-app:extractReleaseVersionControlInfo
+> Task :lemuroid-app:optimizeReleaseResources
+> Task :lemuroid-app:collectReleaseDependencies
+> Task :lemuroid-app:sdkReleaseDependencyData
+> Task :lemuroid-app:validateSigningRelease
+> Task :lemuroid-app:writeReleaseAppMetadata
+> Task :lemuroid-app:writeReleaseSigningConfigVersions
+> Task :lemuroid-app:compileReleaseKotlin
+> Task :lemuroid-app:compileDebugKotlin
+> Task :libretrodroid:mergeReleaseNativeLibs
+> Task :libretrodroid:stripReleaseDebugSymbols
+> Task :libretrodroid:copyReleaseJniLibsProjectAndLocalJars
+> Task :libretrodroid:copyReleaseJniLibsProjectOnly
+> Task :libretrodroid:bundleReleaseLocalLintAar
+> Task :lemuroid-app:mergeReleaseNativeLibs
+> Task :lemuroid-app:stripReleaseDebugSymbols
+> Task :lemuroid-app:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :lemuroid-app:mergeReleaseNativeDebugMetadata
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:697:16 Cannot infer type for this parameter. Please specify it explicitly.
+
+> Task :lemuroid-app:compileReleaseKotlin FAILED
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:697:16 Not enough information to infer type argument for 'R'.
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:697:28 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:714:13 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:714:13 Not enough information to infer type argument for 'K'.
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:714:13 Not enough information to infer type argument for 'V'.
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:697:16 Cannot infer type for this parameter. Please specify it explicitly.
+
+> Task :lemuroid-app:compileDebugKotlin FAILED
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:697:16 Not enough information to infer type argument for 'R'.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1797615294211.json
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:697:28 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:714:13 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:714:13 Not enough information to infer type argument for 'K'.
+e: file:///home/runner/work/Octopus-Emulator/Octopus-Emulator/lemuroid-app/src/main/java/com/swordfish/lemuroid/app/shared/skins/GamepadSkinManager.kt:714:13 Not enough information to infer type argument for 'V'.
+
+FAILURE: Build completed with 2 failures.
+432 actionable tasks: 247 executed, 185 from cache
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':lemuroid-app:compileReleaseKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':lemuroid-app:compileReleaseKotlin'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:138)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:123)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.DryRunBuildExecutionAction.execute(DryRunBuildExecutionAction.java:51)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:44)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:287)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:130)
+	at org.gradle.internal.Factories$1.create(Factories.java:31)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:335)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:318)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLock(DefaultWorkerLeaseService.java:323)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:126)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:92)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:78)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:66)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$4(BuildCacheStep.java:101)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$5(BuildCacheStep.java:101)
+	at org.gradle.internal.Try$Success.map(Try.java:175)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:85)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:74)
+	at org.gradle.internal.Either$Left.fold(Either.java:115)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:107)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:61)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:138)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:123)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.DryRunBuildExecutionAction.execute(DryRunBuildExecutionAction.java:51)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:44)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.throwExceptionIfCompilationFailed(tasksUtils.kt:21)
+	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.run(GradleKotlinCompilerWork.kt:119)
+	at org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction.execute(GradleCompilerRunnerWithWorkers.kt:76)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:194)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:127)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:169)
+	at org.gradle.internal.Factories$1.create(Factories.java:31)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
+	... 2 more
+
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':lemuroid-app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':lemuroid-app:compileDebugKotlin'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:287)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:130)
+	at org.gradle.internal.Factories$1.create(Factories.java:31)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:335)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:318)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLock(DefaultWorkerLeaseService.java:323)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:126)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:92)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:78)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:66)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$4(BuildCacheStep.java:101)
+	at java.base/java.util.Optional.orElseGet(Optional.java:364)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$5(BuildCacheStep.java:101)
+	at org.gradle.internal.Try$Success.map(Try.java:175)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:85)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:74)
+	at org.gradle.internal.Either$Left.fold(Either.java:115)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at java.base/java.util.Optional.orElseGet(Optional.java:364)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:107)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at java.base/java.util.Optional.orElseGet(Optional.java:364)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:61)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.throwExceptionIfCompilationFailed(tasksUtils.kt:21)
+	at org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWork.run(GradleKotlinCompilerWork.kt:119)
+	at org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction.execute(GradleCompilerRunnerWithWorkers.kt:76)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:194)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:127)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:169)
+	at org.gradle.internal.Factories$1.create(Factories.java:31)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	... 5 more
+
+==============================================================================
+
+BUILD FAILED in 3m 52s
+Configuration cache entry stored.
+Error: Process completed with exit code 1.
