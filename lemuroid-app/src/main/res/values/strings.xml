@@ -451,11 +451,15 @@
     <string name="cartridge_inserting_gba">Memasukkan cartridge GBA…</string>
     <string name="cartridge_inserting_nds">Memasukkan kartu game NDS…</string>
 
-    <string name="skin_calibrate_transparent_hint">Geser dan atur ukuran setiap tombol tepat di atas gambar PNG transparan. Ukuran &amp; bingkai layar diatur di Layar &amp; Bingkai Game.</string>
+    <string name="skin_calibrate_screen_width">Lebar</string>
+    <string name="skin_calibrate_screen_height">Tinggi</string>
+    <string name="skin_calibrate_transparent_hint">Geser dan atur ukuran setiap tombol tepat di atas gambar PNG transparan.</string>
     <string name="settings_title_mechanical_clicks">Suara Klik Tombol (Mekanikal)</string>
-    <string name="settings_description_mechanical_clicks">Efek klik taktil bergaya tombol konsol/mekanikal untuk Controller Default &amp; Skin Transparan (otomatis senyap saat mode Senyap/Getar).</string>
+    <string name="settings_description_mechanical_clicks">Efek klik taktil bergaya tombol konsol/mekanikal untuk Controller Default &amp; Skin Controller (mengikuti volume Media/Game).</string>
     <string name="settings_title_mechanical_clicks_volume">Volume Klik Tombol</string>
     <string name="settings_title_floating_bar_skin">Skin Floating Bar</string>
+    <string name="settings_title_floating_bar_cat_switch">Skin Floating Bar Kucing</string>
+    <string name="settings_description_floating_bar_cat_switch">Aktifkan gaya floating bar kucing cozy pada navigasi bawah.</string>
     <string name="settings_description_floating_bar_skin">Pilih gaya bilah navigasi bawah antara Material 3 Default atau Skin Kucing Cozy.</string>
     <string name="floating_bar_skin_default">Default</string>
     <string name="floating_bar_skin_cat">Skin Kucing</string>

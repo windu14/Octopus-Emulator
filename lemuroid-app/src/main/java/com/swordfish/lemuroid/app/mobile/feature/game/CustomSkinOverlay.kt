@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -36,10 +37,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -429,30 +432,65 @@ private fun TransparentSkinButtonSprite(
     val heightDp = with(density) { rect.height.toDp() }
     val offset = IntOffset(rect.left.roundToInt(), rect.top.roundToInt())
     val pushDepthPx = with(density) { BUTTON_PUSH_DEPTH_DP.toPx() }
-    val darkenAlpha = (0.12f * pressProgress * highlightScale).coerceIn(0f, 0.26f)
+    val darkenAlpha = (0.20f * pressProgress * highlightScale.coerceAtLeast(0.65f)).coerceIn(0f, 0.34f)
     val pressFilter =
         if (darkenAlpha > 0.005f) {
             ColorFilter.tint(Color.Black.copy(alpha = darkenAlpha), BlendMode.SrcAtop)
         } else {
             null
         }
+    val ringAlpha = (0.38f * pressProgress * highlightScale).coerceIn(0f, 0.65f)
+    val accentColor = MaterialTheme.colorScheme.primary
 
-    Image(
-        bitmap = cropBitmap,
-        contentDescription = null,
-        contentScale = ContentScale.FillBounds,
-        colorFilter = pressFilter,
+    Box(
         modifier =
             Modifier
                 .offset { offset }
-                .size(width = widthDp, height = heightDp)
-                .graphicsLayer {
-                    val scale = 1f - (1f - BUTTON_PRESSED_SCALE) * pressProgress
-                    scaleX = scale
-                    scaleY = scale
-                    translationY = pushDepthPx * pressProgress
-                },
-    )
+                .size(width = widthDp, height = heightDp),
+    ) {
+        if (ringAlpha > 0.01f) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val radius = (minOf(size.width, size.height) * 0.52f) * (0.86f + 0.14f * pressProgress)
+                drawCircle(
+                    brush =
+                        Brush.radialGradient(
+                            colors =
+                                listOf(
+                                    accentColor.copy(alpha = ringAlpha * 0.45f),
+                                    Color.White.copy(alpha = ringAlpha * 0.18f),
+                                    Color.Transparent,
+                                ),
+                            center = center,
+                            radius = radius * 1.15f,
+                        ),
+                    radius = radius * 1.15f,
+                    center = center,
+                )
+                drawCircle(
+                    color = Color.White.copy(alpha = ringAlpha * 0.72f),
+                    radius = radius,
+                    center = center,
+                    style = Stroke(width = 2.dp.toPx()),
+                )
+            }
+        }
+
+        Image(
+            bitmap = cropBitmap,
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            colorFilter = pressFilter,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val scale = 1f - (1f - BUTTON_PRESSED_SCALE) * pressProgress
+                        scaleX = scale
+                        scaleY = scale
+                        translationY = pushDepthPx * pressProgress
+                    },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -481,41 +519,75 @@ private fun TransparentSkinDpadSprite(
     val heightDp = with(density) { rect.height.toDp() }
     val offset = IntOffset(rect.left.roundToInt(), rect.top.roundToInt())
     val shiftPx = with(density) { DPAD_PUSH_SHIFT_DP.toPx() }
-    val darkenAlpha = (0.11f * magnitude * highlightScale).coerceIn(0f, 0.24f)
+    val darkenAlpha = (0.16f * magnitude * highlightScale.coerceAtLeast(0.65f)).coerceIn(0f, 0.28f)
     val pressFilter =
         if (darkenAlpha > 0.005f) {
             ColorFilter.tint(Color.Black.copy(alpha = darkenAlpha), BlendMode.SrcAtop)
         } else {
             null
         }
+    val glowAlpha = (0.40f * magnitude * highlightScale).coerceIn(0f, 0.65f)
+    val accentColor = MaterialTheme.colorScheme.primary
 
-    Image(
-        bitmap = cropBitmap,
-        contentDescription = null,
-        contentScale = ContentScale.FillBounds,
-        colorFilter = pressFilter,
+    Box(
         modifier =
             Modifier
                 .offset { offset }
-                .size(width = widthDp, height = heightDp)
-                .graphicsLayer {
-                    cameraDistance = 12f * density.density
-                    rotationX = -animY * DPAD_TILT_DEGREES
-                    rotationY = animX * DPAD_TILT_DEGREES
-                    translationX = animX * shiftPx
-                    translationY = animY * shiftPx
-                    val scale = 1f - 0.03f * magnitude
-                    scaleX = scale
-                    scaleY = scale
-                },
-    )
+                .size(width = widthDp, height = heightDp),
+    ) {
+        if (glowAlpha > 0.01f) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val spotCenter =
+                    Offset(
+                        x = center.x + animX * size.width * 0.26f,
+                        y = center.y + animY * size.height * 0.26f,
+                    )
+                val spotRadius = minOf(size.width, size.height) * 0.34f
+                drawCircle(
+                    brush =
+                        Brush.radialGradient(
+                            colors =
+                                listOf(
+                                    accentColor.copy(alpha = glowAlpha * 0.55f),
+                                    Color.White.copy(alpha = glowAlpha * 0.22f),
+                                    Color.Transparent,
+                                ),
+                            center = spotCenter,
+                            radius = spotRadius,
+                        ),
+                    radius = spotRadius,
+                    center = spotCenter,
+                )
+            }
+        }
+
+        Image(
+            bitmap = cropBitmap,
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            colorFilter = pressFilter,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        cameraDistance = 12f * density.density
+                        rotationX = -animY * DPAD_TILT_DEGREES
+                        rotationY = animX * DPAD_TILT_DEGREES
+                        translationX = animX * shiftPx
+                        translationY = animY * shiftPx
+                        val scale = 1f - 0.055f * magnitude
+                        scaleX = scale
+                        scaleY = scale
+                    },
+        )
+    }
 }
 
 private const val DPAD_DEADZONE = 0.18f
-private const val BUTTON_PRESSED_SCALE = 0.92f
-private val BUTTON_PUSH_DEPTH_DP = 2.5.dp
-private val DPAD_PUSH_SHIFT_DP = 1.5.dp
-private const val DPAD_TILT_DEGREES = 7f
+private const val BUTTON_PRESSED_SCALE = 0.86f
+private val BUTTON_PUSH_DEPTH_DP = 4.dp
+private val DPAD_PUSH_SHIFT_DP = 2.5.dp
+private const val DPAD_TILT_DEGREES = 11f
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 640)
 @Composable

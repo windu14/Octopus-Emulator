@@ -48,16 +48,19 @@ data class UiExperiencePreferences(
     }
 }
 
-enum class UiSoundEffect(val fileName: String) {
+enum class UiSoundEffect(
+    val fileName: String,
+    val isMechanical: Boolean = false,
+) {
     UI_TICK("ui_tick.wav"),
     CARTRIDGE_SNAP("ui_cartridge_snap.wav"),
     CHIME_ON("ui_chime_on.wav"),
     CHIME_OFF("ui_chime_off.wav"),
     MENU_POP("ui_menu_pop.wav"),
-    MECH_FACE_DOWN("mech_face_down.wav"),
-    MECH_DPAD_TICK("mech_dpad_tick.wav"),
-    MECH_SHOULDER_CLICK("mech_shoulder_click.wav"),
-    MECH_KEY_UP("mech_key_up.wav"),
+    MECH_FACE_DOWN("mech_face_down_v2.wav", isMechanical = true),
+    MECH_DPAD_TICK("mech_dpad_tick_v2.wav", isMechanical = true),
+    MECH_SHOULDER_CLICK("mech_shoulder_click_v2.wav", isMechanical = true),
+    MECH_KEY_UP("mech_key_up_v2.wav", isMechanical = true),
 }
 
 class UiSoundManager(
@@ -87,9 +90,13 @@ class UiSoundManager(
     private val released = AtomicBoolean(false)
 
     @Volatile
-    private var soundPool: SoundPool? = null
+    private var uiSoundPool: SoundPool? = null
+
+    @Volatile
+    private var mechSoundPool: SoundPool? = null
     private val soundIds = ConcurrentHashMap<UiSoundEffect, Int>()
-    private val loadedSoundIds = ConcurrentHashMap.newKeySet<Int>()
+    private val loadedUiSoundIds = ConcurrentHashMap.newKeySet<Int>()
+    private val loadedMechSoundIds = ConcurrentHashMap.newKeySet<Int>()
 
     init {
         ensureInitializedAsync()
@@ -183,10 +190,13 @@ class UiSoundManager(
     fun release() {
         released.set(true)
         initialized.set(false)
-        loadedSoundIds.clear()
+        loadedUiSoundIds.clear()
+        loadedMechSoundIds.clear()
         soundIds.clear()
-        runCatching { soundPool?.release() }
-        soundPool = null
+        runCatching { uiSoundPool?.release() }
+        runCatching { mechSoundPool?.release() }
+        uiSoundPool = null
+        mechSoundPool = null
     }
 
     private fun playUiInternal(
@@ -195,6 +205,7 @@ class UiSoundManager(
     ) {
         val currentPrefs = _preferences.value
         if (!currentPrefs.uiSoundsEnabled) return
+        if (!isRingerAudible()) return
         val effectiveVolume = (currentPrefs.clampedVolume * volumeScale).coerceIn(0f, 1f)
         if (effectiveVolume <= 0.005f) return
         playSoundPoolSample(effect, effectiveVolume, rate = 1.0f)
@@ -217,12 +228,12 @@ class UiSoundManager(
         volume: Float,
         rate: Float,
     ) {
-        if (!isRingerAudible()) return
-
         ensureInitializedAsync()
-        val pool = soundPool ?: return
+        val pool = if (effect.isMechanical) mechSoundPool else uiSoundPool
+        val loadedSet = if (effect.isMechanical) loadedMechSoundIds else loadedUiSoundIds
+        if (pool == null) return
         val soundId = soundIds[effect] ?: return
-        if (!loadedSoundIds.contains(soundId)) return
+        if (!loadedSet.contains(soundId)) return
 
         runCatching {
             pool.play(soundId, volume, volume, 1, 0, rate)
@@ -266,29 +277,47 @@ class UiSoundManager(
 
         if (released.get()) return
 
-        val attrs =
+        val uiAttrs =
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build()
 
-        val pool =
+        val uiPool =
             SoundPool.Builder()
-                .setMaxStreams(SOUND_POOL_MAX_STREAMS)
-                .setAudioAttributes(attrs)
+                .setMaxStreams(4)
+                .setAudioAttributes(uiAttrs)
                 .build()
-
-        pool.setOnLoadCompleteListener { _, sampleId, status ->
+        uiPool.setOnLoadCompleteListener { _, sampleId, status ->
             if (status == 0) {
-                loadedSoundIds.add(sampleId)
+                loadedUiSoundIds.add(sampleId)
             }
         }
 
-        soundPool = pool
+        val mechAttrs =
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+
+        val mechPool =
+            SoundPool.Builder()
+                .setMaxStreams(SOUND_POOL_MAX_STREAMS)
+                .setAudioAttributes(mechAttrs)
+                .build()
+        mechPool.setOnLoadCompleteListener { _, sampleId, status ->
+            if (status == 0) {
+                loadedMechSoundIds.add(sampleId)
+            }
+        }
+
+        uiSoundPool = uiPool
+        mechSoundPool = mechPool
         UiSoundEffect.entries.forEach { effect ->
             val file = File(dir, effect.fileName)
             if (file.exists()) {
-                val id = pool.load(file.absolutePath, 1)
+                val targetPool = if (effect.isMechanical) mechPool else uiPool
+                val id = targetPool.load(file.absolutePath, 1)
                 if (id > 0) {
                     soundIds[effect] = id
                 }
@@ -332,8 +361,8 @@ class UiSoundManager(
             val housingThock =
                 (sin(2.0 * PI * thockFreq * t) * 0.68 + sin(2.0 * PI * 640.0 * t) * 0.16) * thockEnv
 
-            val sample = tanh((clickTransient + housingThock) * 1.15) * fadeIn * fadeOut
-            out[i] = floatToPcm16(sample * 0.88)
+            val sample = tanh((clickTransient + housingThock) * 1.35) * fadeIn * fadeOut
+            out[i] = floatToPcm16(sample * 0.94)
         }
         return out
     }
@@ -353,13 +382,13 @@ class UiSoundManager(
 
             val snapEnv = exp(-t * 920.0)
             val snapTransient =
-                (sin(2.0 * PI * 1900.0 * t) * 0.58 + sin(2.0 * PI * 3600.0 * t) * 0.22) * snapEnv
+                (sin(2.0 * PI * 1900.0 * t) * 0.62 + sin(2.0 * PI * 3600.0 * t) * 0.25) * snapEnv
 
             val bodyEnv = exp(-t * 240.0)
-            val bodyThock = sin(2.0 * PI * 420.0 * t) * 0.52 * bodyEnv
+            val bodyThock = sin(2.0 * PI * 420.0 * t) * 0.56 * bodyEnv
 
-            val sample = tanh((snapTransient + bodyThock) * 1.05) * fadeIn * fadeOut
-            out[i] = floatToPcm16(sample * 0.82)
+            val sample = tanh((snapTransient + bodyThock) * 1.25) * fadeIn * fadeOut
+            out[i] = floatToPcm16(sample * 0.90)
         }
         return out
     }
@@ -379,15 +408,15 @@ class UiSoundManager(
 
             val snapEnv = exp(-t * 680.0)
             val actuatorClick =
-                (sin(2.0 * PI * 1600.0 * t) * 0.58 + sin(2.0 * PI * 3100.0 * t) * 0.22) * snapEnv
+                (sin(2.0 * PI * 1600.0 * t) * 0.62 + sin(2.0 * PI * 3100.0 * t) * 0.25) * snapEnv
 
             val bodyEnv = exp(-t * 145.0)
             val bodyFreq = 260.0 + 55.0 * exp(-t * 220.0)
             val deepThock =
-                (sin(2.0 * PI * bodyFreq * t) * 0.74 + sin(2.0 * PI * 520.0 * t) * 0.16) * bodyEnv
+                (sin(2.0 * PI * bodyFreq * t) * 0.78 + sin(2.0 * PI * 520.0 * t) * 0.18) * bodyEnv
 
-            val sample = tanh((actuatorClick + deepThock) * 1.15) * fadeIn * fadeOut
-            out[i] = floatToPcm16(sample * 0.90)
+            val sample = tanh((actuatorClick + deepThock) * 1.35) * fadeIn * fadeOut
+            out[i] = floatToPcm16(sample * 0.95)
         }
         return out
     }
@@ -407,10 +436,10 @@ class UiSoundManager(
 
             val upEnv = exp(-t * 1100.0)
             val topOut =
-                (sin(2.0 * PI * 2750.0 * t) * 0.50 + sin(2.0 * PI * 540.0 * t) * 0.36) * upEnv
+                (sin(2.0 * PI * 2750.0 * t) * 0.54 + sin(2.0 * PI * 540.0 * t) * 0.38) * upEnv
 
-            val sample = tanh(topOut) * fadeIn * fadeOut
-            out[i] = floatToPcm16(sample * 0.72)
+            val sample = tanh(topOut * 1.15) * fadeIn * fadeOut
+            out[i] = floatToPcm16(sample * 0.80)
         }
         return out
     }

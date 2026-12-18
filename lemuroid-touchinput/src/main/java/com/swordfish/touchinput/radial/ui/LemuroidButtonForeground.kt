@@ -32,16 +32,17 @@ fun LemuroidButtonForeground(
 ) {
     val theme = LocalLemuroidPadTheme.current
     val isPressed = pressed.value
-    val pressScale by
+    val pressProgress by
         animateFloatAsState(
-            targetValue = if (isPressed) 0.91f else 1f,
+            targetValue = if (isPressed) 1f else 0f,
             animationSpec =
                 spring(
                     dampingRatio = Spring.DampingRatioMediumBouncy,
                     stiffness = Spring.StiffnessHigh,
                 ),
-            label = "button_press_scale",
+            label = "button_press_progress",
         )
+    val pressScale = 1f - 0.13f * pressProgress
 
     GlassSurface(
         modifier =
@@ -51,10 +52,11 @@ fun LemuroidButtonForeground(
                 .graphicsLayer {
                     scaleX = pressScale
                     scaleY = pressScale
+                    translationY = (2f * density) * pressProgress
                 },
         fillColor = theme.foregroundFill(isPressed, tone),
         borderColor = theme.foregroundBorder(isPressed, tone),
-        shadowColor = if (isPressed) theme.accentColor(tone).copy(alpha = 0.42f) else theme.level3Shadow,
+        shadowColor = if (isPressed) theme.accentColor(tone).copy(alpha = 0.50f) else theme.level3Shadow,
         shadowWidth = theme.level3ShadowWidth,
         content = {
             icon()

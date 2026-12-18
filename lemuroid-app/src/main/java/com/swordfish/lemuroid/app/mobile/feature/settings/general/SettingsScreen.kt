@@ -61,6 +61,7 @@ fun SettingsScreen(
     val uiExperiencePrefs by viewModel.uiExperiencePreferences.collectAsStateWithLifecycle()
     val shaderUiState by viewModel.shaderUiState.collectAsStateWithLifecycle()
     val skinConfigs by viewModel.skinConfigs.collectAsStateWithLifecycle()
+    val isAnyCustomSkinActive by viewModel.isAnyCustomSkinActive.collectAsStateWithLifecycle()
     val selectedSkinSystemId by viewModel.selectedSkinSystemId.collectAsStateWithLifecycle()
     val isImportingSkin by viewModel.isImportingSkin.collectAsStateWithLifecycle()
     val currentSkinConfig =
@@ -132,11 +133,11 @@ fun SettingsScreen(
             onToggleCartridgeAnimation = viewModel::setCartridgeAnimationEnabled,
             onToggleUiSounds = viewModel::setUiSoundsEnabled,
             onUiSoundsVolumeChanged = viewModel::setUiSoundsVolume,
-            onPreviewTickSound = viewModel::playUiTick,
         )
         GeneralSettings(
             shaderUiState = shaderUiState,
             customShaderDisplayName = viewModel::resolveCustomShaderLabel,
+            isScreenFrameLocked = isAnyCustomSkinActive,
             onSelectShaderFilter = viewModel::selectShaderFilter,
             onPickShaderFolder = { shaderFolderLauncher.launch(null) },
             onImportGlslFile = { importGlslLauncher.launch(arrayOf("*/*")) },
@@ -152,6 +153,7 @@ fun SettingsScreen(
             isImportingSkin = isImportingSkin,
             onToggleMechanicalClicks = viewModel::setMechanicalClicksEnabled,
             onMechanicalClicksVolumeChanged = viewModel::setMechanicalClicksVolume,
+            onMechanicalClicksVolumeFinished = viewModel::playMechClickPreview,
             onSelectSkinSystem = viewModel::selectSkinSystem,
             onSelectSkinControlStyle = viewModel::setSkinControlStyle,
             onImportSkinClick = {
@@ -243,6 +245,7 @@ private fun InputSettings(
     isImportingSkin: Boolean,
     onToggleMechanicalClicks: (Boolean) -> Unit,
     onMechanicalClicksVolumeChanged: (Float) -> Unit,
+    onMechanicalClicksVolumeFinished: () -> Unit,
     onSelectSkinSystem: (String) -> Unit,
     onSelectSkinControlStyle: (GamepadControlStyle) -> Unit,
     onImportSkinClick: () -> Unit,
@@ -271,6 +274,7 @@ private fun InputSettings(
             uiExperiencePreferences = uiExperiencePreferences,
             onToggleMechanicalClicks = onToggleMechanicalClicks,
             onMechanicalClicksVolumeChanged = onMechanicalClicksVolumeChanged,
+            onMechanicalClicksVolumeFinished = onMechanicalClicksVolumeFinished,
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         LemuroidSettingsList(
@@ -299,6 +303,7 @@ private fun InputSettings(
 private fun GeneralSettings(
     shaderUiState: SettingsViewModel.ShaderUiState,
     customShaderDisplayName: (String) -> String,
+    isScreenFrameLocked: Boolean,
     onSelectShaderFilter: (String) -> Unit,
     onPickShaderFolder: () -> Unit,
     onImportGlslFile: () -> Unit,
@@ -320,8 +325,19 @@ private fun GeneralSettings(
         LemuroidSettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.settings_title_screen_frame)) },
             subtitle = {
-                Text(text = stringResource(id = R.string.settings_description_screen_frame))
+                Text(
+                    text =
+                        stringResource(
+                            id =
+                                if (isScreenFrameLocked) {
+                                    R.string.settings_screen_frame_locked_by_skin
+                                } else {
+                                    R.string.settings_description_screen_frame
+                                },
+                        ),
+                )
             },
+            enabled = !isScreenFrameLocked,
             onClick = onOpenScreenFrameEditor,
         )
         LemuroidSettingsSwitch(

@@ -3,7 +3,6 @@ package com.swordfish.lemuroid.app.mobile.feature.main
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -12,20 +11,14 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -52,7 +45,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -60,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
@@ -71,8 +64,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -83,12 +76,16 @@ import com.swordfish.lemuroid.app.shared.skins.CatFloatingBarSlices
 import com.swordfish.lemuroid.app.shared.skins.FloatingBarSkinSlicer
 
 /**
- * Extra bottom clearance needed by scrollable lists when the tall Cat Floating Bar topper is active.
+ * Extra bottom clearance needed by scrollable lists when the Cat Floating Bar topper is active.
  */
 val LocalFloatingBarExtraBottomPadding = compositionLocalOf { 0.dp }
 
-private val CatBackdropLight = Color(0xF0FFF7EC)
-private val CatBackdropDark = Color(0xF02A221E)
+private val CatBackdropLight = Color(0xF2FFF7EC)
+private val CatBackdropDark = Color(0xF22A221E)
+private val CatLabelLight = Color(0xFF4E3424)
+private val CatLabelDark = Color(0xFFFFE7CE)
+private val CatCapsuleHeight = 60.dp
+private val CatBarWidth = 264.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -121,6 +118,7 @@ fun MainNavigationBar(
                 CatFloatingNavigationBar(
                     currentRoute = currentRoute,
                     onNavigate = onNavigateDestination,
+                    scrollBehavior = scrollBehavior,
                     fallback = {
                         OctopusFloatingBottomBar(
                             currentRoute = currentRoute,
@@ -154,12 +152,21 @@ private fun rememberCatFloatingBarSlices(): CatFloatingBarSlices? {
     return slices
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/**
+ * Cat-themed floating navigation bar aligned in compact size (60dp capsule),
+ * scroll hide/reveal physics (HorizontalFloatingToolbar + scrollBehavior), and
+ * expressive tab-switch animation (expandHorizontally label + spring pill) with OctopusFloatingBottomBar.
+ */
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+)
 @Composable
 fun CatFloatingNavigationBar(
     currentRoute: MainRoute?,
     onNavigate: (MainNavigationRoutes) -> Unit,
     modifier: Modifier = Modifier,
+    scrollBehavior: FloatingToolbarScrollBehavior? = null,
     fallback: @Composable () -> Unit = {},
 ) {
     val slices = rememberCatFloatingBarSlices()
@@ -168,114 +175,38 @@ fun CatFloatingNavigationBar(
         return
     }
 
-    val destinations = MainNavigationRoutes.entries
-    val selectedIndex =
-        destinations.indexOfFirst { it.route == currentRoute?.root }.coerceAtLeast(0)
+    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val backdropColor = if (isDarkSurface) CatBackdropDark else CatBackdropLight
+    val activeLabelColor = if (isDarkSurface) CatLabelDark else CatLabelLight
 
-    Box(
+    val topperRatio = slices.topperRatio.coerceIn(0.20f, 0.42f)
+    val topperHeight = (CatCapsuleHeight * (topperRatio / (1f - topperRatio))).coerceIn(22.dp, 32.dp)
+    val totalHeight = CatCapsuleHeight + topperHeight
+
+    HorizontalFloatingToolbar(
+        expanded = true,
+        scrollBehavior = scrollBehavior,
+        shape = RectangleShape,
+        colors =
+            FloatingToolbarDefaults.standardFloatingToolbarColors(
+                toolbarContainerColor = Color.Transparent,
+                toolbarContentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+        contentPadding = PaddingValues(0.dp),
+        expandedShadowElevation = 0.dp,
+        collapsedShadowElevation = 0.dp,
         modifier =
             modifier
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 12.dp)
-                .graphicsLayer { clip = false }
                 .testTag("cat_floating_bottom_navigation"),
-        contentAlignment = Alignment.BottomCenter,
     ) {
-        CatFloatingBarVisual(
-            slices = slices,
-            selectedIndex = selectedIndex,
-            tabLabels = destinations.map { stringResource(it.titleId) },
-            tabTags = destinations.map { "bottom_nav_${it.name.lowercase()}" },
-            onSelectTab = { idx ->
-                destinations.getOrNull(idx)?.let(onNavigate)
-            },
-            maxWidth = 328.dp,
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun CatFloatingBarMiniPreview(
-    modifier: Modifier = Modifier,
-    onInteractSound: () -> Unit = {},
-) {
-    val slices = rememberCatFloatingBarSlices() ?: return
-    var previewSelectedIndex by remember { mutableIntStateOf(0) }
-    val destinations = MainNavigationRoutes.entries
-
-    Box(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .graphicsLayer { clip = false }
-                .testTag("cat_floating_bar_mini_preview"),
-        contentAlignment = Alignment.Center,
-    ) {
-        CatFloatingBarVisual(
-            slices = slices,
-            selectedIndex = previewSelectedIndex,
-            tabLabels = destinations.map { stringResource(it.titleId) },
-            tabTags = destinations.map { "cat_preview_tab_${it.name.lowercase()}" },
-            onSelectTab = { idx ->
-                if (idx != previewSelectedIndex) {
-                    onInteractSound()
-                    previewSelectedIndex = idx
-                }
-            },
-            maxWidth = 264.dp,
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun CatFloatingBarVisual(
-    slices: CatFloatingBarSlices,
-    selectedIndex: Int,
-    tabLabels: List<String>,
-    tabTags: List<String>,
-    onSelectTab: (Int) -> Unit,
-    maxWidth: Dp,
-) {
-    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val backdropColor = if (isDarkSurface) CatBackdropDark else CatBackdropLight
-    val icons =
-        remember(slices) {
-            listOf(
-                slices.homeIconBitmap,
-                slices.libraryIconBitmap,
-                slices.settingsIconBitmap,
-            )
-        }
-
-    BoxWithConstraints(
-        modifier =
-            Modifier
-                .widthIn(max = maxWidth)
-                .fillMaxWidth()
-                .graphicsLayer { clip = false },
-    ) {
-        val barWidth = this.maxWidth
-        val totalHeight = barWidth / slices.frameAspectRatio
-        val capsuleTop = totalHeight * slices.topperRatio
-        val capsuleHeight = totalHeight - capsuleTop
-        val innerPadH = (barWidth * 0.045f).coerceIn(10.dp, 18.dp)
-        val innerPadV = (capsuleHeight * 0.11f).coerceIn(4.dp, 8.dp)
-        val innerRowWidth = (barWidth - innerPadH * 2).coerceAtLeast(144.dp)
-        val slotWidth = innerRowWidth / 3f
-
-        val indicatorOffsetX by animateDpAsState(
-            targetValue = slotWidth * selectedIndex.coerceIn(0, 2),
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            label = "cat_floating_bar_indicator_x",
-        )
-
         Box(
             modifier =
                 Modifier
-                    .width(barWidth)
+                    .widthIn(min = 248.dp, max = CatBarWidth)
+                    .width(CatBarWidth)
                     .height(totalHeight)
                     .graphicsLayer { clip = false },
         ) {
@@ -283,60 +214,45 @@ private fun CatFloatingBarVisual(
             Surface(
                 shape = CircleShape,
                 color = backdropColor,
-                shadowElevation = 6.dp,
+                shadowElevation = 8.dp,
                 modifier =
                     Modifier
-                        .offset(x = innerPadH * 0.45f, y = capsuleTop + innerPadV * 0.65f)
-                        .width((barWidth - innerPadH * 0.90f).coerceAtLeast(120.dp))
-                        .height((capsuleHeight - innerPadV * 1.30f).coerceAtLeast(40.dp)),
+                        .offset(x = 4.dp, y = topperHeight + 3.dp)
+                        .width(CatBarWidth - 8.dp)
+                        .height(CatCapsuleHeight - 6.dp),
             ) {}
 
-            // Layer 2: Sliding peach-cream active tab ring indicator
-            Box(
-                modifier =
-                    Modifier
-                        .offset(x = innerPadH + indicatorOffsetX, y = capsuleTop)
-                        .width(slotWidth)
-                        .height(capsuleHeight),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    bitmap = slices.activeIndicatorBitmap,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier =
-                        Modifier
-                            .width((slotWidth * 0.84f).coerceAtLeast(52.dp))
-                            .height((capsuleHeight * 0.72f).coerceAtLeast(36.dp)),
-                )
-            }
-
-            // Layer 3: Three interactive tab icon slots (>= 48dp touch targets)
+            // Layer 2: Interactive tab items with identical M3 Expressive switching motion as Default
             Row(
                 modifier =
                     Modifier
-                        .offset(x = innerPadH, y = capsuleTop)
-                        .width(innerRowWidth)
-                        .height(capsuleHeight),
+                        .offset(x = 0.dp, y = topperHeight)
+                        .width(CatBarWidth)
+                        .height(CatCapsuleHeight)
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
             ) {
-                icons.forEachIndexed { index, iconBitmap ->
-                    val isSelected = index == selectedIndex
-                    val labelText = tabLabels.getOrElse(index) { "" }
-                    val tag = tabTags.getOrElse(index) { "cat_tab_$index" }
-                    CatFloatingTabSlot(
+                MainNavigationRoutes.entries.forEach { destination ->
+                    val isSelected = currentRoute?.root == destination.route
+                    val iconBitmap =
+                        when (destination) {
+                            MainNavigationRoutes.HOME -> slices.homeIconBitmap
+                            MainNavigationRoutes.COLLECTION -> slices.libraryIconBitmap
+                            MainNavigationRoutes.SETTINGS -> slices.settingsIconBitmap
+                        }
+                    CatFloatingTabItem(
+                        destination = destination,
                         iconBitmap = iconBitmap,
-                        label = labelText,
+                        activeIndicatorBitmap = slices.activeIndicatorBitmap,
                         isSelected = isSelected,
-                        slotWidth = slotWidth,
-                        capsuleHeight = capsuleHeight,
-                        onClick = { onSelectTab(index) },
-                        modifier = Modifier.testTag(tag),
+                        activeLabelColor = activeLabelColor,
+                        onClick = { onNavigate(destination) },
                     )
                 }
             }
 
-            // Layer 4: Outer capsule rim + sleeping orange tabby cat resting on top edge
+            // Layer 3: Outer peach-cream capsule frame with sleeping cat resting on top rim
             Image(
                 bitmap = slices.barFrameWithTopperBitmap,
                 contentDescription = null,
@@ -349,65 +265,109 @@ private fun CatFloatingBarVisual(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun CatFloatingTabSlot(
+private fun CatFloatingTabItem(
+    destination: MainNavigationRoutes,
     iconBitmap: ImageBitmap,
-    label: String,
+    activeIndicatorBitmap: ImageBitmap,
     isSelected: Boolean,
-    slotWidth: Dp,
-    capsuleHeight: Dp,
+    activeLabelColor: Color,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val scale by animateFloatAsState(
-        targetValue = if (isSelected) 1.12f else 0.94f,
+    val labelText = stringResource(destination.titleId)
+    val indicatorAlpha by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "cat_nav_pill_alpha_${destination.name}",
+    )
+    val iconScale by animateFloatAsState(
+        targetValue = if (isSelected) 1.06f else 0.92f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "cat_tab_scale_$label",
+        label = "cat_nav_icon_scale_${destination.name}",
     )
     val iconAlpha by animateFloatAsState(
-        targetValue = if (isSelected) 1f else 0.78f,
+        targetValue = if (isSelected) 1f else 0.72f,
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "cat_tab_alpha_$label",
+        label = "cat_nav_icon_alpha_${destination.name}",
     )
-    val liftDp by animateDpAsState(
-        targetValue = if (isSelected) (-1.5).dp else 0.dp,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "cat_tab_lift_$label",
-    )
-    val iconSize = (capsuleHeight * 0.50f).coerceIn(26.dp, 36.dp)
-    val interactionSource = remember { MutableInteractionSource() }
 
-    Box(
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = Color.Transparent,
+        contentColor = activeLabelColor,
         modifier =
-            modifier
-                .width(slotWidth)
+            Modifier
                 .heightIn(min = 48.dp)
-                .fillMaxHeight()
+                .animateContentSize(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec())
                 .semantics {
                     role = Role.Tab
                     selected = isSelected
-                    contentDescription = label
+                    contentDescription = labelText
                 }
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = onClick,
-                ),
-        contentAlignment = Alignment.Center,
+                .testTag("bottom_nav_${destination.name.lowercase()}"),
     ) {
-        Image(
-            bitmap = iconBitmap,
-            contentDescription = label,
-            contentScale = ContentScale.Fit,
-            modifier =
-                Modifier
-                    .size(iconSize)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = iconAlpha
-                        translationY = liftDp.toPx()
-                    },
-        )
+        Box(
+            modifier = Modifier.heightIn(min = 48.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (indicatorAlpha > 0.01f) {
+                Image(
+                    bitmap = activeIndicatorBitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.FillBounds,
+                    modifier =
+                        Modifier
+                            .matchParentSize()
+                            .padding(vertical = 2.dp)
+                            .graphicsLayer { alpha = indicatorAlpha },
+                )
+            }
+
+            Row(
+                modifier =
+                    Modifier.padding(
+                        horizontal = if (isSelected) 14.dp else 11.dp,
+                        vertical = 10.dp,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Image(
+                    bitmap = iconBitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier =
+                        Modifier
+                            .size(24.dp)
+                            .graphicsLayer {
+                                scaleX = iconScale
+                                scaleY = iconScale
+                                alpha = iconAlpha
+                            },
+                )
+                AnimatedVisibility(
+                    visible = isSelected,
+                    enter =
+                        fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                            expandHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()),
+                    exit =
+                        fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                            shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = labelText,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = activeLabelColor,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -476,7 +436,7 @@ fun OctopusFloatingBottomBar(
                 contentColor = contentColor,
                 modifier =
                     Modifier
-                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .heightIn(min = 48.dp)
                         .animateContentSize(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec())
                         .semantics {
                             role = Role.Tab
@@ -488,15 +448,15 @@ fun OctopusFloatingBottomBar(
                 Row(
                     modifier =
                         Modifier.padding(
-                            horizontal = if (isSelected) 16.dp else 13.dp,
-                            vertical = 11.dp,
+                            horizontal = if (isSelected) 16.dp else 14.dp,
+                            vertical = 12.dp,
                         ),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {
                     Icon(
                         imageVector = iconDrawable,
-                        contentDescription = if (isSelected) null else labelText,
+                        contentDescription = null,
                         modifier = Modifier.size(22.dp),
                     )
                     AnimatedVisibility(
@@ -508,13 +468,16 @@ fun OctopusFloatingBottomBar(
                             fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
                                 shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()),
                     ) {
-                        Text(
-                            text = labelText,
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = labelText,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
                     }
                 }
             }
@@ -534,9 +497,8 @@ fun OctopusNavigationRail(
     }
 
     NavigationRail(
-        modifier = modifier.fillMaxHeight(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.testTag("main_navigation_rail"),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         windowInsets = WindowInsets.safeDrawing,
     ) {
         Spacer(modifier = Modifier.weight(1f))
@@ -624,16 +586,6 @@ private fun OctopusFloatingBottomBarLightPreview() {
                 currentRoute = MainRoute.HOME,
                 onNavigate = {},
             )
-        }
-    }
-}
-
-@Preview(name = "Cat Floating Bar Mini Preview", showBackground = true, widthDp = 320)
-@Composable
-private fun CatFloatingBarMiniPreviewSample() {
-    OctopusTheme(darkTheme = false, dynamicColor = false) {
-        Surface {
-            CatFloatingBarMiniPreview(modifier = Modifier.padding(16.dp))
         }
     }
 }

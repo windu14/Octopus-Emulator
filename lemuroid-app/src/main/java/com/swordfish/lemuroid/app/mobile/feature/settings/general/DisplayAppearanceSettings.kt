@@ -1,12 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.general
 
 import android.os.Build
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,7 +28,6 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Pets
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -76,7 +69,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.octopus.emulator.R
-import com.swordfish.lemuroid.app.mobile.feature.main.CatFloatingBarMiniPreview
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
 import com.swordfish.lemuroid.app.shared.audio.UiExperiencePreferences
 import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkin
@@ -100,7 +92,6 @@ fun AppearanceSettingsSection(
     onToggleUiSounds: (Boolean) -> Unit,
     onUiSoundsVolumeChanged: (Float) -> Unit,
     modifier: Modifier = Modifier,
-    onPreviewTickSound: () -> Unit = {},
     supportsDynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
 ) {
     LemuroidCardSettingsGroup(
@@ -221,117 +212,49 @@ fun AppearanceSettingsSection(
         }
 
         // Skin Floating Bar selector (Default | Skin Kucing) + live Mini Preview
-        Column(
+        val isCatFloatingBarEnabled = themeSettings.floatingBarSkin == FloatingBarSkin.CAT
+        ListItem(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = stringResource(id = R.string.settings_title_floating_bar_skin),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(id = R.string.settings_description_floating_bar_skin),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-            ) {
-                val barSkins =
-                    listOf(
-                        Triple(
-                            FloatingBarSkin.DEFAULT,
-                            R.string.floating_bar_skin_default,
-                            Icons.Rounded.RoundedCorner,
-                        ),
-                        Triple(
-                            FloatingBarSkin.CAT,
-                            R.string.floating_bar_skin_cat,
-                            Icons.Rounded.Pets,
-                        ),
+                    .heightIn(min = 56.dp)
+                    .toggleable(
+                        value = isCatFloatingBarEnabled,
+                        role = Role.Switch,
+                        onValueChange = { enabled ->
+                            onSelectFloatingBarSkin(
+                                if (enabled) FloatingBarSkin.CAT else FloatingBarSkin.DEFAULT,
+                            )
+                        },
                     )
-                barSkins.forEachIndexed { index, (skin, labelRes, icon) ->
-                    val shapes =
-                        if (index == 0) {
-                            ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        } else {
-                            ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        }
-                    val isSelected = themeSettings.floatingBarSkin == skin
-                    ToggleButton(
-                        checked = isSelected,
-                        onCheckedChange = { onSelectFloatingBarSkin(skin) },
-                        shapes = shapes,
-                        colors =
-                            ToggleButtonDefaults.tonalToggleButtonColors(
-                                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            ),
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .heightIn(min = 48.dp)
-                                .semantics { role = Role.RadioButton }
-                                .testTag("floating_bar_skin_${skin.prefValue}"),
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(id = labelRes),
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-
-            AnimatedVisibility(
-                visible = themeSettings.floatingBarSkin == FloatingBarSkin.CAT,
-                enter =
-                    fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                        expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                exit =
-                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                        shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-            ) {
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        CatFloatingBarMiniPreview(onInteractSound = onPreviewTickSound)
-                        Text(
-                            text = stringResource(id = R.string.floating_bar_skin_cat_preview_label),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-        }
+                    .testTag("settings_floating_bar_cat_switch"),
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Rounded.Pets,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            headlineContent = {
+                Text(
+                    text = stringResource(id = R.string.settings_title_floating_bar_cat_switch),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = stringResource(id = R.string.settings_description_floating_bar_cat_switch),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            },
+            trailingContent = {
+                Switch(
+                    checked = isCatFloatingBarEnabled,
+                    onCheckedChange = null,
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
 
         ListItem(
             modifier =
@@ -464,6 +387,7 @@ fun MechanicalClicksSettingsSection(
     uiExperiencePreferences: UiExperiencePreferences,
     onToggleMechanicalClicks: (Boolean) -> Unit,
     onMechanicalClicksVolumeChanged: (Float) -> Unit,
+    onMechanicalClicksVolumeFinished: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -545,6 +469,7 @@ fun MechanicalClicksSettingsSection(
             Slider(
                 value = uiExperiencePreferences.clampedMechanicalVolume,
                 onValueChange = onMechanicalClicksVolumeChanged,
+                onValueChangeFinished = onMechanicalClicksVolumeFinished,
                 enabled = uiExperiencePreferences.mechanicalClicksEnabled,
                 valueRange = 0f..1f,
                 modifier =

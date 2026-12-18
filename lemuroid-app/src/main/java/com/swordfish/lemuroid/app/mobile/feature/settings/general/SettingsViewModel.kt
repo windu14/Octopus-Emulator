@@ -204,6 +204,10 @@ class SettingsViewModel(
         uiSoundManager.setMechanicalClicksVolume(volume)
     }
 
+    fun playMechClickPreview() {
+        uiSoundManager.playMechFaceDown()
+    }
+
     fun selectSkinSystem(systemId: String) {
         uiSoundManager.playTick()
         _selectedSkinSystemId.value = systemId

@@ -286,12 +286,10 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
 
             val extraBottomNavPadding =
                 if (!useNavigationRail && themeSettings.floatingBarSkin == FloatingBarSkin.CAT) {
-                    28.dp
+                    20.dp
                 } else {
                     0.dp
                 }
-            val useDefaultScrollBehavior =
-                !useNavigationRail && themeSettings.floatingBarSkin == FloatingBarSkin.DEFAULT
 
             CompositionLocalProvider(LocalFloatingBarExtraBottomPadding provides extraBottomNavPadding) {
                 Row(modifier = Modifier.fillMaxSize()) {
@@ -309,7 +307,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                                 Modifier
                                     .fillMaxSize()
                                     .then(
-                                        if (useDefaultScrollBehavior) {
+                                        if (!useNavigationRail) {
                                             Modifier.nestedScroll(bottomBarScrollBehavior)
                                         } else {
                                             Modifier

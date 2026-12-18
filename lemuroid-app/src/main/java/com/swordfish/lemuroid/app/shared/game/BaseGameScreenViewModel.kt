@@ -297,6 +297,10 @@ class BaseGameScreenViewModel(
     fun isScreenFrameSheetShown(): StateFlow<Boolean> = screenFrameSheetVisible.asStateFlow()
 
     fun showScreenFrameSheet(show: Boolean) {
+        if (show && activeCustomSkin.value != null) {
+            screenFrameSheetVisible.value = false
+            return
+        }
         if (show) {
             screenDisplayPreferencesManager.reload()
         }
@@ -318,11 +322,16 @@ class BaseGameScreenViewModel(
 
     fun setControlStyleFromMenu(style: GamepadControlStyle): Boolean {
         gamepadSkinManager.reload()
-        return gamepadSkinManager.setControlStyle(
-            systemId = currentGame.systemId,
-            style = style,
-            requireSkinForCustom = true,
-        )
+        val updated =
+            gamepadSkinManager.setControlStyle(
+                systemId = currentGame.systemId,
+                style = style,
+                requireSkinForCustom = true,
+            )
+        if (updated && style == GamepadControlStyle.CUSTOM_SKIN) {
+            screenFrameSheetVisible.value = false
+        }
+        return updated
     }
 
     fun saveSkinCalibration(

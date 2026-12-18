@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -30,6 +31,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
@@ -39,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -47,10 +51,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import kotlin.math.roundToInt
 import com.alorma.compose.settings.storage.memory.rememberMemoryBooleanSettingState
 import com.alorma.compose.settings.storage.memory.rememberMemoryIntSettingState
 import com.octopus.emulator.R
@@ -78,6 +84,7 @@ fun GameMenuHomeScreen(
     val cheatRepository = remember(context) { CheatRepository(context) }
     var activeCheatsCount by remember(gameMenuRequest.game.id) { mutableIntStateOf(0) }
     val skinConfigs by gamepadSkinManager.configs.collectAsStateWithLifecycle()
+    val uiExperiencePrefs by uiSoundManager.preferences.collectAsStateWithLifecycle()
     val systemId = gameMenuRequest.game.systemId
     val skinConfig = remember(skinConfigs, systemId) { gamepadSkinManager.getConfig(systemId) }
     val hasImportedSkin = remember(skinConfigs, systemId) { gamepadSkinManager.hasImportedSkin(systemId) }
@@ -354,11 +361,96 @@ fun GameMenuHomeScreen(
             )
         }
 
+        // Quick controller click SFX toggle + volume slider in-game
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.TouchApp,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = stringResource(id = R.string.settings_title_mechanical_clicks),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Switch(
+                    checked = uiExperiencePrefs.mechanicalClicksEnabled,
+                    onCheckedChange = { enabled ->
+                        uiSoundManager.setMechanicalClicksEnabled(enabled)
+                        if (enabled) {
+                            uiSoundManager.playMechFaceDown()
+                        }
+                    },
+                    modifier = Modifier.testTag("game_menu_mech_clicks_switch"),
+                )
+            }
+            if (uiExperiencePrefs.mechanicalClicksEnabled) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.settings_title_mechanical_clicks_volume),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "${(uiExperiencePrefs.clampedMechanicalVolume * 100f).roundToInt()}%",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Slider(
+                    value = uiExperiencePrefs.clampedMechanicalVolume,
+                    onValueChange = { uiSoundManager.setMechanicalClicksVolume(it) },
+                    onValueChangeFinished = { uiSoundManager.playMechFaceDown() },
+                    valueRange = 0f..1f,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .testTag("game_menu_mech_clicks_volume_slider"),
+                )
+            }
+        }
+
         Box(
             modifier = Modifier.testTag("game_menu_screen_frame_button"),
         ) {
             LemuroidSettingsMenuLink(
                 title = { Text(text = stringResource(id = R.string.game_menu_screen_frame)) },
+                subtitle =
+                    if (isCustomSkinActive) {
+                        {
+                            Text(
+                                text = stringResource(id = R.string.settings_screen_frame_locked_by_skin),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                enabled = !isCustomSkinActive,
                 icon = {
                     Icon(
                         imageVector = Icons.Rounded.AspectRatio,

@@ -38,16 +38,20 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.FitScreen
 import androidx.compose.material.icons.rounded.Gamepad
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerticalAlignBottom
 import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -60,6 +64,8 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
@@ -76,6 +82,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -84,6 +91,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -103,10 +113,23 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.roundToInt
 
+private enum class CalibrationEditMode {
+    SCREEN,
+    BUTTONS,
+}
+
+private enum class ScreenCorner {
+    TOP_LEFT,
+    TOP_RIGHT,
+    BOTTOM_LEFT,
+    BOTTOM_RIGHT,
+}
+
 /**
- * Full-screen hitbox calibration overlay for Transparent Controller Skins.
- * Focuses exclusively on aligning button crop regions & hitboxes over the transparent PNG
- * (game screen scaling and frames are handled independently by "Layar & Bingkai Game").
+ * Full-screen calibration overlay for Controller Skins.
+ * Supports:
+ * 1) Edit Layar: move game screen position, resize via 4 corner handles or sliders, and toggle Fit vs Stretch.
+ * 2) Edit Tombol: align button crop regions & hitboxes over the transparent controller PNG.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -118,6 +141,13 @@ fun SkinCalibrationOverlay(
 ) {
     BackHandler(onBack = onDismiss)
 
+    var editMode by remember(skinConfig.systemId) { mutableStateOf(CalibrationEditMode.SCREEN) }
+    var draftScreenBox by remember(skinConfig.systemId, skinConfig.imagePath) {
+        mutableStateOf(skinConfig.screenBox.sanitized())
+    }
+    var draftScaleMode by remember(skinConfig.systemId, skinConfig.imagePath) {
+        mutableStateOf(skinConfig.screenScaleMode)
+    }
     var draftButtons by remember(skinConfig.systemId, skinConfig.imagePath) {
         mutableStateOf(skinConfig.buttons)
     }
@@ -125,7 +155,7 @@ fun SkinCalibrationOverlay(
         mutableStateOf<SkinButtonId?>(SkinButtonId.DPAD)
     }
     var isPanelExpanded by remember { mutableStateOf(true) }
-    var isPanelAtTop by remember { mutableStateOf(true) }
+    var isPanelAtTop by remember { mutableStateOf(false) }
     var isDraggingAny by remember { mutableStateOf(false) }
 
     var skinBitmap by remember(skinConfig.imagePath) { mutableStateOf<ImageBitmap?>(null) }
@@ -149,7 +179,7 @@ fun SkinCalibrationOverlay(
     }
 
     val panelAlpha by animateFloatAsState(
-        targetValue = if (isDraggingAny) 0.20f else 1f,
+        targetValue = if (isDraggingAny) 0.18f else 1f,
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "calibration_panel_drag_alpha",
     )
@@ -166,6 +196,10 @@ fun SkinCalibrationOverlay(
         val density = LocalDensity.current
         val containerWidthPx = with(density) { maxWidth.toPx() }
         val containerHeightPx = with(density) { maxHeight.toPx() }
+        val fullContainerRect =
+            remember(containerWidthPx, containerHeightPx) {
+                Rect(0f, 0f, containerWidthPx, containerHeightPx)
+            }
         val imageRect =
             remember(containerWidthPx, containerHeightPx, skinConfig.imageWidth, skinConfig.imageHeight) {
                 GamepadSkinPresets.computeFitImageRect(
@@ -209,25 +243,71 @@ fun SkinCalibrationOverlay(
 
         val primaryColor = MaterialTheme.colorScheme.primary
         val secondaryColor = MaterialTheme.colorScheme.secondary
+        val tertiaryColor = MaterialTheme.colorScheme.tertiary
 
         // Subtle outer boundary guide for skin artwork
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawRect(
-                color = Color.White.copy(alpha = 0.22f),
+                color = Color.White.copy(alpha = 0.20f),
                 topLeft = Offset(imageRect.left, imageRect.top),
                 size = Size(imageRect.width, imageRect.height),
-                style = Stroke(width = 1.5.dp.toPx()),
+                style = Stroke(width = 1.dp.toPx()),
             )
         }
 
-        // Draggable button crop/hitbox handles
+        val screenRect = draftScreenBox.toScreenRect(fullContainerRect)
+
+        // Interactive or reference Game Screen area box
+        if (editMode == CalibrationEditMode.SCREEN) {
+            ScreenBoxCalibrationHandle(
+                screenBox = draftScreenBox,
+                screenRect = screenRect,
+                containerRect = fullContainerRect,
+                scaleMode = draftScaleMode,
+                accentColor = tertiaryColor,
+                onDragStateChange = { dragging -> isDraggingAny = dragging },
+                onMove = { dxNorm, dyNorm ->
+                    draftScreenBox =
+                        draftScreenBox.copy(
+                            x = draftScreenBox.x + dxNorm,
+                            y = draftScreenBox.y + dyNorm,
+                        ).sanitized()
+                },
+                onResizeCorner = { corner, dxNorm, dyNorm ->
+                    draftScreenBox =
+                        resizeNormalizedRect(
+                            rect = draftScreenBox,
+                            corner = corner,
+                            dx = dxNorm,
+                            dy = dyNorm,
+                        )
+                },
+            )
+        } else {
+            // Reference dashed outline of game screen while calibrating buttons
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                drawRect(
+                    color = tertiaryColor.copy(alpha = 0.45f),
+                    topLeft = Offset(screenRect.left, screenRect.top),
+                    size = Size(screenRect.width, screenRect.height),
+                    style =
+                        Stroke(
+                            width = 2.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
+                        ),
+                )
+            }
+        }
+
+        // Button hitboxes (draggable in BUTTONS mode, translucent visual reference in SCREEN mode)
         draftButtons.forEach { button ->
             val rect = button.toScreenRect(imageRect)
-            val isSelected = selectedButtonId == button.id
+            val isSelected = editMode == CalibrationEditMode.BUTTONS && selectedButtonId == button.id
             ButtonHitboxHandle(
                 button = button,
                 rect = rect,
                 imageRect = imageRect,
+                interactive = editMode == CalibrationEditMode.BUTTONS,
                 selected = isSelected,
                 accentColor = if (isSelected) primaryColor else secondaryColor,
                 onSelect = { selectedButtonId = button.id },
@@ -249,7 +329,7 @@ fun SkinCalibrationOverlay(
             )
         }
 
-        // Single Collapsible Floating Control Panel (Top or Bottom, auto-fades while dragging)
+        // Collapsible Floating Control Panel (Top or Bottom, auto-fades while dragging)
         val panelAlignment =
             when {
                 isPanelExpanded && isPanelAtTop -> Alignment.TopCenter
@@ -282,6 +362,7 @@ fun SkinCalibrationOverlay(
             ) { expanded ->
                 if (!expanded) {
                     CollapsedCalibrationPill(
+                        editMode = editMode,
                         isAtTop = isPanelAtTop,
                         enabled = !isDraggingAny,
                         onExpand = { isPanelExpanded = true },
@@ -289,10 +370,35 @@ fun SkinCalibrationOverlay(
                 } else {
                     ExpandedCalibrationPanel(
                         systemId = skinConfig.systemId,
+                        editMode = editMode,
+                        screenBox = draftScreenBox,
+                        scaleMode = draftScaleMode,
                         buttons = draftButtons,
                         selectedButtonId = selectedButtonId,
                         isAtTop = isPanelAtTop,
                         enabled = !isDraggingAny,
+                        onSelectEditMode = { newMode ->
+                            editMode = newMode
+                            // Move panel out of the way automatically when switching modes
+                            isPanelAtTop = newMode == CalibrationEditMode.BUTTONS
+                        },
+                        onSelectScaleMode = { draftScaleMode = it },
+                        onScreenWidthChange = { newWidth ->
+                            val centerX = draftScreenBox.x + draftScreenBox.width / 2f
+                            draftScreenBox =
+                                draftScreenBox.copy(
+                                    x = centerX - newWidth / 2f,
+                                    width = newWidth,
+                                ).sanitized()
+                        },
+                        onScreenHeightChange = { newHeight ->
+                            val centerY = draftScreenBox.y + draftScreenBox.height / 2f
+                            draftScreenBox =
+                                draftScreenBox.copy(
+                                    y = centerY - newHeight / 2f,
+                                    height = newHeight,
+                                ).sanitized()
+                        },
                         onToggleMenuButton = { includeMenu ->
                             if (includeMenu) {
                                 if (draftButtons.none { it.id == SkinButtonId.MENU }) {
@@ -327,15 +433,20 @@ fun SkinCalibrationOverlay(
                         onSwapPosition = { isPanelAtTop = !isPanelAtTop },
                         onCollapse = { isPanelExpanded = false },
                         onReset = {
-                            draftButtons = GamepadSkinPresets.defaultButtons(skinConfig.systemId)
-                            selectedButtonId = SkinButtonId.DPAD
+                            if (editMode == CalibrationEditMode.SCREEN) {
+                                draftScreenBox = GamepadSkinPresets.defaultScreenBox(skinConfig.systemId)
+                                draftScaleMode = SkinScreenScaleMode.FIT
+                            } else {
+                                draftButtons = GamepadSkinPresets.defaultButtons(skinConfig.systemId)
+                                selectedButtonId = SkinButtonId.DPAD
+                            }
                         },
                         onCancel = onDismiss,
                         onSave = {
                             onSave(
-                                skinConfig.screenBox.sanitized(),
+                                draftScreenBox.sanitized(),
                                 draftButtons.map { it.sanitized() },
-                                skinConfig.screenScaleMode,
+                                draftScaleMode,
                             )
                         },
                     )
@@ -345,8 +456,165 @@ fun SkinCalibrationOverlay(
     }
 }
 
+private fun resizeNormalizedRect(
+    rect: NormalizedRect,
+    corner: ScreenCorner,
+    dx: Float,
+    dy: Float,
+): NormalizedRect {
+    var left = rect.x
+    var top = rect.y
+    var right = rect.x + rect.width
+    var bottom = rect.y + rect.height
+    val minSize = 0.14f
+
+    when (corner) {
+        ScreenCorner.TOP_LEFT -> {
+            left = (left + dx).coerceIn(0f, right - minSize)
+            top = (top + dy).coerceIn(0f, bottom - minSize)
+        }
+        ScreenCorner.TOP_RIGHT -> {
+            right = (right + dx).coerceIn(left + minSize, 1f)
+            top = (top + dy).coerceIn(0f, bottom - minSize)
+        }
+        ScreenCorner.BOTTOM_LEFT -> {
+            left = (left + dx).coerceIn(0f, right - minSize)
+            bottom = (bottom + dy).coerceIn(top + minSize, 1f)
+        }
+        ScreenCorner.BOTTOM_RIGHT -> {
+            right = (right + dx).coerceIn(left + minSize, 1f)
+            bottom = (bottom + dy).coerceIn(top + minSize, 1f)
+        }
+    }
+    return NormalizedRect(
+        x = left,
+        y = top,
+        width = (right - left).coerceAtLeast(minSize),
+        height = (bottom - top).coerceAtLeast(minSize),
+    ).sanitized()
+}
+
+@Composable
+private fun ScreenBoxCalibrationHandle(
+    screenBox: NormalizedRect,
+    screenRect: Rect,
+    containerRect: Rect,
+    scaleMode: SkinScreenScaleMode,
+    accentColor: Color,
+    onDragStateChange: (Boolean) -> Unit,
+    onMove: (Float, Float) -> Unit,
+    onResizeCorner: (ScreenCorner, Float, Float) -> Unit,
+) {
+    val density = LocalDensity.current
+    val widthDp = with(density) { screenRect.width.toDp() }.coerceAtLeast(64.dp)
+    val heightDp = with(density) { screenRect.height.toDp() }.coerceAtLeast(64.dp)
+    val leftPx = screenRect.left.roundToInt()
+    val topPx = screenRect.top.roundToInt()
+
+    // Draggable screen box body
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = accentColor.copy(alpha = 0.22f),
+        border = BorderStroke(2.5.dp, accentColor),
+        modifier =
+            Modifier
+                .offset { IntOffset(leftPx, topPx) }
+                .size(width = widthDp, height = heightDp)
+                .pointerInput(containerRect) {
+                    detectDragGestures(
+                        onDragStart = { onDragStateChange(true) },
+                        onDragEnd = { onDragStateChange(false) },
+                        onDragCancel = { onDragStateChange(false) },
+                    ) { change, dragAmount ->
+                        change.consume()
+                        if (containerRect.width <= 0f || containerRect.height <= 0f) return@detectDragGestures
+                        onMove(dragAmount.x / containerRect.width, dragAmount.y / containerRect.height)
+                    }
+                }
+                .testTag("skin_calib_screen_box"),
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = Color.Black.copy(alpha = 0.72f),
+            ) {
+                val scaleLabel =
+                    if (scaleMode == SkinScreenScaleMode.STRETCH) {
+                        stringResource(R.string.skin_calibrate_scale_stretch)
+                    } else {
+                        stringResource(R.string.skin_calibrate_scale_fit)
+                    }
+                Text(
+                    text =
+                        "${stringResource(R.string.skin_calibrate_screen_badge)} • " +
+                            "${(screenBox.width * 100).roundToInt()}%×${(screenBox.height * 100).roundToInt()}% • " +
+                            scaleLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
+        }
+    }
+
+    // 4 Corner resize handles (48dp touch target each)
+    val corners =
+        listOf(
+            ScreenCorner.TOP_LEFT to Offset(screenRect.left, screenRect.top),
+            ScreenCorner.TOP_RIGHT to Offset(screenRect.right, screenRect.top),
+            ScreenCorner.BOTTOM_LEFT to Offset(screenRect.left, screenRect.bottom),
+            ScreenCorner.BOTTOM_RIGHT to Offset(screenRect.right, screenRect.bottom),
+        )
+    val handleTouchPx = with(density) { 48.dp.toPx() }
+    corners.forEach { (corner, anchor) ->
+        Box(
+            modifier =
+                Modifier
+                    .offset {
+                        IntOffset(
+                            (anchor.x - handleTouchPx / 2f).roundToInt(),
+                            (anchor.y - handleTouchPx / 2f).roundToInt(),
+                        )
+                    }
+                    .size(48.dp)
+                    .pointerInput(corner, containerRect) {
+                        detectDragGestures(
+                            onDragStart = { onDragStateChange(true) },
+                            onDragEnd = { onDragStateChange(false) },
+                            onDragCancel = { onDragStateChange(false) },
+                        ) { change, dragAmount ->
+                            change.consume()
+                            if (containerRect.width <= 0f || containerRect.height <= 0f) return@detectDragGestures
+                            onResizeCorner(
+                                corner,
+                                dragAmount.x / containerRect.width,
+                                dragAmount.y / containerRect.height,
+                            )
+                        }
+                    }
+                    .testTag("skin_calib_corner_${corner.name.lowercase()}"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = accentColor,
+                border = BorderStroke(2.dp, Color.White),
+                shadowElevation = 4.dp,
+                modifier = Modifier.size(18.dp),
+            ) {}
+        }
+    }
+}
+
 @Composable
 private fun CollapsedCalibrationPill(
+    editMode: CalibrationEditMode,
     isAtTop: Boolean,
     enabled: Boolean,
     onExpand: () -> Unit,
@@ -371,13 +639,25 @@ private fun CollapsedCalibrationPill(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
-                imageVector = Icons.Rounded.Gamepad,
+                imageVector =
+                    if (editMode == CalibrationEditMode.SCREEN) {
+                        Icons.Rounded.AspectRatio
+                    } else {
+                        Icons.Rounded.Gamepad
+                    },
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                text = stringResource(R.string.skin_calibrate_panel_title),
+                text =
+                    stringResource(
+                        if (editMode == CalibrationEditMode.SCREEN) {
+                            R.string.skin_calibrate_mode_screen
+                        } else {
+                            R.string.skin_calibrate_mode_buttons
+                        },
+                    ),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -396,10 +676,17 @@ private fun CollapsedCalibrationPill(
 @Composable
 private fun ExpandedCalibrationPanel(
     systemId: String,
+    editMode: CalibrationEditMode,
+    screenBox: NormalizedRect,
+    scaleMode: SkinScreenScaleMode,
     buttons: List<SkinButtonLayout>,
     selectedButtonId: SkinButtonId?,
     isAtTop: Boolean,
     enabled: Boolean,
+    onSelectEditMode: (CalibrationEditMode) -> Unit,
+    onSelectScaleMode: (SkinScreenScaleMode) -> Unit,
+    onScreenWidthChange: (Float) -> Unit,
+    onScreenHeightChange: (Float) -> Unit,
     onToggleMenuButton: (Boolean) -> Unit,
     onSelectedButtonWidthChange: (SkinButtonId, Float) -> Unit,
     onSwapPosition: () -> Unit,
@@ -510,64 +797,227 @@ private fun ExpandedCalibrationPanel(
                 }
             }
 
-            Text(
-                text = stringResource(R.string.skin_calibrate_transparent_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-            )
-
-            val hasMenuButton = buttons.any { it.id == SkinButtonId.MENU }
-            val activeButton = buttons.firstOrNull { it.id == selectedButtonId }
-
+            // Mode selector: Edit Layar vs Edit Tombol
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             ) {
-                FilterChip(
-                    selected = hasMenuButton,
-                    onClick = { onToggleMenuButton(!hasMenuButton) },
-                    enabled = enabled,
-                    label = {
-                        Text(
-                            text = stringResource(R.string.skin_calibrate_menu_button_toggle),
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                    },
-                    leadingIcon = {
+                val modes =
+                    listOf(
+                        Triple(
+                            CalibrationEditMode.SCREEN,
+                            R.string.skin_calibrate_mode_screen,
+                            Icons.Rounded.AspectRatio,
+                        ),
+                        Triple(
+                            CalibrationEditMode.BUTTONS,
+                            R.string.skin_calibrate_mode_buttons,
+                            Icons.Rounded.Gamepad,
+                        ),
+                    )
+                modes.forEachIndexed { index, (mode, labelRes, icon) ->
+                    val shapes =
+                        if (index == 0) {
+                            ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        } else {
+                            ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        }
+                    ToggleButton(
+                        checked = editMode == mode,
+                        onCheckedChange = { onSelectEditMode(mode) },
+                        enabled = enabled,
+                        shapes = shapes,
+                        colors =
+                            ToggleButtonDefaults.tonalToggleButtonColors(
+                                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .semantics { role = Role.RadioButton }
+                                .testTag("skin_calib_mode_${mode.name.lowercase()}"),
+                    ) {
                         Icon(
-                            imageVector = Icons.Rounded.Menu,
+                            imageVector = icon,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
-                    },
-                    modifier = Modifier.testTag("skin_calib_menu_button_chip"),
-                )
-
-                if (activeButton != null) {
-                    Text(
-                        text = stringResource(R.string.skin_calibrate_button_size, activeButton.id.shortLabel),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(labelRes),
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
 
-            if (activeButton != null) {
-                Slider(
-                    value = activeButton.width,
-                    onValueChange = { newWidth -> onSelectedButtonWidthChange(activeButton.id, newWidth) },
-                    enabled = enabled,
-                    valueRange = 0.08f..0.40f,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .testTag("skin_calib_button_size_slider"),
+            if (editMode == CalibrationEditMode.SCREEN) {
+                Text(
+                    text =
+                        stringResource(
+                            R.string.skin_calibrate_screen_hint,
+                            (screenBox.width * 100f).roundToInt(),
+                            (screenBox.height * 100f).roundToInt(),
+                        ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
                 )
+
+                // Fit vs Stretch toggle
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                ) {
+                    val scaleModes =
+                        listOf(
+                            Triple(
+                                SkinScreenScaleMode.FIT,
+                                R.string.skin_calibrate_scale_fit,
+                                Icons.Rounded.FitScreen,
+                            ),
+                            Triple(
+                                SkinScreenScaleMode.STRETCH,
+                                R.string.skin_calibrate_scale_stretch,
+                                Icons.Rounded.OpenInFull,
+                            ),
+                        )
+                    scaleModes.forEachIndexed { index, (mode, labelRes, icon) ->
+                        val shapes =
+                            if (index == 0) {
+                                ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            } else {
+                                ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            }
+                        ToggleButton(
+                            checked = scaleMode == mode,
+                            onCheckedChange = { onSelectScaleMode(mode) },
+                            enabled = enabled,
+                            shapes = shapes,
+                            colors =
+                                ToggleButtonDefaults.tonalToggleButtonColors(
+                                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                ),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .semantics { role = Role.RadioButton }
+                                    .testTag("skin_calib_scale_${mode.name.lowercase()}"),
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(labelRes),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+
+                // Quick Width & Height sliders for precise screen sizing
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "${stringResource(R.string.skin_calibrate_screen_width)} ${(screenBox.width * 100).roundToInt()}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                        Slider(
+                            value = screenBox.width,
+                            onValueChange = onScreenWidthChange,
+                            enabled = enabled,
+                            valueRange = 0.25f..1.0f,
+                            modifier = Modifier.testTag("skin_calib_screen_width_slider"),
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "${stringResource(R.string.skin_calibrate_screen_height)} ${(screenBox.height * 100).roundToInt()}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                        Slider(
+                            value = screenBox.height,
+                            onValueChange = onScreenHeightChange,
+                            enabled = enabled,
+                            valueRange = 0.16f..0.95f,
+                            modifier = Modifier.testTag("skin_calib_screen_height_slider"),
+                        )
+                    }
+                }
+            } else {
+                val hasMenuButton = buttons.any { it.id == SkinButtonId.MENU }
+                val activeButton = buttons.firstOrNull { it.id == selectedButtonId }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    FilterChip(
+                        selected = hasMenuButton,
+                        onClick = { onToggleMenuButton(!hasMenuButton) },
+                        enabled = enabled,
+                        label = {
+                            Text(
+                                text = stringResource(R.string.skin_calibrate_menu_button_toggle),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Menu,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                        modifier = Modifier.testTag("skin_calib_menu_button_chip"),
+                    )
+
+                    if (activeButton != null) {
+                        Text(
+                            text = stringResource(R.string.skin_calibrate_button_size, activeButton.id.shortLabel),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
+                }
+
+                if (activeButton != null) {
+                    Slider(
+                        value = activeButton.width,
+                        onValueChange = { newWidth -> onSelectedButtonWidthChange(activeButton.id, newWidth) },
+                        enabled = enabled,
+                        valueRange = 0.08f..0.40f,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .testTag("skin_calib_button_size_slider"),
+                    )
+                }
             }
 
             // Action row: IconButton Reset (tooltip) + Batal + spacious Simpan (zero ellipsis at 360dp)
@@ -648,6 +1098,7 @@ private fun ButtonHitboxHandle(
     button: SkinButtonLayout,
     rect: Rect,
     imageRect: Rect,
+    interactive: Boolean,
     selected: Boolean,
     accentColor: Color,
     onSelect: () -> Unit,
@@ -668,32 +1119,49 @@ private fun ButtonHitboxHandle(
         }
 
     val interactionModifier =
-        Modifier
-            .pointerInput(button.id, imageRect) {
-                detectTapGestures(onTap = { onSelect() })
-            }
-            .pointerInput(button.id, imageRect) {
-                detectDragGestures(
-                    onDragStart = {
-                        onSelect()
-                        onDragStateChange(true)
-                    },
-                    onDragEnd = { onDragStateChange(false) },
-                    onDragCancel = { onDragStateChange(false) },
-                ) { change, dragAmount ->
-                    change.consume()
-                    if (imageRect.width <= 0f || imageRect.height <= 0f) return@detectDragGestures
-                    onMove(dragAmount.x / imageRect.width, dragAmount.y / imageRect.height)
+        if (interactive) {
+            Modifier
+                .pointerInput(button.id, imageRect) {
+                    detectTapGestures(onTap = { onSelect() })
                 }
-            }
+                .pointerInput(button.id, imageRect) {
+                    detectDragGestures(
+                        onDragStart = {
+                            onSelect()
+                            onDragStateChange(true)
+                        },
+                        onDragEnd = { onDragStateChange(false) },
+                        onDragCancel = { onDragStateChange(false) },
+                    ) { change, dragAmount ->
+                        change.consume()
+                        if (imageRect.width <= 0f || imageRect.height <= 0f) return@detectDragGestures
+                        onMove(dragAmount.x / imageRect.width, dragAmount.y / imageRect.height)
+                    }
+                }
+        } else {
+            Modifier
+        }
+
+    val fillAlpha =
+        when {
+            !interactive -> 0.08f
+            selected -> 0.34f
+            else -> 0.16f
+        }
+    val borderAlpha =
+        when {
+            !interactive -> 0.30f
+            selected -> 0.96f
+            else -> 0.72f
+        }
 
     Surface(
         shape = shape,
-        color = accentColor.copy(alpha = if (selected) 0.34f else 0.16f),
+        color = accentColor.copy(alpha = fillAlpha),
         border =
             BorderStroke(
                 width = if (selected) 2.5.dp else 1.5.dp,
-                color = accentColor.copy(alpha = if (selected) 0.96f else 0.72f),
+                color = accentColor.copy(alpha = borderAlpha),
             ),
         modifier =
             Modifier
@@ -702,26 +1170,28 @@ private fun ButtonHitboxHandle(
                 .then(interactionModifier)
                 .testTag("skin_calib_button_${button.id.name.lowercase()}"),
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Surface(
-                shape = CircleShape,
-                color = Color.Black.copy(alpha = if (selected) 0.78f else 0.56f),
-            ) {
-                Text(
-                    text = button.id.shortLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                )
+        if (interactive) {
+            Box(contentAlignment = Alignment.Center) {
+                Surface(
+                    shape = CircleShape,
+                    color = Color.Black.copy(alpha = if (selected) 0.78f else 0.56f),
+                ) {
+                    Text(
+                        text = button.id.shortLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
             }
         }
     }
 }
 
-@Preview(name = "Transparent Skin Calibration - 360dp", widthDp = 360, heightDp = 740, showBackground = true)
+@Preview(name = "Skin Calibration Screen + Buttons - 360dp", widthDp = 360, heightDp = 740, showBackground = true)
 @Composable
 private fun SkinCalibrationOverlayPreview() {
     OctopusTheme(darkTheme = true, dynamicColor = false) {

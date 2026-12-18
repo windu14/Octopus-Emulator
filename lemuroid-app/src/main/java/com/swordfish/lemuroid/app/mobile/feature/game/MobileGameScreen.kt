@@ -87,6 +87,8 @@ import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelTouchContro
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinPresets
 import com.swordfish.lemuroid.app.shared.skins.SkinButtonId
+import com.swordfish.lemuroid.app.shared.skins.SkinScreenScaleMode
+import com.swordfish.libretrodroid.ViewportAlignment
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
 import com.swordfish.touchinput.controller.R
 import com.swordfish.touchinput.radial.LemuroidPadTheme
@@ -220,8 +222,16 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             val fullPos = fullScreenPosition.value
             val viewPos = viewportPosition.value
 
-            LaunchedEffect(fullPos, viewPos) {
+            LaunchedEffect(fullPos, viewPos, customSkin) {
                 val gameView = viewModel.retroGameView.retroGameViewFlow()
+                if (customSkin != null) {
+                    val box = customSkin.screenBox.sanitized()
+                    gameView.stretchToViewport =
+                        customSkin.screenScaleMode == SkinScreenScaleMode.STRETCH
+                    gameView.viewportAlignment = ViewportAlignment.CENTER
+                    gameView.viewport = RectF(box.x, box.y, box.right, box.bottom)
+                    return@LaunchedEffect
+                }
                 gameView.stretchToViewport = false
                 gameView.viewportAlignment = viewModel.retroGameView.defaultViewportAlignment
                 if (fullPos == null || viewPos == null) return@LaunchedEffect
@@ -236,7 +246,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 gameView.viewport = viewport
             }
 
-            // Unified Screen & Frame viewport container (works harmoniously for BOTH Default & Transparent Skin)
+            // Screen & Frame viewport container (active when Default Controller is used; locked/hidden under Skin)
             ConstraintLayout(
                 modifier = Modifier.fillMaxSize(),
                 constraintSet =
@@ -245,37 +255,39 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                         currentControllerConfig?.allowTouchOverlay ?: true,
                     ),
             ) {
-                BoxWithConstraints(
-                    modifier =
-                        Modifier
-                            .layoutId(GameScreenLayout.CONSTRAINTS_GAME_VIEW)
-                            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val scale = screenDisplaySettings.effectiveScaleFraction
-                    val targetWidth = maxWidth * scale
-                    val targetHeight = maxHeight * scale
-                    val spareX = (maxWidth - targetWidth) / 2f
-                    val spareY = (maxHeight - targetHeight) / 2f
-                    val shiftX = spareX * screenDisplaySettings.clampedOffsetX
-                    val shiftY = spareY * screenDisplaySettings.clampedOffsetY
-
-                    Box(
+                if (customSkin == null) {
+                    BoxWithConstraints(
                         modifier =
                             Modifier
-                                .offset {
-                                    IntOffset(
-                                        x = shiftX.roundToPx(),
-                                        y = shiftY.roundToPx(),
-                                    )
-                                }
-                                .size(width = targetWidth, height = targetHeight)
-                                .onGloballyPositioned { viewportPosition.value = it.boundsInRoot() },
+                                .layoutId(GameScreenLayout.CONSTRAINTS_GAME_VIEW)
+                                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        ScreenFrameOverlayCanvas(
-                            settings = screenDisplaySettings,
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        val scale = screenDisplaySettings.effectiveScaleFraction
+                        val targetWidth = maxWidth * scale
+                        val targetHeight = maxHeight * scale
+                        val spareX = (maxWidth - targetWidth) / 2f
+                        val spareY = (maxHeight - targetHeight) / 2f
+                        val shiftX = spareX * screenDisplaySettings.clampedOffsetX
+                        val shiftY = spareY * screenDisplaySettings.clampedOffsetY
+
+                        Box(
+                            modifier =
+                                Modifier
+                                    .offset {
+                                        IntOffset(
+                                            x = shiftX.roundToPx(),
+                                            y = shiftY.roundToPx(),
+                                        )
+                                    }
+                                    .size(width = targetWidth, height = targetHeight)
+                                    .onGloballyPositioned { viewportPosition.value = it.boundsInRoot() },
+                        ) {
+                            ScreenFrameOverlayCanvas(
+                                settings = screenDisplaySettings,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
                     }
                 }
 
@@ -388,7 +400,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
         }
 
         val showScreenFrameSheet by viewModel.isScreenFrameSheetShown().collectAsStateWithLifecycle()
-        if (showScreenFrameSheet) {
+        if (showScreenFrameSheet && customSkin == null) {
             ScreenFrameEditorBottomSheet(
                 settings = screenDisplaySettings,
                 onSelectSizePreset = viewModel::setScreenSizePreset,
