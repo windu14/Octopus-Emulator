@@ -12,7 +12,7 @@ import com.swordfish.lemuroid.app.shared.audio.UiExperiencePreferences
 import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.covers.ThrottleFailedThumbnailsInterceptor
 import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
-import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkin
+import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkinPreset
 import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
 import com.swordfish.lemuroid.app.shared.settings.ThemeMode
 import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
@@ -20,7 +20,7 @@ import com.swordfish.lemuroid.app.shared.settings.ThemeSettings
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderFile
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
 import com.swordfish.lemuroid.app.shared.shaders.ShaderImportResult
-import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
+import com.swordfish.lemuroid.app.shared.skins.ControllerSkinProfile
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinConfig
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinPresets
@@ -28,6 +28,7 @@ import com.swordfish.lemuroid.app.shared.skins.NormalizedRect
 import com.swordfish.lemuroid.app.shared.skins.SkinButtonLayout
 import com.swordfish.lemuroid.app.shared.skins.SkinImportResult
 import com.swordfish.lemuroid.app.shared.skins.SkinScreenScaleMode
+import com.swordfish.lemuroid.app.shared.skins.SystemSkinLibrary
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
 import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
@@ -105,10 +106,10 @@ class SettingsViewModel(
 
     val uiExperiencePreferences: StateFlow<UiExperiencePreferences> = uiSoundManager.preferences
 
-    val skinConfigs: StateFlow<Map<String, GamepadSkinConfig>> = gamepadSkinManager.configs
+    val skinLibraries: StateFlow<Map<String, SystemSkinLibrary>> = gamepadSkinManager.libraries
 
     val isAnyCustomSkinActive: StateFlow<Boolean> =
-        gamepadSkinManager.configs
+        gamepadSkinManager.libraries
             .map {
                 GamepadSkinPresets.supportedSystems().any { systemId ->
                     gamepadSkinManager.getActiveCustomSkinOrNull(systemId) != null
@@ -168,7 +169,7 @@ class SettingsViewModel(
         themePreferencesManager.setDynamicColor(enabled)
     }
 
-    fun setFloatingBarSkin(skin: FloatingBarSkin) {
+    fun setFloatingBarSkin(skin: FloatingBarSkinPreset) {
         uiSoundManager.playTick()
         themePreferencesManager.setFloatingBarSkin(skin)
     }
@@ -213,11 +214,21 @@ class SettingsViewModel(
         _selectedSkinSystemId.value = systemId
     }
 
-    fun getSkinConfig(systemId: String): GamepadSkinConfig = gamepadSkinManager.getConfig(systemId)
+    fun getSkinLibrary(systemId: String): SystemSkinLibrary = gamepadSkinManager.getLibrary(systemId)
 
-    fun setSkinControlStyle(style: GamepadControlStyle) {
+    fun getSkinConfigForProfile(
+        systemId: String,
+        profileId: String?,
+    ): GamepadSkinConfig {
+        if (profileId != null) {
+            gamepadSkinManager.getConfigForProfile(systemId, profileId)?.let { return it }
+        }
+        return gamepadSkinManager.getConfig(systemId)
+    }
+
+    fun selectControllerSkinProfile(profileId: String?) {
         uiSoundManager.playTick()
-        gamepadSkinManager.setControlStyle(_selectedSkinSystemId.value, style)
+        gamepadSkinManager.selectActiveSkin(_selectedSkinSystemId.value, profileId)
     }
 
     fun setSkinTouchGlow(enabled: Boolean) {
@@ -240,7 +251,7 @@ class SettingsViewModel(
                     when (result) {
                         is SkinImportResult.Success -> {
                             uiSoundManager.playChimeOn()
-                            appContext.getString(R.string.skin_import_success, systemId.uppercase())
+                            appContext.getString(R.string.skin_import_profile_success, result.profile.name)
                         }
                         is SkinImportResult.Failure ->
                             result.reason.ifBlank { appContext.getString(R.string.skin_import_failed) }
@@ -254,18 +265,29 @@ class SettingsViewModel(
         }
     }
 
-    fun deleteSkin() {
+    fun deleteSkinProfile(profile: ControllerSkinProfile) {
         uiSoundManager.playTick()
-        gamepadSkinManager.clearSkin(_selectedSkinSystemId.value)
-        Toast.makeText(appContext, R.string.skin_deleted_toast, Toast.LENGTH_SHORT).show()
+        gamepadSkinManager.deleteProfile(_selectedSkinSystemId.value, profile.id)
+        Toast.makeText(
+            appContext,
+            appContext.getString(R.string.skin_profile_deleted_toast, profile.name),
+            Toast.LENGTH_SHORT,
+        ).show()
     }
 
     fun saveSkinCalibration(
+        profileId: String?,
         screenBox: NormalizedRect,
         buttons: List<SkinButtonLayout>,
         screenScaleMode: SkinScreenScaleMode,
     ) {
-        gamepadSkinManager.updateCalibration(_selectedSkinSystemId.value, screenBox, buttons, screenScaleMode)
+        gamepadSkinManager.updateCalibration(
+            systemId = _selectedSkinSystemId.value,
+            screenBox = screenBox,
+            buttons = buttons,
+            screenScaleMode = screenScaleMode,
+            profileId = profileId,
+        )
         uiSoundManager.playChimeOn()
         Toast.makeText(appContext, R.string.skin_saved_toast, Toast.LENGTH_SHORT).show()
     }

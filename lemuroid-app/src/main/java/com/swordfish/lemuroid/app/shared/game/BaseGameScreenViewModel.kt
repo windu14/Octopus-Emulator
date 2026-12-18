@@ -195,7 +195,7 @@ class BaseGameScreenViewModel(
     val screenDisplaySettings: StateFlow<ScreenDisplaySettings> = screenDisplayPreferencesManager.settings
 
     val currentSystemSkinConfig: StateFlow<GamepadSkinConfig> =
-        gamepadSkinManager.configs
+        gamepadSkinManager.libraries
             .map { gamepadSkinManager.getConfig(game.systemId) }
             .stateIn(
                 scope = viewModelScope,
@@ -329,6 +329,19 @@ class BaseGameScreenViewModel(
                 requireSkinForCustom = true,
             )
         if (updated && style == GamepadControlStyle.CUSTOM_SKIN) {
+            screenFrameSheetVisible.value = false
+        }
+        return updated
+    }
+
+    fun selectControllerSkinFromMenu(profileId: String?): Boolean {
+        gamepadSkinManager.reload()
+        val updated =
+            gamepadSkinManager.selectActiveSkin(
+                systemId = currentGame.systemId,
+                profileId = profileId,
+            )
+        if (updated && profileId != null) {
             screenFrameSheetVisible.value = false
         }
         return updated

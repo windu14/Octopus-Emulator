@@ -1,24 +1,34 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.general
 
 import android.os.Build
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.FileUpload
@@ -34,6 +44,7 @@ import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -42,6 +53,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
@@ -51,7 +63,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +73,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -71,29 +87,35 @@ import androidx.compose.ui.unit.dp
 import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
 import com.swordfish.lemuroid.app.shared.audio.UiExperiencePreferences
-import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkin
+import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkinPreset
 import com.swordfish.lemuroid.app.shared.settings.ThemeMode
 import com.swordfish.lemuroid.app.shared.settings.ThemeSettings
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderFile
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
+import com.swordfish.lemuroid.app.shared.skins.FloatingBarSkinFrame
+import com.swordfish.lemuroid.app.shared.skins.FloatingBarSkinLoader
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.stringListResource
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+)
 @Composable
 fun AppearanceSettingsSection(
     themeSettings: ThemeSettings,
     uiExperiencePreferences: UiExperiencePreferences,
     onSelectThemeMode: (ThemeMode) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
-    onSelectFloatingBarSkin: (FloatingBarSkin) -> Unit,
+    onSelectFloatingBarSkin: (FloatingBarSkinPreset) -> Unit,
     onToggleCartridgeAnimation: (Boolean) -> Unit,
     onToggleUiSounds: (Boolean) -> Unit,
     onUiSoundsVolumeChanged: (Float) -> Unit,
     modifier: Modifier = Modifier,
     supportsDynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
 ) {
+    var showFloatingBarSkinSheet by remember { mutableStateOf(false) }
     LemuroidCardSettingsGroup(
         modifier = modifier,
         title = { Text(text = stringResource(id = R.string.settings_category_appearance)) },
@@ -211,23 +233,14 @@ fun AppearanceSettingsSection(
             )
         }
 
-        // Skin Floating Bar selector (Default | Skin Kucing) + live Mini Preview
-        val isCatFloatingBarEnabled = themeSettings.floatingBarSkin == FloatingBarSkin.CAT
+        // Skin Floating Bar selector row -> opens Material 3 Expressive ModalBottomSheet
         ListItem(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .toggleable(
-                        value = isCatFloatingBarEnabled,
-                        role = Role.Switch,
-                        onValueChange = { enabled ->
-                            onSelectFloatingBarSkin(
-                                if (enabled) FloatingBarSkin.CAT else FloatingBarSkin.DEFAULT,
-                            )
-                        },
-                    )
-                    .testTag("settings_floating_bar_cat_switch"),
+                    .clickable { showFloatingBarSkinSheet = true }
+                    .testTag("settings_floating_bar_skin_row"),
             leadingContent = {
                 Icon(
                     imageVector = Icons.Rounded.Pets,
@@ -237,20 +250,22 @@ fun AppearanceSettingsSection(
             },
             headlineContent = {
                 Text(
-                    text = stringResource(id = R.string.settings_title_floating_bar_cat_switch),
+                    text = stringResource(id = R.string.settings_title_floating_bar_skin),
                     style = MaterialTheme.typography.titleSmall,
                 )
             },
             supportingContent = {
                 Text(
-                    text = stringResource(id = R.string.settings_description_floating_bar_cat_switch),
+                    text = floatingBarSkinPresetLabel(themeSettings.floatingBarSkin),
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             },
             trailingContent = {
-                Switch(
-                    checked = isCatFloatingBarEnabled,
-                    onCheckedChange = null,
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -378,6 +393,246 @@ fun AppearanceSettingsSection(
                         .fillMaxWidth()
                         .testTag("settings_ui_sounds_volume_slider"),
             )
+        }
+    }
+
+    if (showFloatingBarSkinSheet) {
+        FloatingBarSkinPickerSheet(
+            selectedPreset = themeSettings.floatingBarSkin,
+            onSelectPreset = { preset ->
+                onSelectFloatingBarSkin(preset)
+                showFloatingBarSkinSheet = false
+            },
+            onDismiss = { showFloatingBarSkinSheet = false },
+        )
+    }
+}
+
+@Composable
+private fun floatingBarSkinPresetLabel(preset: FloatingBarSkinPreset): String {
+    return when (preset) {
+        FloatingBarSkinPreset.DEFAULT -> stringResource(R.string.floating_bar_skin_default)
+        FloatingBarSkinPreset.CAT -> stringResource(R.string.floating_bar_skin_cat)
+        FloatingBarSkinPreset.OCTOPUS -> stringResource(R.string.floating_bar_skin_octopus)
+    }
+}
+
+@Composable
+private fun floatingBarSkinPresetDescription(preset: FloatingBarSkinPreset): String {
+    return when (preset) {
+        FloatingBarSkinPreset.DEFAULT -> stringResource(R.string.floating_bar_skin_default_desc)
+        FloatingBarSkinPreset.CAT -> stringResource(R.string.floating_bar_skin_cat_desc)
+        FloatingBarSkinPreset.OCTOPUS -> stringResource(R.string.floating_bar_skin_octopus_desc)
+    }
+}
+
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+)
+@Composable
+fun FloatingBarSkinPickerSheet(
+    selectedPreset: FloatingBarSkinPreset,
+    onSelectPreset: (FloatingBarSkinPreset) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        FloatingBarSkinPickerSheetContent(
+            selectedPreset = selectedPreset,
+            onSelectPreset = onSelectPreset,
+            modifier = Modifier.navigationBarsPadding(),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun FloatingBarSkinPickerSheetContent(
+    selectedPreset: FloatingBarSkinPreset,
+    onSelectPreset: (FloatingBarSkinPreset) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp)
+                .testTag("floating_bar_skin_picker_sheet"),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.settings_title_floating_bar_skin),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.settings_description_floating_bar_skin),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        FloatingBarSkinPreset.entries.forEach { preset ->
+            FloatingBarSkinOptionCard(
+                preset = preset,
+                isSelected = selectedPreset == preset,
+                onClick = { onSelectPreset(preset) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun FloatingBarSkinOptionCard(
+    preset: FloatingBarSkinPreset,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    val context = LocalContext.current
+    var previewFrame by remember(preset) {
+        mutableStateOf<FloatingBarSkinFrame?>(FloatingBarSkinLoader.getCached(preset))
+    }
+    LaunchedEffect(context, preset) {
+        if (preset != FloatingBarSkinPreset.DEFAULT && previewFrame == null) {
+            previewFrame = FloatingBarSkinLoader.loadFrame(context, preset)
+        }
+    }
+
+    val containerColor by animateColorAsState(
+        targetValue =
+            if (isSelected) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "floating_bar_option_bg_${preset.prefValue}",
+    )
+    val borderColor by animateColorAsState(
+        targetValue =
+            if (isSelected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "floating_bar_option_border_${preset.prefValue}",
+    )
+
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = containerColor,
+        border = BorderStroke(if (isSelected) 2.dp else 1.dp, borderColor),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 72.dp)
+                .semantics { role = Role.RadioButton }
+                .testTag("floating_bar_skin_option_${preset.prefValue}"),
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // Compact mini visual preview of the wrapper style
+            Box(
+                modifier = Modifier.size(width = 76.dp, height = 40.dp),
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border =
+                        if (preset == FloatingBarSkinPreset.DEFAULT) {
+                            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        } else {
+                            null
+                        },
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(24.dp)
+                            .padding(horizontal = if (preset == FloatingBarSkinPreset.DEFAULT) 2.dp else 4.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(width = 18.dp, height = 8.dp),
+                        ) {}
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                            modifier = Modifier.size(6.dp),
+                        ) {}
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                            modifier = Modifier.size(6.dp),
+                        ) {}
+                    }
+                }
+                previewFrame?.let { frame ->
+                    Image(
+                        bitmap = frame.frameBitmap,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = floatingBarSkinPresetLabel(preset),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = floatingBarSkinPresetDescription(preset),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            if (isSelected) {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = stringResource(R.string.skin_status_ready_badge),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp),
+                )
+            } else {
+                RadioButton(
+                    selected = false,
+                    onClick = null,
+                )
+            }
         }
     }
 }
@@ -954,7 +1209,7 @@ private fun AppearanceSettingsDarkPreview() {
                     ThemeSettings(
                         themeMode = ThemeMode.DARK,
                         dynamicColor = false,
-                        floatingBarSkin = FloatingBarSkin.CAT,
+                        floatingBarSkin = FloatingBarSkinPreset.CAT,
                     ),
                 uiExperiencePreferences = UiExperiencePreferences(),
                 onSelectThemeMode = {},
@@ -979,7 +1234,7 @@ private fun AppearanceSettingsLightPreview() {
                     ThemeSettings(
                         themeMode = ThemeMode.LIGHT,
                         dynamicColor = true,
-                        floatingBarSkin = FloatingBarSkin.DEFAULT,
+                        floatingBarSkin = FloatingBarSkinPreset.OCTOPUS,
                     ),
                 uiExperiencePreferences = UiExperiencePreferences(uiSoundsEnabled = false),
                 onSelectThemeMode = {},
@@ -989,6 +1244,20 @@ private fun AppearanceSettingsLightPreview() {
                 onToggleUiSounds = {},
                 onUiSoundsVolumeChanged = {},
                 supportsDynamicColor = true,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Preview(showBackground = true, widthDp = 360)
+@Composable
+private fun FloatingBarSkinPickerSheetContentPreview() {
+    OctopusTheme(darkTheme = true, dynamicColor = false) {
+        Surface {
+            FloatingBarSkinPickerSheetContent(
+                selectedPreset = FloatingBarSkinPreset.OCTOPUS,
+                onSelectPreset = {},
             )
         }
     }

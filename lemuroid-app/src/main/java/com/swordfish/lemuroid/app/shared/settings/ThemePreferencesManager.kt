@@ -20,13 +20,14 @@ enum class ThemeMode(val prefValue: String) {
     }
 }
 
-enum class FloatingBarSkin(val prefValue: String) {
+enum class FloatingBarSkinPreset(val prefValue: String) {
     DEFAULT("default"),
     CAT("cat"),
+    OCTOPUS("octopus"),
     ;
 
     companion object {
-        fun fromPrefValue(value: String?): FloatingBarSkin {
+        fun fromPrefValue(value: String?): FloatingBarSkinPreset {
             return entries.firstOrNull { it.prefValue == value } ?: DEFAULT
         }
     }
@@ -35,7 +36,7 @@ enum class FloatingBarSkin(val prefValue: String) {
 data class ThemeSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
-    val floatingBarSkin: FloatingBarSkin = FloatingBarSkin.DEFAULT,
+    val floatingBarSkin: FloatingBarSkinPreset = FloatingBarSkinPreset.DEFAULT,
 ) {
     fun resolveDarkTheme(isSystemDark: Boolean): Boolean {
         return when (themeMode) {
@@ -72,8 +73,8 @@ class ThemePreferencesManager(
         val mode = ThemeMode.fromPrefValue(sharedPreferences.getString(themeModeKey, ThemeMode.SYSTEM.prefValue))
         val dynamic = sharedPreferences.getBoolean(dynamicColorKey, true)
         val barSkin =
-            FloatingBarSkin.fromPrefValue(
-                sharedPreferences.getString(floatingBarSkinKey, FloatingBarSkin.DEFAULT.prefValue),
+            FloatingBarSkinPreset.fromPrefValue(
+                sharedPreferences.getString(floatingBarSkinKey, FloatingBarSkinPreset.DEFAULT.prefValue),
             )
         return ThemeSettings(
             themeMode = mode,
@@ -96,7 +97,7 @@ class ThemePreferencesManager(
         _settings.value = _settings.value.copy(dynamicColor = enabled)
     }
 
-    fun setFloatingBarSkin(skin: FloatingBarSkin) {
+    fun setFloatingBarSkin(skin: FloatingBarSkinPreset) {
         sharedPreferences.edit()
             .putString(floatingBarSkinKey, skin.prefValue)
             .apply()

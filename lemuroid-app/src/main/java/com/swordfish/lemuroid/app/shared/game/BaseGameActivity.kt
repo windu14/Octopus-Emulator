@@ -474,6 +474,19 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             if (data?.getBooleanExtra(GameMenuContract.RESULT_OPEN_SCREEN_FRAME, false) == true) {
                 baseGameScreenViewModel.showScreenFrameSheet(true)
             }
+            if (data?.hasExtra(GameMenuContract.RESULT_SELECT_CONTROLLER_SKIN_ID) == true) {
+                val rawSkinId = data.getStringExtra(GameMenuContract.RESULT_SELECT_CONTROLLER_SKIN_ID)
+                val targetProfileId =
+                    if (rawSkinId.isNullOrBlank() || rawSkinId == GameMenuContract.SKIN_ID_DEFAULT) {
+                        null
+                    } else {
+                        rawSkinId
+                    }
+                val applied = baseGameScreenViewModel.selectControllerSkinFromMenu(targetProfileId)
+                if (!applied && targetProfileId != null) {
+                    displayToast(getString(R.string.skin_quick_menu_missing_toast))
+                }
+            }
             if (data?.hasExtra(GameMenuContract.RESULT_SET_CONTROL_STYLE) == true) {
                 val styleName = data.getStringExtra(GameMenuContract.RESULT_SET_CONTROL_STYLE)
                 val targetStyle =

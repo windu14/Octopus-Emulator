@@ -84,7 +84,7 @@ import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.app.shared.main.BusyActivity
 import com.swordfish.lemuroid.app.shared.main.GameLaunchTaskHandler
-import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkin
+import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkinPreset
 import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManager
 import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
 import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
@@ -285,8 +285,8 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                 )
 
             val extraBottomNavPadding =
-                if (!useNavigationRail && themeSettings.floatingBarSkin == FloatingBarSkin.CAT) {
-                    20.dp
+                if (!useNavigationRail && themeSettings.floatingBarSkin != FloatingBarSkinPreset.DEFAULT) {
+                    28.dp
                 } else {
                     0.dp
                 }

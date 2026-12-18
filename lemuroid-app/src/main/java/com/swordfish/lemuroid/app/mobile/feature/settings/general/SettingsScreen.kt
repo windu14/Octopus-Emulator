@@ -32,8 +32,8 @@ import com.swordfish.lemuroid.app.mobile.feature.settings.skins.GamepadSkinStudi
 import com.swordfish.lemuroid.app.mobile.feature.settings.skins.SkinCalibrationOverlay
 import com.swordfish.lemuroid.app.shared.audio.UiExperiencePreferences
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
-import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
-import com.swordfish.lemuroid.app.shared.skins.GamepadSkinConfig
+import com.swordfish.lemuroid.app.shared.skins.ControllerSkinProfile
+import com.swordfish.lemuroid.app.shared.skins.SystemSkinLibrary
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
@@ -60,15 +60,15 @@ fun SettingsScreen(
     val themeSettings by viewModel.themeSettings.collectAsStateWithLifecycle()
     val uiExperiencePrefs by viewModel.uiExperiencePreferences.collectAsStateWithLifecycle()
     val shaderUiState by viewModel.shaderUiState.collectAsStateWithLifecycle()
-    val skinConfigs by viewModel.skinConfigs.collectAsStateWithLifecycle()
+    val skinLibraries by viewModel.skinLibraries.collectAsStateWithLifecycle()
     val isAnyCustomSkinActive by viewModel.isAnyCustomSkinActive.collectAsStateWithLifecycle()
     val selectedSkinSystemId by viewModel.selectedSkinSystemId.collectAsStateWithLifecycle()
     val isImportingSkin by viewModel.isImportingSkin.collectAsStateWithLifecycle()
-    val currentSkinConfig =
-        remember(skinConfigs, selectedSkinSystemId) {
-            viewModel.getSkinConfig(selectedSkinSystemId)
+    val currentSkinLibrary =
+        remember(skinLibraries, selectedSkinSystemId) {
+            viewModel.getSkinLibrary(selectedSkinSystemId)
         }
-    var showSkinCalibrationDialog by remember { mutableStateOf(false) }
+    var calibratingProfileId by remember { mutableStateOf<String?>(null) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, viewModel) {
@@ -149,18 +149,18 @@ fun SettingsScreen(
             navController = navController,
             uiExperiencePreferences = uiExperiencePrefs,
             selectedSkinSystemId = selectedSkinSystemId,
-            skinConfig = currentSkinConfig,
+            skinLibrary = currentSkinLibrary,
             isImportingSkin = isImportingSkin,
             onToggleMechanicalClicks = viewModel::setMechanicalClicksEnabled,
             onMechanicalClicksVolumeChanged = viewModel::setMechanicalClicksVolume,
             onMechanicalClicksVolumeFinished = viewModel::playMechClickPreview,
             onSelectSkinSystem = viewModel::selectSkinSystem,
-            onSelectSkinControlStyle = viewModel::setSkinControlStyle,
+            onSelectSkinProfile = viewModel::selectControllerSkinProfile,
             onImportSkinClick = {
                 importSkinImageLauncher.launch(arrayOf("image/*"))
             },
-            onOpenSkinCalibration = { showSkinCalibrationDialog = true },
-            onDeleteSkinClick = viewModel::deleteSkin,
+            onOpenCalibrationForProfile = { profileId -> calibratingProfileId = profileId },
+            onDeleteSkinProfile = viewModel::deleteSkinProfile,
             onToggleSkinGlow = viewModel::setSkinTouchGlow,
             onSkinHighlightOpacityChanged = viewModel::setSkinHighlightOpacity,
         )
@@ -171,9 +171,13 @@ fun SettingsScreen(
         )
     }
 
-    if (showSkinCalibrationDialog) {
+    calibratingProfileId?.let { targetProfileId ->
+        val calibrationConfig =
+            remember(skinLibraries, selectedSkinSystemId, targetProfileId) {
+                viewModel.getSkinConfigForProfile(selectedSkinSystemId, targetProfileId)
+            }
         Dialog(
-            onDismissRequest = { showSkinCalibrationDialog = false },
+            onDismissRequest = { calibratingProfileId = null },
             properties =
                 DialogProperties(
                     usePlatformDefaultWidth = false,
@@ -181,12 +185,12 @@ fun SettingsScreen(
                 ),
         ) {
             SkinCalibrationOverlay(
-                skinConfig = currentSkinConfig,
+                skinConfig = calibrationConfig,
                 onSave = { screenBox, buttons, scaleMode ->
-                    viewModel.saveSkinCalibration(screenBox, buttons, scaleMode)
-                    showSkinCalibrationDialog = false
+                    viewModel.saveSkinCalibration(targetProfileId, screenBox, buttons, scaleMode)
+                    calibratingProfileId = null
                 },
-                onDismiss = { showSkinCalibrationDialog = false },
+                onDismiss = { calibratingProfileId = null },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -241,16 +245,16 @@ private fun InputSettings(
     navController: NavController,
     uiExperiencePreferences: UiExperiencePreferences,
     selectedSkinSystemId: String,
-    skinConfig: GamepadSkinConfig,
+    skinLibrary: SystemSkinLibrary,
     isImportingSkin: Boolean,
     onToggleMechanicalClicks: (Boolean) -> Unit,
     onMechanicalClicksVolumeChanged: (Float) -> Unit,
     onMechanicalClicksVolumeFinished: () -> Unit,
     onSelectSkinSystem: (String) -> Unit,
-    onSelectSkinControlStyle: (GamepadControlStyle) -> Unit,
+    onSelectSkinProfile: (String?) -> Unit,
     onImportSkinClick: () -> Unit,
-    onOpenSkinCalibration: () -> Unit,
-    onDeleteSkinClick: () -> Unit,
+    onOpenCalibrationForProfile: (String) -> Unit,
+    onDeleteSkinProfile: (ControllerSkinProfile) -> Unit,
     onToggleSkinGlow: (Boolean) -> Unit,
     onSkinHighlightOpacityChanged: (Float) -> Unit,
 ) {
@@ -259,13 +263,13 @@ private fun InputSettings(
     ) {
         GamepadSkinStudioSection(
             selectedSystemId = selectedSkinSystemId,
-            skinConfig = skinConfig,
+            skinLibrary = skinLibrary,
             isImporting = isImportingSkin,
             onSelectSystem = onSelectSkinSystem,
-            onSelectControlStyle = onSelectSkinControlStyle,
+            onSelectSkinProfile = onSelectSkinProfile,
             onImportSkinClick = onImportSkinClick,
-            onOpenCalibration = onOpenSkinCalibration,
-            onDeleteSkinClick = onDeleteSkinClick,
+            onOpenCalibrationForProfile = onOpenCalibrationForProfile,
+            onDeleteSkinProfile = onDeleteSkinProfile,
             onToggleTouchGlow = onToggleSkinGlow,
             onHighlightOpacityChanged = onSkinHighlightOpacityChanged,
         )

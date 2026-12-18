@@ -458,11 +458,32 @@
     <string name="settings_description_mechanical_clicks">Efek klik taktil bergaya tombol konsol/mekanikal untuk Controller Default &amp; Skin Controller (mengikuti volume Media/Game).</string>
     <string name="settings_title_mechanical_clicks_volume">Volume Klik Tombol</string>
     <string name="settings_title_floating_bar_skin">Skin Floating Bar</string>
-    <string name="settings_title_floating_bar_cat_switch">Skin Floating Bar Kucing</string>
-    <string name="settings_description_floating_bar_cat_switch">Aktifkan gaya floating bar kucing cozy pada navigasi bawah.</string>
-    <string name="settings_description_floating_bar_skin">Pilih gaya bilah navigasi bawah antara Material 3 Default atau Skin Kucing Cozy.</string>
+    <string name="settings_description_floating_bar_skin">Pilih bingkai pembungkus untuk bilah navigasi bawah tanpa mengubah ikon &amp; animasi Default.</string>
     <string name="floating_bar_skin_default">Default</string>
-    <string name="floating_bar_skin_cat">Skin Kucing</string>
-    <string name="floating_bar_skin_cat_preview_label">Pratinjau Langsung (Ketuk ikon untuk mencoba animasi)</string>
+    <string name="floating_bar_skin_default_desc">Bilah navigasi mengambang Material 3 standar.</string>
+    <string name="floating_bar_skin_cat">Kucing Cozy</string>
+    <string name="floating_bar_skin_cat_desc">Bingkai kapsul krem hangat dengan kucing tidur di atas bar.</string>
+    <string name="floating_bar_skin_octopus">Octopus Lucu</string>
+    <string name="floating_bar_skin_octopus_desc">Bingkai kapsul ungu pastel dengan maskot gurita &amp; gelembung.</string>
+
+    <string name="skin_controller_default_name">Controller Default</string>
+    <string name="skin_controller_default_subtitle">Tata letak tombol sentuh bawaan Octopus</string>
+    <string name="skin_selector_row_title">Skin Controller Aktif</string>
+    <string name="skin_selector_saved_count">%1$d skin tersimpan</string>
+    <string name="skin_picker_sheet_title">Pilih Skin Controller (%1$s)</string>
+    <string name="skin_picker_sheet_subtitle">Tambah beberapa skin tanpa menimpa kalibrasi lama. Pilih skin aktif atau kembali ke Default kapan saja.</string>
+    <string name="skin_add_new_action">Tambah Skin</string>
+    <string name="skin_add_from_gallery_action">Tambah Skin dari Galeri</string>
+    <string name="skin_calibrated_badge">Terkalibrasi</string>
+    <string name="skin_uncalibrated_badge">Belum Dikalibrasi</string>
+    <string name="skin_import_profile_success">Skin \'%1$s\' berhasil ditambahkan</string>
+    <string name="skin_profile_deleted_toast">Skin \'%1$s\' berhasil dihapus</string>
+    <string name="skin_delete_confirm_title">Hapus Skin Controller?</string>
+    <string name="skin_delete_confirm_message">Skin \'%1$s\' dan kalibrasinya akan dihapus permanen. Jika sedang aktif, kontrol akan kembali ke Controller Default.</string>
+    <string name="skin_delete_confirm_action">Hapus</string>
+    <string name="skin_calibrate_profile_cd">Kalibrasi skin %1$s</string>
+    <string name="skin_delete_profile_cd">Hapus skin %1$s</string>
+    <string name="skin_game_menu_picker_title">Pilih Skin Controller</string>
+    <string name="skin_game_menu_empty_hint">Belum ada skin tersimpan untuk %1$s. Tambahkan skin melalui Pengaturan → Input.</string>
 
 </resources>

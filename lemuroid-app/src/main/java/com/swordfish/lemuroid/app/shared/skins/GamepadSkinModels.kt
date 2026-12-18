@@ -100,6 +100,107 @@ data class SkinButtonLayout(
     }
 }
 
+/**
+ * Isolated per-profile calibration state holding game viewport area, scale mode, and button hitboxes.
+ */
+@Serializable
+data class ControllerCalibration(
+    val screenBox: NormalizedRect,
+    val screenScaleMode: SkinScreenScaleMode = SkinScreenScaleMode.FIT,
+    val buttons: List<SkinButtonLayout>,
+)
+
+/**
+ * Saved user-imported Controller Skin profile with its own local PNG asset and isolated calibration.
+ */
+@Serializable
+data class ControllerSkinProfile(
+    val id: String,
+    val name: String,
+    val imagePath: String,
+    val imageWidth: Int,
+    val imageHeight: Int,
+    val topFillColorArgb: Long = GamepadSkinConfig.DEFAULT_FILL_COLOR_ARGB,
+    val bottomFillColorArgb: Long = GamepadSkinConfig.DEFAULT_FILL_COLOR_ARGB,
+    val isTransparentCutout: Boolean = false,
+    val calibration: ControllerCalibration,
+    val isCalibrated: Boolean = false,
+) {
+    val hasValidImage: Boolean
+        get() = imagePath.isNotBlank() && imageWidth > 0 && imageHeight > 0
+}
+
+/**
+ * Per-system multi-slot skin library. [activeControllerSkinId] == null means Controller Default.
+ */
+@Serializable
+data class SystemSkinLibrary(
+    val systemId: String,
+    val activeControllerSkinId: String? = null,
+    val profiles: List<ControllerSkinProfile> = emptyList(),
+    val touchGlowEnabled: Boolean = true,
+    val highlightOpacity: Float = GamepadSkinConfig.DEFAULT_HIGHLIGHT_OPACITY,
+) {
+    val clampedHighlightOpacity: Float
+        get() = highlightOpacity.coerceIn(0.05f, 0.70f)
+
+    fun activeProfileOrNull(): ControllerSkinProfile? {
+        val activeId = activeControllerSkinId ?: return null
+        return profiles.firstOrNull { it.id == activeId }
+    }
+
+    fun toActiveGamepadSkinConfig(): GamepadSkinConfig {
+        val active = activeProfileOrNull()
+        return if (active != null && active.hasValidImage) {
+            GamepadSkinConfig(
+                systemId = systemId,
+                controlStyle = GamepadControlStyle.CUSTOM_SKIN,
+                imagePath = active.imagePath,
+                imageWidth = active.imageWidth,
+                imageHeight = active.imageHeight,
+                topFillColorArgb = active.topFillColorArgb,
+                bottomFillColorArgb = active.bottomFillColorArgb,
+                isTransparentCutout = active.isTransparentCutout,
+                touchGlowEnabled = touchGlowEnabled,
+                highlightOpacity = highlightOpacity,
+                screenBox = active.calibration.screenBox,
+                screenScaleMode = active.calibration.screenScaleMode,
+                buttons = active.calibration.buttons,
+            )
+        } else {
+            GamepadSkinConfig(
+                systemId = systemId,
+                controlStyle = GamepadControlStyle.DEFAULT,
+                touchGlowEnabled = touchGlowEnabled,
+                highlightOpacity = highlightOpacity,
+                screenBox = GamepadSkinPresets.defaultScreenBox(systemId),
+                screenScaleMode = SkinScreenScaleMode.FIT,
+                buttons = GamepadSkinPresets.defaultButtons(systemId),
+            )
+        }
+    }
+
+    fun toGamepadSkinConfigForProfile(profileId: String): GamepadSkinConfig? {
+        val profile = profiles.firstOrNull { it.id == profileId } ?: return null
+        if (!profile.hasValidImage) return null
+        return GamepadSkinConfig(
+            systemId = systemId,
+            controlStyle = GamepadControlStyle.CUSTOM_SKIN,
+            imagePath = profile.imagePath,
+            imageWidth = profile.imageWidth,
+            imageHeight = profile.imageHeight,
+            topFillColorArgb = profile.topFillColorArgb,
+            bottomFillColorArgb = profile.bottomFillColorArgb,
+            isTransparentCutout = profile.isTransparentCutout,
+            touchGlowEnabled = touchGlowEnabled,
+            highlightOpacity = highlightOpacity,
+            screenBox = profile.calibration.screenBox,
+            screenScaleMode = profile.calibration.screenScaleMode,
+            buttons = profile.calibration.buttons,
+        )
+    }
+}
+
 @Serializable
 data class GamepadSkinConfig(
     val systemId: String,

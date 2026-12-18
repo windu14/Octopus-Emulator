@@ -3,7 +3,6 @@ package com.swordfish.lemuroid.app.mobile.feature.main
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,11 +17,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -51,10 +47,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -71,21 +65,16 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
-import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkin
-import com.swordfish.lemuroid.app.shared.skins.CatFloatingBarSlices
-import com.swordfish.lemuroid.app.shared.skins.FloatingBarSkinSlicer
+import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkinPreset
+import com.swordfish.lemuroid.app.shared.skins.FloatingBarSkinFrame
+import com.swordfish.lemuroid.app.shared.skins.FloatingBarSkinLoader
 
 /**
- * Extra bottom clearance needed by scrollable lists when the Cat Floating Bar topper is active.
+ * Extra bottom clearance needed by scrollable lists when a themed Floating Bar topper is active.
  */
 val LocalFloatingBarExtraBottomPadding = compositionLocalOf { 0.dp }
 
-private val CatBackdropLight = Color(0xF2FFF7EC)
-private val CatBackdropDark = Color(0xF22A221E)
-private val CatLabelLight = Color(0xFF4E3424)
-private val CatLabelDark = Color(0xFFFFE7CE)
-private val CatCapsuleHeight = 60.dp
-private val CatBarWidth = 264.dp
+private val WrappedCapsuleEstimatedHeight = 66.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -93,7 +82,7 @@ fun MainNavigationBar(
     currentRoute: MainRoute?,
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    floatingBarSkin: FloatingBarSkin = FloatingBarSkin.DEFAULT,
+    floatingBarSkin: FloatingBarSkinPreset = FloatingBarSkinPreset.DEFAULT,
     scrollBehavior: FloatingToolbarScrollBehavior? = null,
     onNavigateSound: () -> Unit = {},
 ) {
@@ -114,8 +103,19 @@ fun MainNavigationBar(
         }
 
         when (floatingBarSkin) {
-            FloatingBarSkin.CAT -> {
-                CatFloatingNavigationBar(
+            FloatingBarSkinPreset.DEFAULT -> {
+                OctopusFloatingBottomBar(
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigateDestination,
+                    scrollBehavior = scrollBehavior,
+                )
+            }
+
+            FloatingBarSkinPreset.CAT,
+            FloatingBarSkinPreset.OCTOPUS,
+            -> {
+                WrappedFloatingBottomBar(
+                    preset = floatingBarSkin,
                     currentRoute = currentRoute,
                     onNavigate = onNavigateDestination,
                     scrollBehavior = scrollBehavior,
@@ -128,60 +128,52 @@ fun MainNavigationBar(
                     },
                 )
             }
-
-            FloatingBarSkin.DEFAULT -> {
-                OctopusFloatingBottomBar(
-                    currentRoute = currentRoute,
-                    onNavigate = onNavigateDestination,
-                    scrollBehavior = scrollBehavior,
-                )
-            }
         }
     }
 }
 
 @Composable
-private fun rememberCatFloatingBarSlices(): CatFloatingBarSlices? {
+private fun rememberFloatingBarSkinFrame(preset: FloatingBarSkinPreset): FloatingBarSkinFrame? {
     val context = LocalContext.current
-    var slices by remember { mutableStateOf(FloatingBarSkinSlicer.getCached()) }
-    LaunchedEffect(context) {
-        if (slices == null) {
-            slices = FloatingBarSkinSlicer.loadCatSkinSlices(context)
+    var frame by remember(preset) { mutableStateOf(FloatingBarSkinLoader.getCached(preset)) }
+    LaunchedEffect(context, preset) {
+        if (frame == null) {
+            frame = FloatingBarSkinLoader.loadFrame(context, preset)
         }
     }
-    return slices
+    return frame
 }
 
 /**
- * Cat-themed floating navigation bar aligned in compact size (60dp capsule),
- * scroll hide/reveal physics (HorizontalFloatingToolbar + scrollBehavior), and
- * expressive tab-switch animation (expandHorizontally label + spring pill) with OctopusFloatingBottomBar.
+ * Wrapper-only themed Floating Navigation Bar.
+ *
+ * Keeps the Default Octopus Floating Bottom Bar (solid M3 Surface, default Material icons,
+ * labels, active pill, spring motion, and touch targets) 100% intact underneath while overlaying
+ * the selected mascot frame non-interactively around the outer rim.
  */
 @OptIn(
     ExperimentalMaterial3Api::class,
     ExperimentalMaterial3ExpressiveApi::class,
 )
 @Composable
-fun CatFloatingNavigationBar(
+fun WrappedFloatingBottomBar(
+    preset: FloatingBarSkinPreset,
     currentRoute: MainRoute?,
     onNavigate: (MainNavigationRoutes) -> Unit,
     modifier: Modifier = Modifier,
     scrollBehavior: FloatingToolbarScrollBehavior? = null,
     fallback: @Composable () -> Unit = {},
 ) {
-    val slices = rememberCatFloatingBarSlices()
-    if (slices == null) {
+    val frame = rememberFloatingBarSkinFrame(preset)
+    if (frame == null) {
         fallback()
         return
     }
 
-    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val backdropColor = if (isDarkSurface) CatBackdropDark else CatBackdropLight
-    val activeLabelColor = if (isDarkSurface) CatLabelDark else CatLabelLight
-
-    val topperRatio = slices.topperRatio.coerceIn(0.20f, 0.42f)
-    val topperHeight = (CatCapsuleHeight * (topperRatio / (1f - topperRatio))).coerceIn(22.dp, 32.dp)
-    val totalHeight = CatCapsuleHeight + topperHeight
+    val topperRatio = frame.topperRatio.coerceIn(0.20f, 0.42f)
+    val topperHeight =
+        (WrappedCapsuleEstimatedHeight * (topperRatio / (1f - topperRatio)))
+            .coerceIn(26.dp, 38.dp)
 
     HorizontalFloatingToolbar(
         expanded = true,
@@ -200,173 +192,37 @@ fun CatFloatingNavigationBar(
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 12.dp)
-                .testTag("cat_floating_bottom_navigation"),
+                .testTag("wrapped_floating_bottom_navigation_${preset.prefValue}"),
     ) {
         Box(
-            modifier =
-                Modifier
-                    .widthIn(min = 248.dp, max = CatBarWidth)
-                    .width(CatBarWidth)
-                    .height(totalHeight)
-                    .graphicsLayer { clip = false },
+            contentAlignment = Alignment.BottomCenter,
+            modifier = Modifier.graphicsLayer { clip = false },
         ) {
-            // Layer 1: Inner cozy backdrop pill tucked cleanly inside the peach-cream rim
+            // Layer 1 (Bottom): Intact solid Default Floating Bottom Bar tucked cleanly inside the rim
             Surface(
                 shape = CircleShape,
-                color = backdropColor,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 shadowElevation = 8.dp,
                 modifier =
                     Modifier
-                        .offset(x = 4.dp, y = topperHeight + 3.dp)
-                        .width(CatBarWidth - 8.dp)
-                        .height(CatCapsuleHeight - 6.dp),
-            ) {}
-
-            // Layer 2: Interactive tab items with identical M3 Expressive switching motion as Default
-            Row(
-                modifier =
-                    Modifier
-                        .offset(x = 0.dp, y = topperHeight)
-                        .width(CatBarWidth)
-                        .height(CatCapsuleHeight)
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                        .padding(top = topperHeight + 3.dp, bottom = 3.dp, start = 4.dp, end = 4.dp)
+                        .widthIn(min = 272.dp),
             ) {
-                MainNavigationRoutes.entries.forEach { destination ->
-                    val isSelected = currentRoute?.root == destination.route
-                    val iconBitmap =
-                        when (destination) {
-                            MainNavigationRoutes.HOME -> slices.homeIconBitmap
-                            MainNavigationRoutes.COLLECTION -> slices.libraryIconBitmap
-                            MainNavigationRoutes.SETTINGS -> slices.settingsIconBitmap
-                        }
-                    CatFloatingTabItem(
-                        destination = destination,
-                        iconBitmap = iconBitmap,
-                        activeIndicatorBitmap = slices.activeIndicatorBitmap,
-                        isSelected = isSelected,
-                        activeLabelColor = activeLabelColor,
-                        onClick = { onNavigate(destination) },
-                    )
-                }
+                DefaultFloatingBarItemsRow(
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                )
             }
 
-            // Layer 3: Outer peach-cream capsule frame with sleeping cat resting on top rim
+            // Layer 2 (Top): Non-interactive decorative outer rim & mascot topper overlay
             Image(
-                bitmap = slices.barFrameWithTopperBitmap,
+                bitmap = frame.frameBitmap,
                 contentDescription = null,
                 contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.matchParentSize(),
             )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun CatFloatingTabItem(
-    destination: MainNavigationRoutes,
-    iconBitmap: ImageBitmap,
-    activeIndicatorBitmap: ImageBitmap,
-    isSelected: Boolean,
-    activeLabelColor: Color,
-    onClick: () -> Unit,
-) {
-    val labelText = stringResource(destination.titleId)
-    val indicatorAlpha by animateFloatAsState(
-        targetValue = if (isSelected) 1f else 0f,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "cat_nav_pill_alpha_${destination.name}",
-    )
-    val iconScale by animateFloatAsState(
-        targetValue = if (isSelected) 1.06f else 0.92f,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "cat_nav_icon_scale_${destination.name}",
-    )
-    val iconAlpha by animateFloatAsState(
-        targetValue = if (isSelected) 1f else 0.72f,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "cat_nav_icon_alpha_${destination.name}",
-    )
-
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = Color.Transparent,
-        contentColor = activeLabelColor,
-        modifier =
-            Modifier
-                .heightIn(min = 48.dp)
-                .animateContentSize(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec())
-                .semantics {
-                    role = Role.Tab
-                    selected = isSelected
-                    contentDescription = labelText
-                }
-                .testTag("bottom_nav_${destination.name.lowercase()}"),
-    ) {
-        Box(
-            modifier = Modifier.heightIn(min = 48.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (indicatorAlpha > 0.01f) {
-                Image(
-                    bitmap = activeIndicatorBitmap,
-                    contentDescription = null,
-                    contentScale = ContentScale.FillBounds,
-                    modifier =
-                        Modifier
-                            .matchParentSize()
-                            .padding(vertical = 2.dp)
-                            .graphicsLayer { alpha = indicatorAlpha },
-                )
-            }
-
-            Row(
-                modifier =
-                    Modifier.padding(
-                        horizontal = if (isSelected) 14.dp else 11.dp,
-                        vertical = 10.dp,
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                Image(
-                    bitmap = iconBitmap,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier =
-                        Modifier
-                            .size(24.dp)
-                            .graphicsLayer {
-                                scaleX = iconScale
-                                scaleY = iconScale
-                                alpha = iconAlpha
-                            },
-                )
-                AnimatedVisibility(
-                    visible = isSelected,
-                    enter =
-                        fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                            expandHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()),
-                    exit =
-                        fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                            shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = labelText,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = activeLabelColor,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                    }
-                }
-            }
         }
     }
 }
@@ -399,6 +255,26 @@ fun OctopusFloatingBottomBar(
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 12.dp)
                 .testTag("floating_bottom_navigation"),
+    ) {
+        DefaultFloatingBarItemsRow(
+            currentRoute = currentRoute,
+            onNavigate = onNavigate,
+            contentPadding = PaddingValues(0.dp),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun DefaultFloatingBarItemsRow(
+    currentRoute: MainRoute?,
+    onNavigate: (MainNavigationRoutes) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    Row(
+        modifier = Modifier.padding(contentPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
     ) {
         MainNavigationRoutes.entries.forEach { destination ->
             val isSelected = currentRoute?.root == destination.route
