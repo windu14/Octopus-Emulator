@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.octopus.emulator.R
+import com.swordfish.lemuroid.app.mobile.feature.main.LocalFloatingBarExtraBottomPadding
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidEmptyView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameCard
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
@@ -121,13 +122,14 @@ private fun HomeScreenContent(
     onEnableMicrophoneClicked: () -> Unit,
     onSetDirectoryClicked: () -> Unit,
 ) {
+    val extraBottomPadding = LocalFloatingBarExtraBottomPadding.current
     Column(
         modifier =
             modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(top = 12.dp, bottom = 124.dp),
+                .padding(top = 12.dp, bottom = 124.dp + extraBottomPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         HomeHeroHeader(

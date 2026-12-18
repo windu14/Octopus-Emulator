@@ -7,6 +7,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
+import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
 import com.swordfish.lemuroid.common.coroutines.launchOnState
 import com.swordfish.lemuroid.common.coroutines.safeCollect
@@ -42,6 +43,7 @@ class GameViewModelTouchControls(
     private val inputs: GameViewModelInput,
     private val tilt: GameViewModelTilt,
     private val sideEffects: GameViewModelSideEffects,
+    private val uiSoundManager: UiSoundManager,
     private val scope: CoroutineScope,
 ) : DefaultLifecycleObserver {
     private val touchControlId = MutableStateFlow(TouchControllerID.GBA)
@@ -49,6 +51,8 @@ class GameViewModelTouchControls(
     private val menuPressed = MutableStateFlow(false)
     private val showEditControls = MutableStateFlow(false)
     private val hapticFeedbackMode = MutableStateFlow(HapticFeedbackMode.NONE)
+    private val pressedButtonStates = HashMap<Int, Boolean>()
+    private val lastDirectionAxes = HashMap<Int, Pair<Int, Int>>()
 
     private var loadingMenuJob: Job? = null
 
@@ -175,6 +179,15 @@ class GameViewModelTouchControls(
     }
 
     private fun handleVirtualInputButton(event: InputEvent.Button) {
+        val wasPressed = pressedButtonStates[event.id] == true
+        if (event.pressed != wasPressed) {
+            pressedButtonStates[event.id] = event.pressed
+            if (event.pressed) {
+                uiSoundManager.playMechButtonDown(event.id)
+            } else {
+                uiSoundManager.playMechKeyUp()
+            }
+        }
         val action = if (event.pressed) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP
         retroGameView.retroGameView?.sendKeyEvent(action, event.id)
     }
@@ -184,6 +197,17 @@ class GameViewModelTouchControls(
         xAxis: Float,
         yAxis: Float,
     ) {
+        val qx = quantizeAxis(xAxis)
+        val qy = quantizeAxis(yAxis)
+        val prev = lastDirectionAxes[id] ?: (0 to 0)
+        if (qx != prev.first || qy != prev.second) {
+            lastDirectionAxes[id] = qx to qy
+            val enteredNewDirection = (qx != 0 && qx != prev.first) || (qy != 0 && qy != prev.second)
+            if (enteredNewDirection) {
+                uiSoundManager.playMechDpadTick()
+            }
+        }
+
         when (id) {
             ComposeTouchLayouts.MOTION_SOURCE_DPAD -> {
                 retroGameView.retroGameView?.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, xAxis, yAxis)
@@ -224,7 +248,16 @@ class GameViewModelTouchControls(
         }
     }
 
+    private fun quantizeAxis(value: Float): Int {
+        return when {
+            value >= DIRECTION_EDGE_THRESHOLD -> 1
+            value <= -DIRECTION_EDGE_THRESHOLD -> -1
+            else -> 0
+        }
+    }
+
     companion object {
         const val MENU_LOADING_ANIMATION_MILLIS = 500
+        private const val DIRECTION_EDGE_THRESHOLD = 0.35f
     }
 }

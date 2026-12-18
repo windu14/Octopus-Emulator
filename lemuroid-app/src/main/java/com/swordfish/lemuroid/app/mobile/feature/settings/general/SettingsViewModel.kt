@@ -12,6 +12,7 @@ import com.swordfish.lemuroid.app.shared.audio.UiExperiencePreferences
 import com.swordfish.lemuroid.app.shared.audio.UiSoundManager
 import com.swordfish.lemuroid.app.shared.covers.ThrottleFailedThumbnailsInterceptor
 import com.swordfish.lemuroid.app.shared.library.PendingOperationsMonitor
+import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkin
 import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
 import com.swordfish.lemuroid.app.shared.settings.ThemeMode
 import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
@@ -167,6 +168,15 @@ class SettingsViewModel(
         themePreferencesManager.setDynamicColor(enabled)
     }
 
+    fun setFloatingBarSkin(skin: FloatingBarSkin) {
+        uiSoundManager.playTick()
+        themePreferencesManager.setFloatingBarSkin(skin)
+    }
+
+    fun playUiTick() {
+        uiSoundManager.playTick()
+    }
+
     fun setCartridgeAnimationEnabled(enabled: Boolean) {
         uiSoundManager.playTick()
         uiSoundManager.setCartridgeAnimationEnabled(enabled)
@@ -181,6 +191,17 @@ class SettingsViewModel(
 
     fun setUiSoundsVolume(volume: Float) {
         uiSoundManager.setUiSoundsVolume(volume)
+    }
+
+    fun setMechanicalClicksEnabled(enabled: Boolean) {
+        uiSoundManager.setMechanicalClicksEnabled(enabled)
+        if (enabled) {
+            uiSoundManager.playMechFaceDown()
+        }
+    }
+
+    fun setMechanicalClicksVolume(volume: Float) {
+        uiSoundManager.setMechanicalClicksVolume(volume)
     }
 
     fun selectSkinSystem(systemId: String) {

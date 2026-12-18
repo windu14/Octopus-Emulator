@@ -180,6 +180,7 @@ class BaseGameScreenViewModel(
             inputs,
             tilt,
             sideEffects,
+            uiSoundManager,
             viewModelScope,
         )
     val currentGame: Game = game
@@ -296,10 +297,6 @@ class BaseGameScreenViewModel(
     fun isScreenFrameSheetShown(): StateFlow<Boolean> = screenFrameSheetVisible.asStateFlow()
 
     fun showScreenFrameSheet(show: Boolean) {
-        if (show && activeCustomSkin.value != null) {
-            screenFrameSheetVisible.value = false
-            return
-        }
         if (show) {
             screenDisplayPreferencesManager.reload()
         }
@@ -321,16 +318,11 @@ class BaseGameScreenViewModel(
 
     fun setControlStyleFromMenu(style: GamepadControlStyle): Boolean {
         gamepadSkinManager.reload()
-        val changed =
-            gamepadSkinManager.setControlStyle(
-                systemId = currentGame.systemId,
-                style = style,
-                requireSkinForCustom = true,
-            )
-        if (changed && style == GamepadControlStyle.CUSTOM_SKIN) {
-            screenFrameSheetVisible.value = false
-        }
-        return changed
+        return gamepadSkinManager.setControlStyle(
+            systemId = currentGame.systemId,
+            style = style,
+            requireSkinForCustom = true,
+        )
     }
 
     fun saveSkinCalibration(

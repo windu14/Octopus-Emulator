@@ -26,6 +26,7 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -82,6 +84,7 @@ import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.app.shared.main.BusyActivity
 import com.swordfish.lemuroid.app.shared.main.GameLaunchTaskHandler
+import com.swordfish.lemuroid.app.shared.settings.FloatingBarSkin
 import com.swordfish.lemuroid.app.shared.settings.ScreenDisplayPreferencesManager
 import com.swordfish.lemuroid.app.shared.settings.SettingsInteractor
 import com.swordfish.lemuroid.app.shared.settings.ThemePreferencesManager
@@ -281,250 +284,262 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
                     exitDirection = FloatingToolbarExitDirection.Bottom,
                 )
 
-            Row(modifier = Modifier.fillMaxSize()) {
-                if (useNavigationRail) {
-                    OctopusNavigationRail(
-                        currentRoute = currentRoute,
-                        navController = navController,
-                        onNavigateSound = uiSoundManager::playTick,
-                    )
+            val extraBottomNavPadding =
+                if (!useNavigationRail && themeSettings.floatingBarSkin == FloatingBarSkin.CAT) {
+                    28.dp
+                } else {
+                    0.dp
                 }
+            val useDefaultScrollBehavior =
+                !useNavigationRail && themeSettings.floatingBarSkin == FloatingBarSkin.DEFAULT
 
-                Box(modifier = Modifier.weight(1f)) {
-                    Scaffold(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .then(
-                                    if (!useNavigationRail) {
-                                        Modifier.nestedScroll(bottomBarScrollBehavior)
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                        topBar = {
-                            MainTopBar(
-                                currentRoute = currentRoute,
-                                navController = navController,
-                                onHelpPressed = onHelpPressed,
-                                mainUIState = mainUIState,
-                                onUpdateQueryString = { mainViewModel.changeQueryString(it) },
-                            )
-                        },
-                    ) { padding ->
-                        NavHost(
-                            modifier = Modifier.fillMaxSize(),
-                            navController = navController,
-                            startDestination = MainRoute.HOME.route,
-                        ) {
-                            composable(MainRoute.HOME) {
-                                HomeScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory =
-                                                HomeViewModel.Factory(
-                                                    applicationContext,
-                                                    retrogradeDb,
-                                                    coresSelection,
-                                                ),
-                                        ),
-                                    onGameClick = onGameClick,
-                                    onGameLongClick = onGameLongClick,
-                                    onOpenCoreSelection = {
-                                        navController.navigateToRoute(MainRoute.SETTINGS_CORES_SELECTION)
-                                    },
-                                )
-                            }
-                            composable(MainRoute.COLLECTION) {
-                                CollectionScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory =
-                                                CollectionViewModel.Factory(
-                                                    applicationContext,
-                                                    retrogradeDb,
-                                                ),
-                                        ),
-                                    onGameClick = onGameClick,
-                                    onGameLongClick = onGameLongClick,
-                                    onGameFavoriteToggle = onGameFavoriteToggle,
-                                    onOpenCoreSelection = {
-                                        navController.navigateToRoute(MainRoute.SETTINGS_CORES_SELECTION)
-                                    },
-                                    onOpenBiosInfo = {
-                                        navController.navigateToRoute(MainRoute.SETTINGS_BIOS)
-                                    },
-                                    onOpenApplyPatch = {
-                                        uiSoundManager.playTick()
-                                        applyPatchBaseGameState.value = null
-                                        applyPatchSheetVisible.value = true
-                                    },
-                                    onUiTickSound = uiSoundManager::playTick,
-                                )
-                            }
-                            composable(MainRoute.FAVORITES) {
-                                FavoritesScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory = FavoritesViewModel.Factory(retrogradeDb),
-                                        ),
-                                    onGameClick = onGameClick,
-                                    onGameLongClick = onGameLongClick,
-                                )
-                            }
-                            composable(MainRoute.SEARCH) {
-                                SearchScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory = SearchViewModel.Factory(retrogradeDb),
-                                        ),
-                                    searchQuery = mainUIState.searchQuery,
-                                    onGameClick = onGameClick,
-                                    onGameLongClick = onGameLongClick,
-                                    onGameFavoriteToggle = onGameFavoriteToggle,
-                                    onResetSearchQuery = { mainViewModel.changeQueryString("") },
-                                )
-                            }
-                            composable(MainRoute.SYSTEMS) {
-                                MetaSystemsScreen(
-                                    modifier = Modifier.padding(padding),
-                                    navController = navController,
-                                    viewModel =
-                                        viewModel(
-                                            factory =
-                                                MetaSystemsViewModel.Factory(
-                                                    retrogradeDb,
-                                                    applicationContext,
-                                                ),
-                                        ),
-                                )
-                            }
-                            composable(MainRoute.SYSTEM_GAMES) { entry ->
-                                val metaSystemId = entry.arguments?.getString("metaSystemId")
-                                GamesScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory =
-                                                GamesViewModel.Factory(
-                                                    retrogradeDb,
-                                                    MetaSystemID.valueOf(metaSystemId!!),
-                                                ),
-                                        ),
-                                    onGameClick = onGameClick,
-                                    onGameLongClick = onGameLongClick,
-                                    onGameFavoriteToggle = onGameFavoriteToggle,
-                                )
-                            }
-                            composable(MainRoute.SETTINGS) {
-                                SettingsScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory =
-                                                SettingsViewModel.Factory(
-                                                    applicationContext,
-                                                    settingsInteractor,
-                                                    lemuroidLibrary,
-                                                    saveSyncManager,
-                                                    FlowSharedPreferences(
-                                                        SharedPreferencesHelper.getLegacySharedPreferences(
-                                                            applicationContext,
-                                                        ),
-                                                    ),
-                                                    themePreferencesManager,
-                                                    customShaderManager,
-                                                    runtimeStatusTracker,
-                                                    gamepadSkinManager,
-                                                    uiSoundManager,
-                                                ),
-                                        ),
-                                    navController = navController,
-                                )
-                            }
-                            composable(MainRoute.SETTINGS_ADVANCED) {
-                                AdvancedSettingsScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory =
-                                                AdvancedSettingsViewModel.Factory(
-                                                    applicationContext,
-                                                    settingsInteractor,
-                                                ),
-                                        ),
-                                    navController = navController,
-                                )
-                            }
-                            composable(MainRoute.SETTINGS_BIOS) {
-                                BiosScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory = BiosSettingsViewModel.Factory(biosManager),
-                                        ),
-                                )
-                            }
-                            composable(MainRoute.SETTINGS_CORES_SELECTION) {
-                                CoresSelectionScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory =
-                                                CoresSelectionViewModel.Factory(
-                                                    applicationContext,
-                                                    coresSelection,
-                                                ),
-                                        ),
-                                )
-                            }
-                            composable(MainRoute.SETTINGS_INPUT_DEVICES) {
-                                InputDevicesSettingsScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory =
-                                                InputDevicesSettingsViewModel.Factory(
-                                                    applicationContext,
-                                                    inputDeviceManager,
-                                                ),
-                                        ),
-                                )
-                            }
-                            composable(MainRoute.SETTINGS_SAVE_SYNC) {
-                                SaveSyncSettingsScreen(
-                                    modifier = Modifier.padding(padding),
-                                    viewModel =
-                                        viewModel(
-                                            factory =
-                                                SaveSyncSettingsViewModel.Factory(
-                                                    application,
-                                                    saveSyncManager,
-                                                ),
-                                        ),
-                                )
-                            }
-                            composable(MainRoute.SETTINGS_SCREEN_FRAME) {
-                                ScreenFrameEditorScreen(
-                                    modifier = Modifier.padding(padding),
-                                    preferencesManager = screenDisplayPreferencesManager,
-                                )
-                            }
-                        }
-                    }
-
-                    if (!useNavigationRail) {
-                        MainNavigationBar(
+            CompositionLocalProvider(LocalFloatingBarExtraBottomPadding provides extraBottomNavPadding) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    if (useNavigationRail) {
+                        OctopusNavigationRail(
                             currentRoute = currentRoute,
                             navController = navController,
-                            scrollBehavior = bottomBarScrollBehavior,
                             onNavigateSound = uiSoundManager::playTick,
-                            modifier = Modifier.align(Alignment.BottomCenter),
                         )
+                    }
+
+                    Box(modifier = Modifier.weight(1f)) {
+                        Scaffold(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .then(
+                                        if (useDefaultScrollBehavior) {
+                                            Modifier.nestedScroll(bottomBarScrollBehavior)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
+                            topBar = {
+                                MainTopBar(
+                                    currentRoute = currentRoute,
+                                    navController = navController,
+                                    onHelpPressed = onHelpPressed,
+                                    mainUIState = mainUIState,
+                                    onUpdateQueryString = { mainViewModel.changeQueryString(it) },
+                                )
+                            },
+                        ) { padding ->
+                            NavHost(
+                                modifier = Modifier.fillMaxSize(),
+                                navController = navController,
+                                startDestination = MainRoute.HOME.route,
+                            ) {
+                                composable(MainRoute.HOME) {
+                                    HomeScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory =
+                                                    HomeViewModel.Factory(
+                                                        applicationContext,
+                                                        retrogradeDb,
+                                                        coresSelection,
+                                                    ),
+                                            ),
+                                        onGameClick = onGameClick,
+                                        onGameLongClick = onGameLongClick,
+                                        onOpenCoreSelection = {
+                                            navController.navigateToRoute(MainRoute.SETTINGS_CORES_SELECTION)
+                                        },
+                                    )
+                                }
+                                composable(MainRoute.COLLECTION) {
+                                    CollectionScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory =
+                                                    CollectionViewModel.Factory(
+                                                        applicationContext,
+                                                        retrogradeDb,
+                                                    ),
+                                            ),
+                                        onGameClick = onGameClick,
+                                        onGameLongClick = onGameLongClick,
+                                        onGameFavoriteToggle = onGameFavoriteToggle,
+                                        onOpenCoreSelection = {
+                                            navController.navigateToRoute(MainRoute.SETTINGS_CORES_SELECTION)
+                                        },
+                                        onOpenBiosInfo = {
+                                            navController.navigateToRoute(MainRoute.SETTINGS_BIOS)
+                                        },
+                                        onOpenApplyPatch = {
+                                            uiSoundManager.playTick()
+                                            applyPatchBaseGameState.value = null
+                                            applyPatchSheetVisible.value = true
+                                        },
+                                        onUiTickSound = uiSoundManager::playTick,
+                                    )
+                                }
+                                composable(MainRoute.FAVORITES) {
+                                    FavoritesScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory = FavoritesViewModel.Factory(retrogradeDb),
+                                            ),
+                                        onGameClick = onGameClick,
+                                        onGameLongClick = onGameLongClick,
+                                    )
+                                }
+                                composable(MainRoute.SEARCH) {
+                                    SearchScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory = SearchViewModel.Factory(retrogradeDb),
+                                            ),
+                                        searchQuery = mainUIState.searchQuery,
+                                        onGameClick = onGameClick,
+                                        onGameLongClick = onGameLongClick,
+                                        onGameFavoriteToggle = onGameFavoriteToggle,
+                                        onResetSearchQuery = { mainViewModel.changeQueryString("") },
+                                    )
+                                }
+                                composable(MainRoute.SYSTEMS) {
+                                    MetaSystemsScreen(
+                                        modifier = Modifier.padding(padding),
+                                        navController = navController,
+                                        viewModel =
+                                            viewModel(
+                                                factory =
+                                                    MetaSystemsViewModel.Factory(
+                                                        retrogradeDb,
+                                                        applicationContext,
+                                                    ),
+                                            ),
+                                    )
+                                }
+                                composable(MainRoute.SYSTEM_GAMES) { entry ->
+                                    val metaSystemId = entry.arguments?.getString("metaSystemId")
+                                    GamesScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory =
+                                                    GamesViewModel.Factory(
+                                                        retrogradeDb,
+                                                        MetaSystemID.valueOf(metaSystemId!!),
+                                                    ),
+                                            ),
+                                        onGameClick = onGameClick,
+                                        onGameLongClick = onGameLongClick,
+                                        onGameFavoriteToggle = onGameFavoriteToggle,
+                                    )
+                                }
+                                composable(MainRoute.SETTINGS) {
+                                    SettingsScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory =
+                                                    SettingsViewModel.Factory(
+                                                        applicationContext,
+                                                        settingsInteractor,
+                                                        lemuroidLibrary,
+                                                        saveSyncManager,
+                                                        FlowSharedPreferences(
+                                                            SharedPreferencesHelper.getLegacySharedPreferences(
+                                                                applicationContext,
+                                                            ),
+                                                        ),
+                                                        themePreferencesManager,
+                                                        customShaderManager,
+                                                        runtimeStatusTracker,
+                                                        gamepadSkinManager,
+                                                        uiSoundManager,
+                                                    ),
+                                            ),
+                                        navController = navController,
+                                    )
+                                }
+                                composable(MainRoute.SETTINGS_ADVANCED) {
+                                    AdvancedSettingsScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory =
+                                                    AdvancedSettingsViewModel.Factory(
+                                                        applicationContext,
+                                                        settingsInteractor,
+                                                    ),
+                                            ),
+                                        navController = navController,
+                                    )
+                                }
+                                composable(MainRoute.SETTINGS_BIOS) {
+                                    BiosScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory = BiosSettingsViewModel.Factory(biosManager),
+                                            ),
+                                    )
+                                }
+                                composable(MainRoute.SETTINGS_CORES_SELECTION) {
+                                    CoresSelectionScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory =
+                                                    CoresSelectionViewModel.Factory(
+                                                        applicationContext,
+                                                        coresSelection,
+                                                    ),
+                                            ),
+                                    )
+                                }
+                                composable(MainRoute.SETTINGS_INPUT_DEVICES) {
+                                    InputDevicesSettingsScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory =
+                                                    InputDevicesSettingsViewModel.Factory(
+                                                        applicationContext,
+                                                        inputDeviceManager,
+                                                    ),
+                                            ),
+                                    )
+                                }
+                                composable(MainRoute.SETTINGS_SAVE_SYNC) {
+                                    SaveSyncSettingsScreen(
+                                        modifier = Modifier.padding(padding),
+                                        viewModel =
+                                            viewModel(
+                                                factory =
+                                                    SaveSyncSettingsViewModel.Factory(
+                                                        application,
+                                                        saveSyncManager,
+                                                    ),
+                                            ),
+                                    )
+                                }
+                                composable(MainRoute.SETTINGS_SCREEN_FRAME) {
+                                    ScreenFrameEditorScreen(
+                                        modifier = Modifier.padding(padding),
+                                        preferencesManager = screenDisplayPreferencesManager,
+                                    )
+                                }
+                            }
+                        }
+
+                        if (!useNavigationRail) {
+                            MainNavigationBar(
+                                currentRoute = currentRoute,
+                                navController = navController,
+                                floatingBarSkin = themeSettings.floatingBarSkin,
+                                scrollBehavior = bottomBarScrollBehavior,
+                                onNavigateSound = uiSoundManager::playTick,
+                                modifier = Modifier.align(Alignment.BottomCenter),
+                            )
+                        }
                     }
                 }
             }

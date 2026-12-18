@@ -359,19 +359,12 @@ fun GameMenuHomeScreen(
         ) {
             LemuroidSettingsMenuLink(
                 title = { Text(text = stringResource(id = R.string.game_menu_screen_frame)) },
-                subtitle =
-                    if (isCustomSkinActive) {
-                        { Text(text = stringResource(id = R.string.settings_screen_frame_locked_by_skin)) }
-                    } else {
-                        null
-                    },
                 icon = {
                     Icon(
                         imageVector = Icons.Rounded.AspectRatio,
                         contentDescription = stringResource(id = R.string.game_menu_screen_frame),
                     )
                 },
-                enabled = !isCustomSkinActive,
                 onClick = {
                     onResult { putExtra(GameMenuContract.RESULT_OPEN_SCREEN_FRAME, true) }
                 },

@@ -1,9 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.game
 
 import android.graphics.RectF
-import android.view.Gravity
-import android.view.ViewGroup
-import android.widget.FrameLayout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -89,10 +86,8 @@ import com.swordfish.lemuroid.app.shared.game.RuntimeBannerState
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelTouchControls.Companion.MENU_LOADING_ANIMATION_MILLIS
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinPresets
-import com.swordfish.lemuroid.app.shared.skins.SkinScreenScaleMode
+import com.swordfish.lemuroid.app.shared.skins.SkinButtonId
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
-import com.swordfish.libretrodroid.GLRetroView
-import com.swordfish.libretrodroid.ViewportAlignment
 import com.swordfish.touchinput.controller.R
 import com.swordfish.touchinput.radial.LemuroidPadTheme
 import com.swordfish.touchinput.radial.LocalLemuroidPadTheme
@@ -103,7 +98,6 @@ import com.swordfish.touchinput.radial.ui.LemuroidButtonPressFeedback
 import gg.padkit.PadKit
 import gg.padkit.config.HapticFeedbackType
 import gg.padkit.inputstate.InputState
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -179,7 +173,6 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
 
         val customSkin = activeCustomSkin
         val skinAssets = rememberSkinRenderAssets(customSkin?.imagePath, customSkin?.buttons.orEmpty())
-        val skinBitmap = skinAssets?.fullBitmap
         val skinImageRect =
             remember(
                 containerWidthPx,
@@ -199,10 +192,6 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                     )
                 }
             }
-        val skinScreenRect =
-            remember(customSkin, skinImageRect) {
-                customSkin?.screenBox?.toScreenRect(skinImageRect) ?: Rect.Zero
-            }
 
         PadKit(
             modifier = Modifier.fillMaxSize(),
@@ -217,243 +206,142 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             val fullScreenPosition = remember { mutableStateOf<Rect?>(null) }
             val viewportPosition = remember { mutableStateOf<Rect?>(null) }
 
-            // For opaque custom skin, draw background + skin behind the repositioned GLRetroView
-            if (customSkin != null && !customSkin.isTransparentCutout) {
-                CustomSkinOpaqueBackground(
-                    skinConfig = customSkin,
-                    skinBitmap = skinBitmap,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-
             // Never apply Modifier.clip to GLSurfaceView / GLRetroView.
-            // Use a persistent full-screen FrameLayout host and update GLRetroView's exact pixel
-            // LayoutParams + requestLayout() reactively so the GL surface never recreates.
-            val usePositionedOpaqueSurface =
-                customSkin != null &&
-                    !customSkin.isTransparentCutout &&
-                    skinScreenRect.width > 1f &&
-                    skinScreenRect.height > 1f
-            val targetLeftPx = skinScreenRect.left.roundToInt().coerceAtLeast(0)
-            val targetTopPx = skinScreenRect.top.roundToInt().coerceAtLeast(0)
-            val targetWidthPx = skinScreenRect.width.roundToInt().coerceAtLeast(1)
-            val targetHeightPx = skinScreenRect.height.roundToInt().coerceAtLeast(1)
-
             AndroidView(
                 modifier =
                     Modifier
                         .fillMaxSize()
                         .onGloballyPositioned { fullScreenPosition.value = it.boundsInRoot() },
-                factory = { ctx ->
-                    FrameLayout(ctx).apply {
-                        layoutParams =
-                            ViewGroup.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                            )
-                        val retroView = viewModel.createRetroView(localContext, lifecycle)
-                        addView(
-                            retroView,
-                            FrameLayout.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                            ),
-                        )
-                    }
-                },
-                update = { host ->
-                    val retroView = host.getChildAt(0) as? GLRetroView ?: return@AndroidView
-                    val currentLp = retroView.layoutParams as? FrameLayout.LayoutParams
-                    if (usePositionedOpaqueSurface) {
-                        val desiredGravity = Gravity.TOP or Gravity.START
-                        val needsUpdate =
-                            currentLp == null ||
-                                currentLp.width != targetWidthPx ||
-                                currentLp.height != targetHeightPx ||
-                                currentLp.leftMargin != targetLeftPx ||
-                                currentLp.topMargin != targetTopPx ||
-                                currentLp.gravity != desiredGravity
-                        if (needsUpdate) {
-                            retroView.layoutParams =
-                                FrameLayout.LayoutParams(targetWidthPx, targetHeightPx, desiredGravity).apply {
-                                    leftMargin = targetLeftPx
-                                    topMargin = targetTopPx
-                                }
-                            retroView.requestLayout()
-                        }
-                    } else {
-                        val needsReset =
-                            currentLp == null ||
-                                currentLp.width != ViewGroup.LayoutParams.MATCH_PARENT ||
-                                currentLp.height != ViewGroup.LayoutParams.MATCH_PARENT ||
-                                currentLp.leftMargin != 0 ||
-                                currentLp.topMargin != 0
-                        if (needsReset) {
-                            retroView.layoutParams =
-                                FrameLayout.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                )
-                            retroView.requestLayout()
-                        }
-                    }
+                factory = {
+                    viewModel.createRetroView(localContext, lifecycle)
                 },
             )
 
             val fullPos = fullScreenPosition.value
             val viewPos = viewportPosition.value
 
-            LaunchedEffect(customSkin, skinScreenRect, containerWidthPx, containerHeightPx, fullPos, viewPos) {
+            LaunchedEffect(fullPos, viewPos) {
                 val gameView = viewModel.retroGameView.retroGameViewFlow()
-                when {
-                    customSkin != null && !customSkin.isTransparentCutout -> {
-                        // Ignore Screen & Frame settings; apply Fit/Stretch inside calibrated GLRetroView box
-                        gameView.viewportAlignment = ViewportAlignment.CENTER
-                        gameView.stretchToViewport = customSkin.screenScaleMode == SkinScreenScaleMode.STRETCH
-                        gameView.viewport = RectF(0f, 0f, 1f, 1f)
-                    }
+                gameView.stretchToViewport = false
+                gameView.viewportAlignment = viewModel.retroGameView.defaultViewportAlignment
+                if (fullPos == null || viewPos == null) return@LaunchedEffect
+                if (fullPos.width <= 0f || fullPos.height <= 0f) return@LaunchedEffect
+                val viewport =
+                    RectF(
+                        ((viewPos.left - fullPos.left) / fullPos.width).coerceIn(0f, 1f),
+                        ((viewPos.top - fullPos.top) / fullPos.height).coerceIn(0f, 1f),
+                        ((viewPos.right - fullPos.left) / fullPos.width).coerceIn(0f, 1f),
+                        ((viewPos.bottom - fullPos.top) / fullPos.height).coerceIn(0f, 1f),
+                    )
+                gameView.viewport = viewport
+            }
 
-                    customSkin != null && customSkin.isTransparentCutout -> {
-                        gameView.viewportAlignment = ViewportAlignment.CENTER
-                        gameView.stretchToViewport = customSkin.screenScaleMode == SkinScreenScaleMode.STRETCH
-                        if (containerWidthPx > 0f && containerHeightPx > 0f) {
-                            gameView.viewport =
-                                RectF(
-                                    (skinScreenRect.left / containerWidthPx).coerceIn(0f, 1f),
-                                    (skinScreenRect.top / containerHeightPx).coerceIn(0f, 1f),
-                                    (skinScreenRect.right / containerWidthPx).coerceIn(0f, 1f),
-                                    (skinScreenRect.bottom / containerHeightPx).coerceIn(0f, 1f),
-                                )
-                        }
-                    }
+            // Unified Screen & Frame viewport container (works harmoniously for BOTH Default & Transparent Skin)
+            ConstraintLayout(
+                modifier = Modifier.fillMaxSize(),
+                constraintSet =
+                    GameScreenLayout.buildConstraintSet(
+                        isLandscape,
+                        currentControllerConfig?.allowTouchOverlay ?: true,
+                    ),
+            ) {
+                BoxWithConstraints(
+                    modifier =
+                        Modifier
+                            .layoutId(GameScreenLayout.CONSTRAINTS_GAME_VIEW)
+                            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val scale = screenDisplaySettings.effectiveScaleFraction
+                    val targetWidth = maxWidth * scale
+                    val targetHeight = maxHeight * scale
+                    val spareX = (maxWidth - targetWidth) / 2f
+                    val spareY = (maxHeight - targetHeight) / 2f
+                    val shiftX = spareX * screenDisplaySettings.clampedOffsetX
+                    val shiftY = spareY * screenDisplaySettings.clampedOffsetY
 
-                    else -> {
-                        // Restore Default Controller alignment & proportional aspect behavior
-                        gameView.stretchToViewport = false
-                        gameView.viewportAlignment = viewModel.retroGameView.defaultViewportAlignment
-                        if (fullPos == null || viewPos == null) return@LaunchedEffect
-                        if (fullPos.width <= 0f || fullPos.height <= 0f) return@LaunchedEffect
-                        val viewport =
-                            RectF(
-                                ((viewPos.left - fullPos.left) / fullPos.width).coerceIn(0f, 1f),
-                                ((viewPos.top - fullPos.top) / fullPos.height).coerceIn(0f, 1f),
-                                ((viewPos.right - fullPos.left) / fullPos.width).coerceIn(0f, 1f),
-                                ((viewPos.bottom - fullPos.top) / fullPos.height).coerceIn(0f, 1f),
+                    Box(
+                        modifier =
+                            Modifier
+                                .offset {
+                                    IntOffset(
+                                        x = shiftX.roundToPx(),
+                                        y = shiftY.roundToPx(),
+                                    )
+                                }
+                                .size(width = targetWidth, height = targetHeight)
+                                .onGloballyPositioned { viewportPosition.value = it.boundsInRoot() },
+                    ) {
+                        ScreenFrameOverlayCanvas(
+                            settings = screenDisplaySettings,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+
+                val isDefaultControlsVisible =
+                    customSkin == null &&
+                        touchControllerSettings != null &&
+                        currentControllerConfig != null &&
+                        touchControlsVisibleState.value
+
+                if (isDefaultControlsVisible) {
+                    CompositionLocalProvider(LocalLemuroidPadTheme provides octopusPadTheme) {
+                        if (!isLandscape) {
+                            PadContainer(
+                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_BOTTOM_CONTAINER),
                             )
-                        gameView.viewport = viewport
+                        } else if (!currentControllerConfig.allowTouchOverlay) {
+                            PadContainer(
+                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_CONTAINER),
+                            )
+                            PadContainer(
+                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_CONTAINER),
+                            )
+                        }
+
+                        leftGamePad?.invoke(
+                            this,
+                            Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_PAD),
+                            touchControllerSettings,
+                        )
+                        rightGamePad?.invoke(
+                            this,
+                            Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_PAD),
+                            touchControllerSettings,
+                        )
+
+                        GameScreenRunningCentralMenu(
+                            modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_GAME_CONTAINER),
+                            controllerConfig = currentControllerConfig,
+                            touchControllerSettings = touchControllerSettings,
+                            viewModel = viewModel,
+                        )
                     }
                 }
             }
 
-            if (customSkin != null) {
-                // For PNG transparent cutout skin, overlay the skin artwork non-interactively on top of GLRetroView
-                if (customSkin.isTransparentCutout) {
-                    CustomSkinTransparentOverlay(
-                        skinConfig = customSkin,
-                        skinBitmap = skinBitmap,
-                        imageRect = skinImageRect,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-
-                // Calibrated multitouch layer + Auto-Crop Push & directional D-Pad feedback
-                if (!showSkinCalibration) {
-                    CustomSkinTouchLayer(
-                        skinConfig = customSkin,
-                        skinAssets = skinAssets,
-                        imageRect = skinImageRect,
-                        hapticFeedbackMode = hapticFeedbackMode.value,
-                        onButtonStateChanged = viewModel::sendSkinKeyEvent,
-                        onDpadDirectionChanged = viewModel::sendSkinDpadMotion,
-                        onOpenMenu = viewModel::openInGameMenu,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            } else {
-                // Default Octopus touch controller preserved 100% intact
-                ConstraintLayout(
+            // Transparent per-button Controller Skin overlay on top of the game viewport (zero ghosting)
+            if (customSkin != null && !showSkinCalibration) {
+                CustomSkinTouchLayer(
+                    skinConfig = customSkin,
+                    skinAssets = skinAssets,
+                    imageRect = skinImageRect,
+                    hapticFeedbackMode = hapticFeedbackMode.value,
+                    onButtonStateChanged = viewModel::sendSkinKeyEvent,
+                    onDpadDirectionChanged = viewModel::sendSkinDpadMotion,
+                    onOpenMenu = viewModel::openInGameMenu,
+                    onMechButtonDown = { id ->
+                        if (id == SkinButtonId.L || id == SkinButtonId.R) {
+                            viewModel.uiSoundManager.playMechShoulderClick()
+                        } else {
+                            viewModel.uiSoundManager.playMechFaceDown()
+                        }
+                    },
+                    onMechButtonUp = { viewModel.uiSoundManager.playMechKeyUp() },
+                    onMechDpadTick = { viewModel.uiSoundManager.playMechDpadTick() },
                     modifier = Modifier.fillMaxSize(),
-                    constraintSet =
-                        GameScreenLayout.buildConstraintSet(
-                            isLandscape,
-                            currentControllerConfig?.allowTouchOverlay ?: true,
-                        ),
-                ) {
-                    // Viewport region scaled & positioned cleanly without clipping GLSurfaceView
-                    BoxWithConstraints(
-                        modifier =
-                            Modifier
-                                .layoutId(GameScreenLayout.CONSTRAINTS_GAME_VIEW)
-                                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Top)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        val scale = screenDisplaySettings.effectiveScaleFraction
-                        val targetWidth = maxWidth * scale
-                        val targetHeight = maxHeight * scale
-                        val spareX = (maxWidth - targetWidth) / 2f
-                        val spareY = (maxHeight - targetHeight) / 2f
-                        val shiftX = spareX * screenDisplaySettings.clampedOffsetX
-                        val shiftY = spareY * screenDisplaySettings.clampedOffsetY
-
-                        Box(
-                            modifier =
-                                Modifier
-                                    .offset {
-                                        IntOffset(
-                                            x = shiftX.roundToPx(),
-                                            y = shiftY.roundToPx(),
-                                        )
-                                    }
-                                    .size(width = targetWidth, height = targetHeight)
-                                    .onGloballyPositioned { viewportPosition.value = it.boundsInRoot() },
-                        ) {
-                            ScreenFrameOverlayCanvas(
-                                settings = screenDisplaySettings,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-                    }
-
-                    val isVisible =
-                        touchControllerSettings != null &&
-                            currentControllerConfig != null &&
-                            touchControlsVisibleState.value
-
-                    if (isVisible) {
-                        CompositionLocalProvider(LocalLemuroidPadTheme provides octopusPadTheme) {
-                            if (!isLandscape) {
-                                PadContainer(
-                                    modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_BOTTOM_CONTAINER),
-                                )
-                            } else if (!currentControllerConfig.allowTouchOverlay) {
-                                PadContainer(
-                                    modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_CONTAINER),
-                                )
-                                PadContainer(
-                                    modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_CONTAINER),
-                                )
-                            }
-
-                            leftGamePad?.invoke(
-                                this,
-                                Modifier.layoutId(GameScreenLayout.CONSTRAINTS_LEFT_PAD),
-                                touchControllerSettings,
-                            )
-                            rightGamePad?.invoke(
-                                this,
-                                Modifier.layoutId(GameScreenLayout.CONSTRAINTS_RIGHT_PAD),
-                                touchControllerSettings,
-                            )
-
-                            GameScreenRunningCentralMenu(
-                                modifier = Modifier.layoutId(GameScreenLayout.CONSTRAINTS_GAME_CONTAINER),
-                                controllerConfig = currentControllerConfig,
-                                touchControllerSettings = touchControllerSettings,
-                                viewModel = viewModel,
-                            )
-                        }
-                    }
-                }
+                )
             }
         }
 
@@ -500,7 +388,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
         }
 
         val showScreenFrameSheet by viewModel.isScreenFrameSheetShown().collectAsStateWithLifecycle()
-        if (showScreenFrameSheet && customSkin == null) {
+        if (showScreenFrameSheet) {
             ScreenFrameEditorBottomSheet(
                 settings = screenDisplaySettings,
                 onSelectSizePreset = viewModel::setScreenSizePreset,

@@ -73,6 +73,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.octopus.emulator.R
+import com.swordfish.lemuroid.app.mobile.feature.main.LocalFloatingBarExtraBottomPadding
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidEmptyView
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameCard
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameListRow
@@ -144,6 +145,7 @@ private fun CollectionScreenContent(
     onOpenBiosInfo: () -> Unit,
     onOpenApplyPatch: () -> Unit,
 ) {
+    val extraBottomPadding = LocalFloatingBarExtraBottomPadding.current
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             CollectionFilterHeader(
@@ -279,7 +281,7 @@ private fun CollectionScreenContent(
                                         start = 16.dp,
                                         end = 16.dp,
                                         top = 12.dp,
-                                        bottom = 176.dp,
+                                        bottom = 176.dp + extraBottomPadding,
                                     ),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -297,7 +299,7 @@ private fun CollectionScreenContent(
                         } else {
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(top = 8.dp, bottom = 176.dp),
+                                contentPadding = PaddingValues(top = 8.dp, bottom = 176.dp + extraBottomPadding),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 items(games.itemCount, key = { games[it]?.id ?: it }) { index ->
@@ -324,7 +326,7 @@ private fun CollectionScreenContent(
                 Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 16.dp, bottom = 100.dp),
+                    .padding(end = 16.dp, bottom = 100.dp + extraBottomPadding),
             isGridView = uiState.isGridView,
             isSearchExpanded = uiState.isSearchExpanded,
             isIndexing = uiState.isIndexing,

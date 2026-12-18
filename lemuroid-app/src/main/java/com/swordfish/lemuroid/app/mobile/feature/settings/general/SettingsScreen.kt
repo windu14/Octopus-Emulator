@@ -30,6 +30,7 @@ import com.swordfish.lemuroid.app.mobile.feature.main.MainRoute
 import com.swordfish.lemuroid.app.mobile.feature.main.navigateToRoute
 import com.swordfish.lemuroid.app.mobile.feature.settings.skins.GamepadSkinStudioSection
 import com.swordfish.lemuroid.app.mobile.feature.settings.skins.SkinCalibrationOverlay
+import com.swordfish.lemuroid.app.shared.audio.UiExperiencePreferences
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
 import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinConfig
@@ -60,7 +61,6 @@ fun SettingsScreen(
     val uiExperiencePrefs by viewModel.uiExperiencePreferences.collectAsStateWithLifecycle()
     val shaderUiState by viewModel.shaderUiState.collectAsStateWithLifecycle()
     val skinConfigs by viewModel.skinConfigs.collectAsStateWithLifecycle()
-    val isAnyCustomSkinActive by viewModel.isAnyCustomSkinActive.collectAsStateWithLifecycle()
     val selectedSkinSystemId by viewModel.selectedSkinSystemId.collectAsStateWithLifecycle()
     val isImportingSkin by viewModel.isImportingSkin.collectAsStateWithLifecycle()
     val currentSkinConfig =
@@ -128,13 +128,14 @@ fun SettingsScreen(
             uiExperiencePreferences = uiExperiencePrefs,
             onSelectThemeMode = viewModel::setThemeMode,
             onToggleDynamicColor = viewModel::setDynamicColor,
+            onSelectFloatingBarSkin = viewModel::setFloatingBarSkin,
             onToggleCartridgeAnimation = viewModel::setCartridgeAnimationEnabled,
             onToggleUiSounds = viewModel::setUiSoundsEnabled,
             onUiSoundsVolumeChanged = viewModel::setUiSoundsVolume,
+            onPreviewTickSound = viewModel::playUiTick,
         )
         GeneralSettings(
             shaderUiState = shaderUiState,
-            isScreenFrameLocked = isAnyCustomSkinActive,
             customShaderDisplayName = viewModel::resolveCustomShaderLabel,
             onSelectShaderFilter = viewModel::selectShaderFilter,
             onPickShaderFolder = { shaderFolderLauncher.launch(null) },
@@ -145,9 +146,12 @@ fun SettingsScreen(
         )
         InputSettings(
             navController = navController,
+            uiExperiencePreferences = uiExperiencePrefs,
             selectedSkinSystemId = selectedSkinSystemId,
             skinConfig = currentSkinConfig,
             isImportingSkin = isImportingSkin,
+            onToggleMechanicalClicks = viewModel::setMechanicalClicksEnabled,
+            onMechanicalClicksVolumeChanged = viewModel::setMechanicalClicksVolume,
             onSelectSkinSystem = viewModel::selectSkinSystem,
             onSelectSkinControlStyle = viewModel::setSkinControlStyle,
             onImportSkinClick = {
@@ -233,9 +237,12 @@ private fun MiscSettings(
 @Composable
 private fun InputSettings(
     navController: NavController,
+    uiExperiencePreferences: UiExperiencePreferences,
     selectedSkinSystemId: String,
     skinConfig: GamepadSkinConfig,
     isImportingSkin: Boolean,
+    onToggleMechanicalClicks: (Boolean) -> Unit,
+    onMechanicalClicksVolumeChanged: (Float) -> Unit,
     onSelectSkinSystem: (String) -> Unit,
     onSelectSkinControlStyle: (GamepadControlStyle) -> Unit,
     onImportSkinClick: () -> Unit,
@@ -260,11 +267,17 @@ private fun InputSettings(
             onHighlightOpacityChanged = onSkinHighlightOpacityChanged,
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        MechanicalClicksSettingsSection(
+            uiExperiencePreferences = uiExperiencePreferences,
+            onToggleMechanicalClicks = onToggleMechanicalClicks,
+            onMechanicalClicksVolumeChanged = onMechanicalClicksVolumeChanged,
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         LemuroidSettingsList(
             state =
                 indexPreferenceState(
                     R.string.pref_key_haptic_feedback_mode,
-                    "press",
+                    "none",
                     stringListResource(R.array.pref_key_haptic_feedback_mode_values),
                 ),
             title = {
@@ -285,7 +298,6 @@ private fun InputSettings(
 @Composable
 private fun GeneralSettings(
     shaderUiState: SettingsViewModel.ShaderUiState,
-    isScreenFrameLocked: Boolean,
     customShaderDisplayName: (String) -> String,
     onSelectShaderFilter: (String) -> Unit,
     onPickShaderFolder: () -> Unit,
@@ -308,19 +320,8 @@ private fun GeneralSettings(
         LemuroidSettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.settings_title_screen_frame)) },
             subtitle = {
-                Text(
-                    text =
-                        stringResource(
-                            id =
-                                if (isScreenFrameLocked) {
-                                    R.string.settings_screen_frame_locked_by_skin
-                                } else {
-                                    R.string.settings_description_screen_frame
-                                },
-                        ),
-                )
+                Text(text = stringResource(id = R.string.settings_description_screen_frame))
             },
-            enabled = !isScreenFrameLocked,
             onClick = onOpenScreenFrameEditor,
         )
         LemuroidSettingsSwitch(

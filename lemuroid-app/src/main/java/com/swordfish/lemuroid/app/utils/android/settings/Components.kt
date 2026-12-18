@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.alorma.compose.settings.storage.base.SettingValueState
+import com.swordfish.lemuroid.app.mobile.feature.main.LocalFloatingBarExtraBottomPadding
 import kotlin.math.roundToInt
 
 @Composable
@@ -39,6 +40,7 @@ fun LemuroidSettingsPage(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val extraBottomPadding = LocalFloatingBarExtraBottomPadding.current
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.TopCenter,
@@ -50,7 +52,7 @@ fun LemuroidSettingsPage(
                     .widthIn(max = 720.dp)
                     .verticalScroll(rememberScrollState())
                     .navigationBarsPadding()
-                    .padding(top = 12.dp, bottom = 124.dp),
+                    .padding(top = 12.dp, bottom = 124.dp + extraBottomPadding),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             content()

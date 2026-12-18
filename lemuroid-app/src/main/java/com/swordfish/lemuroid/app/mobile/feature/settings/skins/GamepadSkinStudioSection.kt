@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,8 +55,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -71,6 +72,8 @@ import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
 import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -271,18 +274,22 @@ private fun CustomSkinControlsCard(
             val path = skinConfig.imagePath
             !path.isNullOrBlank() && File(path).exists()
         }
-    val previewBitmap =
-        remember(skinConfig.imagePath) {
-            val path = skinConfig.imagePath
-            if (path.isNullOrBlank() || !File(path).exists()) {
+    var previewBitmap by remember(skinConfig.imagePath) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(skinConfig.imagePath) {
+        val path = skinConfig.imagePath
+        previewBitmap =
+            if (path.isNullOrBlank()) {
                 null
             } else {
-                runCatching {
-                    val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
-                    BitmapFactory.decodeFile(path, opts)?.asImageBitmap()
-                }.getOrNull()
+                withContext(Dispatchers.IO) {
+                    if (!File(path).exists()) return@withContext null
+                    runCatching {
+                        val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
+                        BitmapFactory.decodeFile(path, opts)?.asImageBitmap()
+                    }.getOrNull()
+                }
             }
-        }
+    }
 
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -308,19 +315,12 @@ private fun CustomSkinControlsCard(
                             Modifier
                                 .size(width = 64.dp, height = 92.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(
-                                            Color(skinConfig.topFillColorArgb.toInt()),
-                                            Color(skinConfig.bottomFillColorArgb.toInt()),
-                                        ),
-                                    ),
-                                ),
+                                .background(MaterialTheme.colorScheme.surfaceContainerLowest),
                         contentAlignment = Alignment.BottomCenter,
                     ) {
-                        if (previewBitmap != null) {
+                        previewBitmap?.let { bmp ->
                             Image(
-                                bitmap = previewBitmap,
+                                bitmap = bmp,
                                 contentDescription = stringResource(R.string.skin_preview_cd),
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.matchParentSize(),

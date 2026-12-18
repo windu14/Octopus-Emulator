@@ -399,25 +399,25 @@
     <string name="runtime_status_patch_idle_detail">Menjalankan ROM asli tanpa soft-patch.</string>
     <string name="runtime_banner_patch_active">Patch %1$s</string>
 
-    <string name="skin_studio_title">Skin Gamepad Virtual</string>
-    <string name="skin_studio_subtitle">Impor gambar skin PNG/JPG/WebP sendiri tanpa aset bawaan.</string>
+    <string name="skin_studio_title">Skin Controller Transparan</string>
+    <string name="skin_studio_subtitle">Impor PNG controller transparan Anda (tanpa aset bawaan). Bekerja selaras dengan Layar &amp; Bingkai Game.</string>
     <string name="skin_mode_default">Default</string>
     <string name="skin_mode_custom">Skin Kustom</string>
     <string name="skin_mode_custom_short">Skin</string>
     <string name="skin_preview_cd">Pratinjau gambar skin gamepad</string>
     <string name="skin_status_ready_badge">Skin Aktif</string>
-    <string name="skin_status_cutout_badge">Layar Transparan</string>
+    <string name="skin_status_cutout_badge">Transparan</string>
     <string name="skin_resolution_info">Resolusi gambar: %1$d × %2$d px</string>
-    <string name="skin_ready_hint">Sesuaikan kotak layar dan posisi tombol agar cocok 1:1 dengan gambar Anda.</string>
-    <string name="skin_empty_prompt">Belum ada gambar skin yang diimpor. Pilih gambar gamepad dari penyimpanan perangkat Anda (PNG, JPG, atau WebP).</string>
+    <string name="skin_ready_hint">Sesuaikan posisi &amp; ukuran tiap tombol agar presisi tanpa ghosting.</string>
+    <string name="skin_empty_prompt">Belum ada gambar skin yang diimpor. Pilih gambar controller PNG transparan dari penyimpanan perangkat Anda.</string>
     <string name="skin_import_action">Impor Gambar Skin</string>
     <string name="skin_importing_label">Mengimpor gambar skin…</string>
-    <string name="skin_calibrate_action">Kalibrasi Posisi Layar &amp; Tombol</string>
+    <string name="skin_calibrate_action">Kalibrasi Posisi Tombol</string>
     <string name="skin_replace_action">Ganti Skin</string>
     <string name="skin_delete_action">Hapus Skin</string>
     <string name="skin_touch_glow_title">Efek Tekan Fisik Tombol</string>
-    <string name="skin_touch_glow_subtitle">Animasi tekan fisik Auto-Crop Push dan kemiringan arah D-Pad saat disentuh.</string>
-    <string name="skin_highlight_opacity_title">Opasitas Highlight Tombol</string>
+    <string name="skin_touch_glow_subtitle">Animasi tekan natural tiap tombol (turun &amp; gelapkan halus) serta kemiringan 3D D-Pad tanpa ghosting.</string>
+    <string name="skin_highlight_opacity_title">Intensitas Efek Tekan</string>
     <string name="skin_import_success">Gambar skin berhasil diimpor untuk %1$s</string>
     <string name="skin_import_failed">Gagal mengimpor gambar skin</string>
     <string name="skin_deleted_toast">Gambar skin dihapus, kembali ke controller Default</string>
@@ -450,5 +450,15 @@
     <string name="settings_title_ui_sounds_volume">Volume Suara UI</string>
     <string name="cartridge_inserting_gba">Memasukkan cartridge GBA…</string>
     <string name="cartridge_inserting_nds">Memasukkan kartu game NDS…</string>
+
+    <string name="skin_calibrate_transparent_hint">Geser dan atur ukuran setiap tombol tepat di atas gambar PNG transparan. Ukuran &amp; bingkai layar diatur di Layar &amp; Bingkai Game.</string>
+    <string name="settings_title_mechanical_clicks">Suara Klik Tombol (Mekanikal)</string>
+    <string name="settings_description_mechanical_clicks">Efek klik taktil bergaya tombol konsol/mekanikal untuk Controller Default &amp; Skin Transparan (otomatis senyap saat mode Senyap/Getar).</string>
+    <string name="settings_title_mechanical_clicks_volume">Volume Klik Tombol</string>
+    <string name="settings_title_floating_bar_skin">Skin Floating Bar</string>
+    <string name="settings_description_floating_bar_skin">Pilih gaya bilah navigasi bawah antara Material 3 Default atau Skin Kucing Cozy.</string>
+    <string name="floating_bar_skin_default">Default</string>
+    <string name="floating_bar_skin_cat">Skin Kucing</string>
+    <string name="floating_bar_skin_cat_preview_label">Pratinjau Langsung (Ketuk ikon untuk mencoba animasi)</string>
 
 </resources>

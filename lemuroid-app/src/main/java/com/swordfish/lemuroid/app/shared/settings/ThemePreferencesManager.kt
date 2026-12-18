@@ -20,9 +20,22 @@ enum class ThemeMode(val prefValue: String) {
     }
 }
 
+enum class FloatingBarSkin(val prefValue: String) {
+    DEFAULT("default"),
+    CAT("cat"),
+    ;
+
+    companion object {
+        fun fromPrefValue(value: String?): FloatingBarSkin {
+            return entries.firstOrNull { it.prefValue == value } ?: DEFAULT
+        }
+    }
+}
+
 data class ThemeSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
+    val floatingBarSkin: FloatingBarSkin = FloatingBarSkin.DEFAULT,
 ) {
     fun resolveDarkTheme(isSystemDark: Boolean): Boolean {
         return when (themeMode) {
@@ -39,13 +52,14 @@ class ThemePreferencesManager(
 ) {
     private val themeModeKey = context.getString(R.string.pref_key_theme_mode)
     private val dynamicColorKey = context.getString(R.string.pref_key_dynamic_color)
+    private val floatingBarSkinKey = context.getString(R.string.pref_key_floating_bar_skin)
 
     private val _settings = MutableStateFlow(readCurrentSettings())
     val settings: StateFlow<ThemeSettings> = _settings.asStateFlow()
 
     private val preferenceChangeListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key == themeModeKey || key == dynamicColorKey) {
+            if (key == null || key == themeModeKey || key == dynamicColorKey || key == floatingBarSkinKey) {
                 _settings.value = readCurrentSettings()
             }
         }
@@ -57,7 +71,15 @@ class ThemePreferencesManager(
     private fun readCurrentSettings(): ThemeSettings {
         val mode = ThemeMode.fromPrefValue(sharedPreferences.getString(themeModeKey, ThemeMode.SYSTEM.prefValue))
         val dynamic = sharedPreferences.getBoolean(dynamicColorKey, true)
-        return ThemeSettings(themeMode = mode, dynamicColor = dynamic)
+        val barSkin =
+            FloatingBarSkin.fromPrefValue(
+                sharedPreferences.getString(floatingBarSkinKey, FloatingBarSkin.DEFAULT.prefValue),
+            )
+        return ThemeSettings(
+            themeMode = mode,
+            dynamicColor = dynamic,
+            floatingBarSkin = barSkin,
+        )
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -72,5 +94,12 @@ class ThemePreferencesManager(
             .putBoolean(dynamicColorKey, enabled)
             .apply()
         _settings.value = _settings.value.copy(dynamicColor = enabled)
+    }
+
+    fun setFloatingBarSkin(skin: FloatingBarSkin) {
+        sharedPreferences.edit()
+            .putString(floatingBarSkinKey, skin.prefValue)
+            .apply()
+        _settings.value = _settings.value.copy(floatingBarSkin = skin)
     }
 }

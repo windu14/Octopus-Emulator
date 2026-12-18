@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
+import android.view.KeyEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,18 +25,26 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
+import kotlin.math.tanh
+import kotlin.random.Random
 
 @Serializable
 data class UiExperiencePreferences(
     val cartridgeAnimationEnabled: Boolean = true,
     val uiSoundsEnabled: Boolean = true,
     val uiSoundsVolume: Float = DEFAULT_UI_SOUND_VOLUME,
+    val mechanicalClicksEnabled: Boolean = true,
+    val mechanicalClicksVolume: Float = DEFAULT_MECH_CLICK_VOLUME,
 ) {
     val clampedVolume: Float
         get() = uiSoundsVolume.coerceIn(0f, 1f)
 
+    val clampedMechanicalVolume: Float
+        get() = mechanicalClicksVolume.coerceIn(0f, 1f)
+
     companion object {
         const val DEFAULT_UI_SOUND_VOLUME = 0.35f
+        const val DEFAULT_MECH_CLICK_VOLUME = 0.58f
     }
 }
 
@@ -45,6 +54,10 @@ enum class UiSoundEffect(val fileName: String) {
     CHIME_ON("ui_chime_on.wav"),
     CHIME_OFF("ui_chime_off.wav"),
     MENU_POP("ui_menu_pop.wav"),
+    MECH_FACE_DOWN("mech_face_down.wav"),
+    MECH_DPAD_TICK("mech_dpad_tick.wav"),
+    MECH_SHOULDER_CLICK("mech_shoulder_click.wav"),
+    MECH_KEY_UP("mech_key_up.wav"),
 }
 
 class UiSoundManager(
@@ -103,29 +116,68 @@ class UiSoundManager(
         updatePreferences { it.copy(uiSoundsVolume = volume.coerceIn(0f, 1f)) }
     }
 
+    fun setMechanicalClicksEnabled(enabled: Boolean) {
+        updatePreferences { it.copy(mechanicalClicksEnabled = enabled) }
+        if (enabled) {
+            ensureInitializedAsync()
+        }
+    }
+
+    fun setMechanicalClicksVolume(volume: Float) {
+        updatePreferences { it.copy(mechanicalClicksVolume = volume.coerceIn(0f, 1f)) }
+    }
+
     fun setGameplayFocusActive(active: Boolean) {
         gameplayFocusActive.set(active)
     }
 
     fun playTick() {
         if (gameplayFocusActive.get()) return
-        playInternal(UiSoundEffect.UI_TICK, volumeScale = 0.72f)
+        playUiInternal(UiSoundEffect.UI_TICK, volumeScale = 0.72f)
     }
 
     fun playCartridgeSnap() {
-        playInternal(UiSoundEffect.CARTRIDGE_SNAP, volumeScale = 1.0f)
+        playUiInternal(UiSoundEffect.CARTRIDGE_SNAP, volumeScale = 1.0f)
     }
 
     fun playChimeOn() {
-        playInternal(UiSoundEffect.CHIME_ON, volumeScale = 0.88f)
+        playUiInternal(UiSoundEffect.CHIME_ON, volumeScale = 0.88f)
     }
 
     fun playChimeOff() {
-        playInternal(UiSoundEffect.CHIME_OFF, volumeScale = 0.84f)
+        playUiInternal(UiSoundEffect.CHIME_OFF, volumeScale = 0.84f)
     }
 
     fun playMenuPop() {
-        playInternal(UiSoundEffect.MENU_POP, volumeScale = 0.82f)
+        playUiInternal(UiSoundEffect.MENU_POP, volumeScale = 0.82f)
+    }
+
+    fun playMechFaceDown() {
+        playMechanicalInternal(UiSoundEffect.MECH_FACE_DOWN, volumeScale = 0.92f)
+    }
+
+    fun playMechDpadTick() {
+        playMechanicalInternal(UiSoundEffect.MECH_DPAD_TICK, volumeScale = 0.80f)
+    }
+
+    fun playMechShoulderClick() {
+        playMechanicalInternal(UiSoundEffect.MECH_SHOULDER_CLICK, volumeScale = 0.95f)
+    }
+
+    fun playMechKeyUp() {
+        playMechanicalInternal(UiSoundEffect.MECH_KEY_UP, volumeScale = 0.30f)
+    }
+
+    fun playMechButtonDown(keyCode: Int) {
+        when (keyCode) {
+            KeyEvent.KEYCODE_BUTTON_L1,
+            KeyEvent.KEYCODE_BUTTON_R1,
+            KeyEvent.KEYCODE_BUTTON_L2,
+            KeyEvent.KEYCODE_BUTTON_R2,
+            -> playMechShoulderClick()
+
+            else -> playMechFaceDown()
+        }
     }
 
     fun release() {
@@ -137,7 +189,7 @@ class UiSoundManager(
         soundPool = null
     }
 
-    private fun playInternal(
+    private fun playUiInternal(
         effect: UiSoundEffect,
         volumeScale: Float,
     ) {
@@ -145,6 +197,26 @@ class UiSoundManager(
         if (!currentPrefs.uiSoundsEnabled) return
         val effectiveVolume = (currentPrefs.clampedVolume * volumeScale).coerceIn(0f, 1f)
         if (effectiveVolume <= 0.005f) return
+        playSoundPoolSample(effect, effectiveVolume, rate = 1.0f)
+    }
+
+    private fun playMechanicalInternal(
+        effect: UiSoundEffect,
+        volumeScale: Float,
+    ) {
+        val currentPrefs = _preferences.value
+        if (!currentPrefs.mechanicalClicksEnabled) return
+        val effectiveVolume = (currentPrefs.clampedMechanicalVolume * volumeScale).coerceIn(0f, 1f)
+        if (effectiveVolume <= 0.005f) return
+        val pitchVariation = MECH_PITCH_MIN + Random.nextFloat() * (MECH_PITCH_MAX - MECH_PITCH_MIN)
+        playSoundPoolSample(effect, effectiveVolume, rate = pitchVariation)
+    }
+
+    private fun playSoundPoolSample(
+        effect: UiSoundEffect,
+        volume: Float,
+        rate: Float,
+    ) {
         if (!isRingerAudible()) return
 
         ensureInitializedAsync()
@@ -153,9 +225,9 @@ class UiSoundManager(
         if (!loadedSoundIds.contains(soundId)) return
 
         runCatching {
-            pool.play(soundId, effectiveVolume, effectiveVolume, 1, 0, 1.0f)
+            pool.play(soundId, volume, volume, 1, 0, rate)
         }.onFailure { error ->
-            Timber.w(error, "Unable to play UI sound effect %s", effect.name)
+            Timber.w(error, "Unable to play sound effect %s", effect.name)
         }
     }
 
@@ -171,7 +243,7 @@ class UiSoundManager(
                 runCatching {
                     prepareSoundPool()
                 }.onFailure { error ->
-                    Timber.w(error, "Failed to initialize procedural UI SoundPool")
+                    Timber.w(error, "Failed to initialize procedural SoundPool")
                     initialized.set(false)
                 }
             }
@@ -202,7 +274,7 @@ class UiSoundManager(
 
         val pool =
             SoundPool.Builder()
-                .setMaxStreams(4)
+                .setMaxStreams(SOUND_POOL_MAX_STREAMS)
                 .setAudioAttributes(attrs)
                 .build()
 
@@ -231,7 +303,116 @@ class UiSoundManager(
             UiSoundEffect.CHIME_ON -> generateChimeSamples(ascending = true)
             UiSoundEffect.CHIME_OFF -> generateChimeSamples(ascending = false)
             UiSoundEffect.MENU_POP -> generateMenuPopSamples()
+            UiSoundEffect.MECH_FACE_DOWN -> generateMechFaceDownSamples()
+            UiSoundEffect.MECH_DPAD_TICK -> generateMechDpadTickSamples()
+            UiSoundEffect.MECH_SHOULDER_CLICK -> generateMechShoulderClickSamples()
+            UiSoundEffect.MECH_KEY_UP -> generateMechKeyUpSamples()
         }
+    }
+
+    /**
+     * Face / system tactile switch press (~22 ms):
+     * crisp ~2.4 kHz micro-switch impulse (3 ms) + warm damped ~320 Hz housing thock (18 ms).
+     */
+    private fun generateMechFaceDownSamples(): ShortArray {
+        val durationSec = 0.022
+        val count = (SAMPLE_RATE * durationSec).toInt()
+        val out = ShortArray(count)
+        for (i in 0 until count) {
+            val t = i.toDouble() / SAMPLE_RATE
+            val fadeIn = smoothFadeIn(i, 12)
+            val fadeOut = smoothFadeOut(i, count, 80)
+
+            val clickEnv = exp(-t * 780.0)
+            val clickTransient =
+                (sin(2.0 * PI * 2400.0 * t) * 0.62 + sin(2.0 * PI * 4250.0 * t) * 0.24) * clickEnv
+
+            val thockEnv = exp(-t * 175.0)
+            val thockFreq = 320.0 + 75.0 * exp(-t * 280.0)
+            val housingThock =
+                (sin(2.0 * PI * thockFreq * t) * 0.68 + sin(2.0 * PI * 640.0 * t) * 0.16) * thockEnv
+
+            val sample = tanh((clickTransient + housingThock) * 1.15) * fadeIn * fadeOut
+            out[i] = floatToPcm16(sample * 0.88)
+        }
+        return out
+    }
+
+    /**
+     * D-Pad crisp directional rocker tick (~14 ms):
+     * lighter drier micro-click (~1.9 kHz) + compact ~420 Hz tactile snap.
+     */
+    private fun generateMechDpadTickSamples(): ShortArray {
+        val durationSec = 0.014
+        val count = (SAMPLE_RATE * durationSec).toInt()
+        val out = ShortArray(count)
+        for (i in 0 until count) {
+            val t = i.toDouble() / SAMPLE_RATE
+            val fadeIn = smoothFadeIn(i, 10)
+            val fadeOut = smoothFadeOut(i, count, 58)
+
+            val snapEnv = exp(-t * 920.0)
+            val snapTransient =
+                (sin(2.0 * PI * 1900.0 * t) * 0.58 + sin(2.0 * PI * 3600.0 * t) * 0.22) * snapEnv
+
+            val bodyEnv = exp(-t * 240.0)
+            val bodyThock = sin(2.0 * PI * 420.0 * t) * 0.52 * bodyEnv
+
+            val sample = tanh((snapTransient + bodyThock) * 1.05) * fadeIn * fadeOut
+            out[i] = floatToPcm16(sample * 0.82)
+        }
+        return out
+    }
+
+    /**
+     * Shoulder bumper L1/R1 tactile click (~24 ms):
+     * deeper ~1.6 kHz actuator snap + warmer ~260 Hz chassis resonance.
+     */
+    private fun generateMechShoulderClickSamples(): ShortArray {
+        val durationSec = 0.024
+        val count = (SAMPLE_RATE * durationSec).toInt()
+        val out = ShortArray(count)
+        for (i in 0 until count) {
+            val t = i.toDouble() / SAMPLE_RATE
+            val fadeIn = smoothFadeIn(i, 14)
+            val fadeOut = smoothFadeOut(i, count, 88)
+
+            val snapEnv = exp(-t * 680.0)
+            val actuatorClick =
+                (sin(2.0 * PI * 1600.0 * t) * 0.58 + sin(2.0 * PI * 3100.0 * t) * 0.22) * snapEnv
+
+            val bodyEnv = exp(-t * 145.0)
+            val bodyFreq = 260.0 + 55.0 * exp(-t * 220.0)
+            val deepThock =
+                (sin(2.0 * PI * bodyFreq * t) * 0.74 + sin(2.0 * PI * 520.0 * t) * 0.16) * bodyEnv
+
+            val sample = tanh((actuatorClick + deepThock) * 1.15) * fadeIn * fadeOut
+            out[i] = floatToPcm16(sample * 0.90)
+        }
+        return out
+    }
+
+    /**
+     * Subtle mechanical key-up release (~10 ms):
+     * soft high-frequency top-out return click so fast combos feel tactile without fatigue.
+     */
+    private fun generateMechKeyUpSamples(): ShortArray {
+        val durationSec = 0.010
+        val count = (SAMPLE_RATE * durationSec).toInt()
+        val out = ShortArray(count)
+        for (i in 0 until count) {
+            val t = i.toDouble() / SAMPLE_RATE
+            val fadeIn = smoothFadeIn(i, 8)
+            val fadeOut = smoothFadeOut(i, count, 48)
+
+            val upEnv = exp(-t * 1100.0)
+            val topOut =
+                (sin(2.0 * PI * 2750.0 * t) * 0.50 + sin(2.0 * PI * 540.0 * t) * 0.36) * upEnv
+
+            val sample = tanh(topOut) * fadeIn * fadeOut
+            out[i] = floatToPcm16(sample * 0.72)
+        }
+        return out
     }
 
     private fun generateTickSamples(): ShortArray {
@@ -441,5 +622,8 @@ class UiSoundManager(
         private const val SFX_CACHE_DIR = "ui_sfx"
         private const val SAMPLE_RATE = 22050
         private const val WAV_HEADER_BYTES = 44
+        private const val SOUND_POOL_MAX_STREAMS = 8
+        private const val MECH_PITCH_MIN = 0.97f
+        private const val MECH_PITCH_MAX = 1.03f
     }
 }
