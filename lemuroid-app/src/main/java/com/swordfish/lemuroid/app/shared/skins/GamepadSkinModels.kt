@@ -11,6 +11,12 @@ enum class GamepadControlStyle {
 }
 
 @Serializable
+enum class SkinScreenScaleMode {
+    FIT,
+    STRETCH,
+}
+
+@Serializable
 enum class SkinButtonId(
     val shortLabel: String,
     val libretroKeyCode: Int,
@@ -24,6 +30,7 @@ enum class SkinButtonId(
     Y("Y", KeyEvent.KEYCODE_BUTTON_Y),
     SELECT("Sel", KeyEvent.KEYCODE_BUTTON_SELECT),
     START("Start", KeyEvent.KEYCODE_BUTTON_START),
+    MENU("Menu", KeyEvent.KEYCODE_MENU),
 }
 
 @Serializable
@@ -106,6 +113,7 @@ data class GamepadSkinConfig(
     val touchGlowEnabled: Boolean = true,
     val highlightOpacity: Float = DEFAULT_HIGHLIGHT_OPACITY,
     val screenBox: NormalizedRect = GamepadSkinPresets.defaultScreenBox(systemId),
+    val screenScaleMode: SkinScreenScaleMode = SkinScreenScaleMode.FIT,
     val buttons: List<SkinButtonLayout> = GamepadSkinPresets.defaultButtons(systemId),
 ) {
     val hasValidSkinImage: Boolean
@@ -113,6 +121,8 @@ data class GamepadSkinConfig(
 
     val clampedHighlightOpacity: Float
         get() = highlightOpacity.coerceIn(0.05f, 0.70f)
+
+    fun hasMenuButton(): Boolean = buttons.any { it.id == SkinButtonId.MENU }
 
     companion object {
         const val SYSTEM_GBA = "gba"
@@ -197,6 +207,27 @@ object GamepadSkinPresets {
                         width = 0.18f,
                         height = 0.065f,
                     ),
+                )
+        }
+    }
+
+    fun defaultMenuButton(systemId: String): SkinButtonLayout {
+        return when (systemId.lowercase()) {
+            GamepadSkinConfig.SYSTEM_NDS ->
+                SkinButtonLayout(
+                    id = SkinButtonId.MENU,
+                    centerX = 0.50f,
+                    centerY = 0.84f,
+                    width = 0.14f,
+                    height = 0.065f,
+                )
+            else ->
+                SkinButtonLayout(
+                    id = SkinButtonId.MENU,
+                    centerX = 0.50f,
+                    centerY = 0.82f,
+                    width = 0.14f,
+                    height = 0.065f,
                 )
         }
     }

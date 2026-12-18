@@ -1,6 +1,9 @@
 package com.swordfish.lemuroid.app.mobile.feature.game
 
 import android.graphics.RectF
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -86,7 +89,10 @@ import com.swordfish.lemuroid.app.shared.game.RuntimeBannerState
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelTouchControls.Companion.MENU_LOADING_ANIMATION_MILLIS
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinPresets
+import com.swordfish.lemuroid.app.shared.skins.SkinScreenScaleMode
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
+import com.swordfish.libretrodroid.GLRetroView
+import com.swordfish.libretrodroid.ViewportAlignment
 import com.swordfish.touchinput.controller.R
 import com.swordfish.touchinput.radial.LemuroidPadTheme
 import com.swordfish.touchinput.radial.LocalLemuroidPadTheme
@@ -172,7 +178,8 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             }
 
         val customSkin = activeCustomSkin
-        val skinBitmap = rememberSkinImageBitmap(customSkin?.imagePath)
+        val skinAssets = rememberSkinRenderAssets(customSkin?.imagePath, customSkin?.buttons.orEmpty())
+        val skinBitmap = skinAssets?.fullBitmap
         val skinImageRect =
             remember(
                 containerWidthPx,
@@ -220,33 +227,76 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             }
 
             // Never apply Modifier.clip to GLSurfaceView / GLRetroView.
-            // Opaque skin positions GLRetroView at calibrated screenBox; transparent cutout & default use fillMaxSize().
-            val retroViewModifier =
-                if (customSkin != null &&
+            // Use a persistent full-screen FrameLayout host and update GLRetroView's exact pixel
+            // LayoutParams + requestLayout() reactively so the GL surface never recreates.
+            val usePositionedOpaqueSurface =
+                customSkin != null &&
                     !customSkin.isTransparentCutout &&
                     skinScreenRect.width > 1f &&
                     skinScreenRect.height > 1f
-                ) {
-                    val widthDp = with(density) { skinScreenRect.width.toDp() }
-                    val heightDp = with(density) { skinScreenRect.height.toDp() }
-                    Modifier
-                        .offset {
-                            IntOffset(
-                                x = skinScreenRect.left.roundToInt(),
-                                y = skinScreenRect.top.roundToInt(),
-                            )
-                        }
-                        .size(width = widthDp, height = heightDp)
-                } else {
-                    Modifier
-                        .fillMaxSize()
-                        .onGloballyPositioned { fullScreenPosition.value = it.boundsInRoot() }
-                }
+            val targetLeftPx = skinScreenRect.left.roundToInt().coerceAtLeast(0)
+            val targetTopPx = skinScreenRect.top.roundToInt().coerceAtLeast(0)
+            val targetWidthPx = skinScreenRect.width.roundToInt().coerceAtLeast(1)
+            val targetHeightPx = skinScreenRect.height.roundToInt().coerceAtLeast(1)
 
             AndroidView(
-                modifier = retroViewModifier,
-                factory = {
-                    viewModel.createRetroView(localContext, lifecycle)
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .onGloballyPositioned { fullScreenPosition.value = it.boundsInRoot() },
+                factory = { ctx ->
+                    FrameLayout(ctx).apply {
+                        layoutParams =
+                            ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                            )
+                        val retroView = viewModel.createRetroView(localContext, lifecycle)
+                        addView(
+                            retroView,
+                            FrameLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                            ),
+                        )
+                    }
+                },
+                update = { host ->
+                    val retroView = host.getChildAt(0) as? GLRetroView ?: return@AndroidView
+                    val currentLp = retroView.layoutParams as? FrameLayout.LayoutParams
+                    if (usePositionedOpaqueSurface) {
+                        val desiredGravity = Gravity.TOP or Gravity.START
+                        val needsUpdate =
+                            currentLp == null ||
+                                currentLp.width != targetWidthPx ||
+                                currentLp.height != targetHeightPx ||
+                                currentLp.leftMargin != targetLeftPx ||
+                                currentLp.topMargin != targetTopPx ||
+                                currentLp.gravity != desiredGravity
+                        if (needsUpdate) {
+                            retroView.layoutParams =
+                                FrameLayout.LayoutParams(targetWidthPx, targetHeightPx, desiredGravity).apply {
+                                    leftMargin = targetLeftPx
+                                    topMargin = targetTopPx
+                                }
+                            retroView.requestLayout()
+                        }
+                    } else {
+                        val needsReset =
+                            currentLp == null ||
+                                currentLp.width != ViewGroup.LayoutParams.MATCH_PARENT ||
+                                currentLp.height != ViewGroup.LayoutParams.MATCH_PARENT ||
+                                currentLp.leftMargin != 0 ||
+                                currentLp.topMargin != 0
+                        if (needsReset) {
+                            retroView.layoutParams =
+                                FrameLayout.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                )
+                            retroView.requestLayout()
+                        }
+                    }
                 },
             )
 
@@ -257,11 +307,15 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 val gameView = viewModel.retroGameView.retroGameViewFlow()
                 when {
                     customSkin != null && !customSkin.isTransparentCutout -> {
-                        // GLRetroView itself is positioned at skinScreenRect, so fill its full viewport
+                        // Ignore Screen & Frame settings; apply Fit/Stretch inside calibrated GLRetroView box
+                        gameView.viewportAlignment = ViewportAlignment.CENTER
+                        gameView.stretchToViewport = customSkin.screenScaleMode == SkinScreenScaleMode.STRETCH
                         gameView.viewport = RectF(0f, 0f, 1f, 1f)
                     }
 
                     customSkin != null && customSkin.isTransparentCutout -> {
+                        gameView.viewportAlignment = ViewportAlignment.CENTER
+                        gameView.stretchToViewport = customSkin.screenScaleMode == SkinScreenScaleMode.STRETCH
                         if (containerWidthPx > 0f && containerHeightPx > 0f) {
                             gameView.viewport =
                                 RectF(
@@ -274,6 +328,9 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                     }
 
                     else -> {
+                        // Restore Default Controller alignment & proportional aspect behavior
+                        gameView.stretchToViewport = false
+                        gameView.viewportAlignment = viewModel.retroGameView.defaultViewportAlignment
                         if (fullPos == null || viewPos == null) return@LaunchedEffect
                         if (fullPos.width <= 0f || fullPos.height <= 0f) return@LaunchedEffect
                         val viewport =
@@ -299,10 +356,11 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                     )
                 }
 
-                // Calibrated multitouch layer + touch glow feedback + quick-menu shortcut
+                // Calibrated multitouch layer + Auto-Crop Push & directional D-Pad feedback
                 if (!showSkinCalibration) {
                     CustomSkinTouchLayer(
                         skinConfig = customSkin,
+                        skinAssets = skinAssets,
                         imageRect = skinImageRect,
                         hapticFeedbackMode = hapticFeedbackMode.value,
                         onButtonStateChanged = viewModel::sendSkinKeyEvent,
@@ -442,7 +500,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
         }
 
         val showScreenFrameSheet by viewModel.isScreenFrameSheetShown().collectAsStateWithLifecycle()
-        if (showScreenFrameSheet) {
+        if (showScreenFrameSheet && customSkin == null) {
             ScreenFrameEditorBottomSheet(
                 settings = screenDisplaySettings,
                 onSelectSizePreset = viewModel::setScreenSizePreset,
@@ -461,8 +519,8 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
         if (showSkinCalibration) {
             SkinCalibrationOverlay(
                 skinConfig = currentSystemSkinConfig,
-                onSave = { screenBox, buttons ->
-                    viewModel.saveSkinCalibration(screenBox, buttons)
+                onSave = { screenBox, buttons, scaleMode ->
+                    viewModel.saveSkinCalibration(screenBox, buttons, scaleMode)
                 },
                 onDismiss = { viewModel.showSkinCalibration(false) },
                 modifier = Modifier.fillMaxSize(),

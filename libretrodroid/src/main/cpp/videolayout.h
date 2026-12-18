@@ -42,6 +42,8 @@ public:
 
     void updateRotation(float rotation);
 
+    void updateStretchToViewport(bool stretchToViewport);
+
     std::array<float, 12>& getForegroundVertices() { return foregroundVertices; }
     std::array<float, 12>& getBackgroundVertices() { return backgroundVertices; }
     std::array<float, 12>& getFramebufferVertices() { return framebufferVertices; }
@@ -160,6 +162,7 @@ private:
     unsigned screenHeight = 0;
 
     unsigned viewportAlignment = V_ALIGN_CENTER;
+    bool stretchToViewport = false;
 };
 
 } // namespace libretrodroid

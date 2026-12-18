@@ -1,11 +1,9 @@
 package com.swordfish.lemuroid.app.mobile.feature.settings.general
 
 import android.os.Build
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
@@ -24,7 +21,6 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.LightMode
@@ -77,13 +73,6 @@ import com.swordfish.lemuroid.app.shared.settings.ThemeMode
 import com.swordfish.lemuroid.app.shared.settings.ThemeSettings
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderFile
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
-import com.swordfish.lemuroid.app.shared.status.CheatExecutionState
-import com.swordfish.lemuroid.app.shared.status.CheatRuntimeStatus
-import com.swordfish.lemuroid.app.shared.status.PatchExecutionState
-import com.swordfish.lemuroid.app.shared.status.PatchRuntimeStatus
-import com.swordfish.lemuroid.app.shared.status.RuntimeStatusSnapshot
-import com.swordfish.lemuroid.app.shared.status.ShaderExecutionState
-import com.swordfish.lemuroid.app.shared.status.ShaderRuntimeStatus
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.stringListResource
 import kotlin.math.roundToInt
@@ -807,246 +796,6 @@ fun ShaderFilterPickerDialog(
     )
 }
 
-@Composable
-fun RuntimeStatusTrackingCard(
-    snapshot: RuntimeStatusSnapshot,
-    onRefresh: () -> Unit,
-    onClear: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LemuroidCardSettingsGroup(
-        modifier = modifier.testTag("settings_runtime_status_card"),
-        title = { Text(text = stringResource(id = R.string.runtime_status_section_title)) },
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = stringResource(id = R.string.runtime_status_section_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            val cheatBadgeLabel =
-                when (snapshot.cheat.state) {
-                    CheatExecutionState.IDLE -> stringResource(R.string.runtime_status_state_idle)
-                    CheatExecutionState.ACTIVE -> stringResource(R.string.runtime_status_state_active)
-                    CheatExecutionState.FAILED -> stringResource(R.string.runtime_status_state_failed)
-                    CheatExecutionState.UNSUPPORTED -> stringResource(R.string.runtime_status_state_unsupported)
-                }
-            val cheatIsError =
-                snapshot.cheat.state == CheatExecutionState.FAILED ||
-                    snapshot.cheat.state == CheatExecutionState.UNSUPPORTED
-            val cheatDetail =
-                if (snapshot.cheat.updatedAtMillis == 0L) {
-                    stringResource(R.string.runtime_status_empty_cheat)
-                } else {
-                    buildString {
-                        if (snapshot.cheat.gameName.isNotBlank()) {
-                            append(snapshot.cheat.gameName)
-                            append(" • ")
-                        }
-                        append(snapshot.cheat.message)
-                    }
-                }
-
-            RuntimeTrackingStatusRow(
-                label = stringResource(R.string.runtime_status_cheat_label),
-                badgeText = cheatBadgeLabel,
-                detailText = cheatDetail,
-                isActive = snapshot.cheat.state == CheatExecutionState.ACTIVE,
-                isWarning = cheatIsError,
-            )
-
-            val shaderBadgeLabel =
-                when (snapshot.shader.state) {
-                    ShaderExecutionState.IDLE -> stringResource(R.string.runtime_status_state_idle)
-                    ShaderExecutionState.ACTIVE -> stringResource(R.string.runtime_status_state_active)
-                    ShaderExecutionState.FALLBACK_DEFAULT -> stringResource(R.string.runtime_status_state_fallback)
-                    ShaderExecutionState.FAILED -> stringResource(R.string.runtime_status_state_failed)
-                }
-            val shaderIsWarning =
-                snapshot.shader.state == ShaderExecutionState.FALLBACK_DEFAULT ||
-                    snapshot.shader.state == ShaderExecutionState.FAILED
-            val shaderDetail =
-                if (snapshot.shader.updatedAtMillis == 0L) {
-                    stringResource(R.string.runtime_status_empty_shader)
-                } else {
-                    buildString {
-                        if (snapshot.shader.shaderName.isNotBlank()) {
-                            append(snapshot.shader.shaderName)
-                            append(" — ")
-                        }
-                        append(snapshot.shader.message)
-                    }
-                }
-
-            RuntimeTrackingStatusRow(
-                label = stringResource(R.string.runtime_status_shader_label),
-                badgeText = shaderBadgeLabel,
-                detailText = shaderDetail,
-                isActive = snapshot.shader.state == ShaderExecutionState.ACTIVE,
-                isWarning = shaderIsWarning,
-            )
-
-            val patchBadgeLabel =
-                when (snapshot.patch.state) {
-                    PatchExecutionState.IDLE -> stringResource(R.string.runtime_status_state_idle)
-                    PatchExecutionState.ACTIVE -> stringResource(R.string.runtime_status_state_active)
-                    PatchExecutionState.FAILED -> stringResource(R.string.runtime_status_state_failed)
-                }
-            val patchDetail =
-                if (snapshot.patch.updatedAtMillis == 0L) {
-                    stringResource(R.string.runtime_status_empty_patch)
-                } else {
-                    buildString {
-                        if (snapshot.patch.gameName.isNotBlank()) {
-                            append(snapshot.patch.gameName)
-                            append(" • ")
-                        }
-                        append(snapshot.patch.message)
-                    }
-                }
-
-            RuntimeTrackingStatusRow(
-                label = stringResource(R.string.runtime_status_patch_label),
-                badgeText = patchBadgeLabel,
-                detailText = patchDetail,
-                isActive = snapshot.patch.state == PatchExecutionState.ACTIVE,
-                isWarning = snapshot.patch.state == PatchExecutionState.FAILED,
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                FilledTonalButton(
-                    onClick = onRefresh,
-                    shape = MaterialTheme.shapes.medium,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("runtime_status_refresh_button"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.runtime_status_refresh_action),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = onClear,
-                    shape = MaterialTheme.shapes.medium,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("runtime_status_clear_button"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.DeleteSweep,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.runtime_status_clear_action),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RuntimeTrackingStatusRow(
-    label: String,
-    badgeText: String,
-    detailText: String,
-    isActive: Boolean,
-    isWarning: Boolean,
-) {
-    val badgeBg =
-        when {
-            isWarning -> MaterialTheme.colorScheme.errorContainer
-            isActive -> MaterialTheme.colorScheme.primaryContainer
-            else -> MaterialTheme.colorScheme.surfaceContainerHighest
-        }
-    val badgeFg =
-        when {
-            isWarning -> MaterialTheme.colorScheme.onErrorContainer
-            isActive -> MaterialTheme.colorScheme.onPrimaryContainer
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
-        }
-
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Surface(
-                    shape = CircleShape,
-                    color = badgeBg,
-                ) {
-                    Text(
-                        text = badgeText,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = badgeFg,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                    )
-                }
-            }
-            Text(
-                text = detailText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
 @Preview(showBackground = true, widthDp = 360)
 @Composable
 private fun AppearanceSettingsDarkPreview() {
@@ -1080,50 +829,6 @@ private fun AppearanceSettingsLightPreview() {
                 onToggleUiSounds = {},
                 onUiSoundsVolumeChanged = {},
                 supportsDynamicColor = true,
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true, widthDp = 360)
-@Composable
-private fun RuntimeStatusTrackingCardPreview() {
-    OctopusTheme(darkTheme = true, dynamicColor = false) {
-        Surface {
-            RuntimeStatusTrackingCard(
-                snapshot =
-                    RuntimeStatusSnapshot(
-                        cheat =
-                            CheatRuntimeStatus(
-                                gameName = "Pokemon Emerald",
-                                appliedCount = 2,
-                                failedCount = 0,
-                                state = CheatExecutionState.ACTIVE,
-                                message = "2 slot cheat aktif di core Libretro.",
-                                updatedAtMillis = 1L,
-                            ),
-                        shader =
-                            ShaderRuntimeStatus(
-                                gameName = "Pokemon Emerald",
-                                shaderName = "gba_lcd3x.glsl -> Default",
-                                isCustom = true,
-                                state = ShaderExecutionState.FALLBACK_DEFAULT,
-                                message = "Format single-pass tidak cocok; fallback aman ke Default.",
-                                updatedAtMillis = 1L,
-                            ),
-                        patch =
-                            PatchRuntimeStatus(
-                                gameName = "Pokemon Unbound",
-                                patchName = "unbound_v2.ups",
-                                format = "UPS",
-                                crcStatus = "CRC32 terverifikasi",
-                                state = PatchExecutionState.ACTIVE,
-                                message = "Soft-patch UPS aktif (CRC32 terverifikasi).",
-                                updatedAtMillis = 1L,
-                            ),
-                    ),
-                onRefresh = {},
-                onClear = {},
             )
         }
     }

@@ -217,6 +217,7 @@ void LibretroDroid::onSurfaceCreated() {
     );
 
     video = std::unique_ptr<Video>(newVideo);
+    video->updateStretchToViewport(stretchToViewport);
 
     if (Environment::getInstance().getHwContextReset() != nullptr) {
         Environment::getInstance().getHwContextReset()();
@@ -281,6 +282,7 @@ void LibretroDroid::create(
     this->immersiveModeConfig = immersiveModeConfig.value_or(ImmersiveMode::Config{});
     audioEnabled = true;
     frameSpeed = 1;
+    stretchToViewport = false;
 
     core = std::make_unique<Core>(soFilePath);
 
@@ -658,6 +660,14 @@ void LibretroDroid::setViewportAlignment(unsigned int viewportAlignment) {
 
     if (video) {
         this->video->updateViewportAlignment(viewportAlignment);
+    }
+}
+
+void LibretroDroid::setStretchToViewport(bool stretch) {
+    this->stretchToViewport = stretch;
+
+    if (video) {
+        this->video->updateStretchToViewport(stretch);
     }
 }
 

@@ -70,6 +70,15 @@ class GLRetroView(
         LibretroDroid.setViewportAlignment(value.value)
     }
 
+    var stretchToViewport: Boolean by Delegates.observable(false) { _, oldValue, value ->
+        if (oldValue != value) {
+            LibretroDroid.setStretchToViewport(value)
+            queueEvent {
+                LibretroDroid.setStretchToViewport(value)
+            }
+        }
+    }
+
     private val openGLESVersion: Int
 
     private var isGameLoaded = false
@@ -112,6 +121,7 @@ class GLRetroView(
             )
             LibretroDroid.setRumbleEnabled(data.rumbleEventsEnabled)
             LibretroDroid.setViewportAlignment(data.viewportAlignment.value)
+            LibretroDroid.setStretchToViewport(stretchToViewport)
         }
 
     @OnLifecycleEvent(Lifecycle.Event.ON_DESTROY)

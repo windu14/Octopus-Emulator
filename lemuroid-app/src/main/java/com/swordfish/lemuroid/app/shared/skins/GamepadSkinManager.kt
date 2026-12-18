@@ -129,11 +129,13 @@ class GamepadSkinManager(
         systemId: String,
         screenBox: NormalizedRect,
         buttons: List<SkinButtonLayout>,
+        screenScaleMode: SkinScreenScaleMode = getConfig(systemId).screenScaleMode,
     ) {
         val normalizedId = normalizeSystemId(systemId)
         updateConfig(normalizedId) { current ->
             current.copy(
                 screenBox = screenBox.sanitized(),
+                screenScaleMode = screenScaleMode,
                 buttons = buttons.map { it.sanitized() },
             )
         }
@@ -144,6 +146,7 @@ class GamepadSkinManager(
         return updateConfig(normalizedId) { current ->
             current.copy(
                 screenBox = GamepadSkinPresets.defaultScreenBox(normalizedId),
+                screenScaleMode = SkinScreenScaleMode.FIT,
                 buttons = GamepadSkinPresets.defaultButtons(normalizedId),
             )
         }
@@ -165,6 +168,7 @@ class GamepadSkinManager(
                 topFillColorArgb = GamepadSkinConfig.DEFAULT_FILL_COLOR_ARGB,
                 bottomFillColorArgb = GamepadSkinConfig.DEFAULT_FILL_COLOR_ARGB,
                 screenBox = GamepadSkinPresets.defaultScreenBox(normalizedId),
+                screenScaleMode = SkinScreenScaleMode.FIT,
                 buttons = GamepadSkinPresets.defaultButtons(normalizedId),
             )
         }

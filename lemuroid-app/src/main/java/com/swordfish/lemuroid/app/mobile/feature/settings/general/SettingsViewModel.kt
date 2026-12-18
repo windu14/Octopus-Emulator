@@ -22,10 +22,11 @@ import com.swordfish.lemuroid.app.shared.shaders.ShaderImportResult
 import com.swordfish.lemuroid.app.shared.skins.GamepadControlStyle
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinConfig
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
+import com.swordfish.lemuroid.app.shared.skins.GamepadSkinPresets
 import com.swordfish.lemuroid.app.shared.skins.NormalizedRect
 import com.swordfish.lemuroid.app.shared.skins.SkinButtonLayout
 import com.swordfish.lemuroid.app.shared.skins.SkinImportResult
-import com.swordfish.lemuroid.app.shared.status.RuntimeStatusSnapshot
+import com.swordfish.lemuroid.app.shared.skins.SkinScreenScaleMode
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
 import com.swordfish.lemuroid.lib.library.LemuroidLibrary
 import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
@@ -101,11 +102,25 @@ class SettingsViewModel(
 
     val themeSettings: StateFlow<ThemeSettings> = themePreferencesManager.settings
 
-    val runtimeStatus: StateFlow<RuntimeStatusSnapshot> = runtimeStatusTracker.snapshot
-
     val uiExperiencePreferences: StateFlow<UiExperiencePreferences> = uiSoundManager.preferences
 
     val skinConfigs: StateFlow<Map<String, GamepadSkinConfig>> = gamepadSkinManager.configs
+
+    val isAnyCustomSkinActive: StateFlow<Boolean> =
+        gamepadSkinManager.configs
+            .map {
+                GamepadSkinPresets.supportedSystems().any { systemId ->
+                    gamepadSkinManager.getActiveCustomSkinOrNull(systemId) != null
+                }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.Eagerly,
+                initialValue =
+                    GamepadSkinPresets.supportedSystems().any { systemId ->
+                        gamepadSkinManager.getActiveCustomSkinOrNull(systemId) != null
+                    },
+            )
 
     private val _selectedSkinSystemId = MutableStateFlow(GamepadSkinConfig.SYSTEM_GBA)
     val selectedSkinSystemId: StateFlow<String> = _selectedSkinSystemId.asStateFlow()
@@ -223,20 +238,17 @@ class SettingsViewModel(
     fun saveSkinCalibration(
         screenBox: NormalizedRect,
         buttons: List<SkinButtonLayout>,
+        screenScaleMode: SkinScreenScaleMode,
     ) {
-        gamepadSkinManager.updateCalibration(_selectedSkinSystemId.value, screenBox, buttons)
+        gamepadSkinManager.updateCalibration(_selectedSkinSystemId.value, screenBox, buttons, screenScaleMode)
         uiSoundManager.playChimeOn()
         Toast.makeText(appContext, R.string.skin_saved_toast, Toast.LENGTH_SHORT).show()
     }
 
-    fun refreshRuntimeStatus() {
+    fun refreshSettingsState() {
         runtimeStatusTracker.refresh()
         gamepadSkinManager.reload()
         uiSoundManager.reloadPreferences()
-    }
-
-    fun clearRuntimeStatus() {
-        runtimeStatusTracker.clearLogs()
     }
 
     fun selectShaderFilter(filterValue: String) {

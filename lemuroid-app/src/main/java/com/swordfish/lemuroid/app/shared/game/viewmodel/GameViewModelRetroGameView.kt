@@ -84,6 +84,10 @@ class GameViewModelRetroGameView(
         private set
 
     @Volatile
+    var defaultViewportAlignment: ViewportAlignment = ViewportAlignment.CENTER
+        private set
+
+    @Volatile
     private var lastGameDisplayName: String = ""
 
     fun getGameState(): Flow<GameState> {
@@ -263,12 +267,14 @@ class GameViewModelRetroGameView(
                 message = resolvedShader.message,
             )
             shader = resolvedShader.config
-            viewportAlignment =
+            val resolvedAlignment =
                 when (alignment) {
                     "top" -> ViewportAlignment.TOP
                     "bottom" -> ViewportAlignment.BOTTOM
                     else -> ViewportAlignment.CENTER
                 }
+            defaultViewportAlignment = resolvedAlignment
+            viewportAlignment = resolvedAlignment
             preferLowLatencyAudio = lowLatencyAudio
             rumbleEventsEnabled = requestRumble
             skipDuplicateFrames = systemCoreConfig.skipDuplicateFrames

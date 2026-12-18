@@ -49,15 +49,17 @@ void VideoLayout::updateForegroundVertices() {
 
     float screenW = screenWidth * viewportRect.getWidth();
     float screenH = screenHeight * viewportRect.getHeight();
-    float screenAspect = screenW / screenH;
-    float contentAspect = aspectRatio;
 
     float scaleX = viewportRect.getWidth();
     float scaleY = viewportRect.getHeight();
-    if (contentAspect > screenAspect) {
-        scaleY *= screenAspect / contentAspect;
-    } else {
-        scaleX *= contentAspect / screenAspect;
+    if (!stretchToViewport && screenW > 0.0f && screenH > 0.0f && aspectRatio > 0.0f) {
+        float screenAspect = screenW / screenH;
+        float contentAspect = aspectRatio;
+        if (contentAspect > screenAspect) {
+            scaleY *= screenAspect / contentAspect;
+        } else {
+            scaleX *= contentAspect / screenAspect;
+        }
     }
 
     float viewportXOffset = (viewportRect.getX() * 2.0f) - (1.0F - viewportRect.getWidth());
@@ -201,6 +203,13 @@ void VideoLayout::updateRotation(float rotation) {
     LOGD("Updated rotation to : %f", rotation);
 
     this->rotation = rotation;
+    updateBuffers();
+}
+
+void VideoLayout::updateStretchToViewport(bool stretch) {
+    LOGD("Updated stretchToViewport to : %d", stretch ? 1 : 0);
+
+    this->stretchToViewport = stretch;
     updateBuffers();
 }
 

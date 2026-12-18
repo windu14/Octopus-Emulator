@@ -59,8 +59,8 @@ fun SettingsScreen(
     val themeSettings by viewModel.themeSettings.collectAsStateWithLifecycle()
     val uiExperiencePrefs by viewModel.uiExperiencePreferences.collectAsStateWithLifecycle()
     val shaderUiState by viewModel.shaderUiState.collectAsStateWithLifecycle()
-    val runtimeStatus by viewModel.runtimeStatus.collectAsStateWithLifecycle()
     val skinConfigs by viewModel.skinConfigs.collectAsStateWithLifecycle()
+    val isAnyCustomSkinActive by viewModel.isAnyCustomSkinActive.collectAsStateWithLifecycle()
     val selectedSkinSystemId by viewModel.selectedSkinSystemId.collectAsStateWithLifecycle()
     val isImportingSkin by viewModel.isImportingSkin.collectAsStateWithLifecycle()
     val currentSkinConfig =
@@ -74,7 +74,7 @@ fun SettingsScreen(
         val observer =
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
-                    viewModel.refreshRuntimeStatus()
+                    viewModel.refreshSettingsState()
                 }
             }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -134,6 +134,7 @@ fun SettingsScreen(
         )
         GeneralSettings(
             shaderUiState = shaderUiState,
+            isScreenFrameLocked = isAnyCustomSkinActive,
             customShaderDisplayName = viewModel::resolveCustomShaderLabel,
             onSelectShaderFilter = viewModel::selectShaderFilter,
             onPickShaderFolder = { shaderFolderLauncher.launch(null) },
@@ -141,11 +142,6 @@ fun SettingsScreen(
             onResetShaderFolder = viewModel::resetShaderFolderToDefault,
             onRefreshShaders = viewModel::refreshShaders,
             onOpenScreenFrameEditor = { navController.navigateToRoute(MainRoute.SETTINGS_SCREEN_FRAME) },
-        )
-        RuntimeStatusTrackingCard(
-            snapshot = runtimeStatus,
-            onRefresh = viewModel::refreshRuntimeStatus,
-            onClear = viewModel::clearRuntimeStatus,
         )
         InputSettings(
             navController = navController,
@@ -180,8 +176,8 @@ fun SettingsScreen(
         ) {
             SkinCalibrationOverlay(
                 skinConfig = currentSkinConfig,
-                onSave = { screenBox, buttons ->
-                    viewModel.saveSkinCalibration(screenBox, buttons)
+                onSave = { screenBox, buttons, scaleMode ->
+                    viewModel.saveSkinCalibration(screenBox, buttons, scaleMode)
                     showSkinCalibrationDialog = false
                 },
                 onDismiss = { showSkinCalibrationDialog = false },
@@ -289,6 +285,7 @@ private fun InputSettings(
 @Composable
 private fun GeneralSettings(
     shaderUiState: SettingsViewModel.ShaderUiState,
+    isScreenFrameLocked: Boolean,
     customShaderDisplayName: (String) -> String,
     onSelectShaderFilter: (String) -> Unit,
     onPickShaderFolder: () -> Unit,
@@ -310,7 +307,20 @@ private fun GeneralSettings(
         )
         LemuroidSettingsMenuLink(
             title = { Text(text = stringResource(id = R.string.settings_title_screen_frame)) },
-            subtitle = { Text(text = stringResource(id = R.string.settings_description_screen_frame)) },
+            subtitle = {
+                Text(
+                    text =
+                        stringResource(
+                            id =
+                                if (isScreenFrameLocked) {
+                                    R.string.settings_screen_frame_locked_by_skin
+                                } else {
+                                    R.string.settings_description_screen_frame
+                                },
+                        ),
+                )
+            },
+            enabled = !isScreenFrameLocked,
             onClick = onOpenScreenFrameEditor,
         )
         LemuroidSettingsSwitch(

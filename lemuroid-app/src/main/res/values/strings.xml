@@ -415,8 +415,8 @@
     <string name="skin_calibrate_action">Kalibrasi Posisi Layar &amp; Tombol</string>
     <string name="skin_replace_action">Ganti Skin</string>
     <string name="skin_delete_action">Hapus Skin</string>
-    <string name="skin_touch_glow_title">Efek Kilau Sentuh</string>
-    <string name="skin_touch_glow_subtitle">Tampilkan kilau netral lembut saat tombol ditekan.</string>
+    <string name="skin_touch_glow_title">Efek Tekan Fisik Tombol</string>
+    <string name="skin_touch_glow_subtitle">Animasi tekan fisik Auto-Crop Push dan kemiringan arah D-Pad saat disentuh.</string>
     <string name="skin_highlight_opacity_title">Opasitas Highlight Tombol</string>
     <string name="skin_import_success">Gambar skin berhasil diimpor untuk %1$s</string>
     <string name="skin_import_failed">Gagal mengimpor gambar skin</string>
@@ -429,6 +429,16 @@
     <string name="skin_calibrate_button_size">Ukuran %1$s</string>
     <string name="skin_calibrate_reset">Reset</string>
     <string name="skin_calibrate_save">Simpan</string>
+    <string name="skin_calibrate_panel_title">Kalibrasi</string>
+    <string name="skin_calibrate_scale_fit">Proporsional (Fit)</string>
+    <string name="skin_calibrate_scale_stretch">Penuh (Stretch)</string>
+    <string name="skin_calibrate_menu_button_toggle">Tombol Menu</string>
+    <string name="skin_calibrate_collapse_cd">Sembunyikan panel kalibrasi</string>
+    <string name="skin_calibrate_expand_cd">Buka panel kalibrasi</string>
+    <string name="skin_calibrate_move_top_cd">Pindah panel ke atas</string>
+    <string name="skin_calibrate_move_bottom_cd">Pindah panel ke bawah</string>
+    <string name="skin_calibrate_reset_cd">Reset posisi ke bawaan</string>
+    <string name="settings_screen_frame_locked_by_skin">Terkunci saat Skin Kustom aktif. Beralih ke Controller Default untuk mengatur layar &amp; bingkai.</string>
     <string name="game_menu_control_style_title">Gaya Kontrol</string>
     <string name="game_menu_calibrate_skin">Atur Posisi Skin</string>
     <string name="skin_quick_menu_missing_toast">Belum ada skin untuk sistem ini. Impor di Pengaturan terlebih dahulu.</string>

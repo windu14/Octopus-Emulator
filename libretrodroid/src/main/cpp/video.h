@@ -73,6 +73,7 @@ public:
     void updateViewportAlignment(unsigned int viewportAlignment);
     void updateRendererSize(unsigned width, unsigned height);
     void updateRotation(float rotation);
+    void updateStretchToViewport(bool stretchToViewport);
     void updateShaderType(ShaderManager::Config shaderConfig);
 
     void renderFrame();

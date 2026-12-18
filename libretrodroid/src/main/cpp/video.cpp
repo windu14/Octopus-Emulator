@@ -303,6 +303,10 @@ void Video::updateRotation(float rotation) {
     videoLayout.updateRotation(rotation);
 }
 
+void Video::updateStretchToViewport(bool stretchToViewport) {
+    videoLayout.updateStretchToViewport(stretchToViewport);
+}
+
 Video::Video(
     RenderingOptions renderingOptions,
     ShaderManager::Config shaderConfig,

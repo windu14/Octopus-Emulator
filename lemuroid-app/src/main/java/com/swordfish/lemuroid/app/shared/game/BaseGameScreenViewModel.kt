@@ -38,6 +38,7 @@ import com.swordfish.lemuroid.app.shared.skins.GamepadSkinConfig
 import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
 import com.swordfish.lemuroid.app.shared.skins.NormalizedRect
 import com.swordfish.lemuroid.app.shared.skins.SkinButtonLayout
+import com.swordfish.lemuroid.app.shared.skins.SkinScreenScaleMode
 import com.swordfish.lemuroid.app.shared.status.CheatExecutionState
 import com.swordfish.lemuroid.app.shared.status.PatchExecutionState
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
@@ -295,6 +296,10 @@ class BaseGameScreenViewModel(
     fun isScreenFrameSheetShown(): StateFlow<Boolean> = screenFrameSheetVisible.asStateFlow()
 
     fun showScreenFrameSheet(show: Boolean) {
+        if (show && activeCustomSkin.value != null) {
+            screenFrameSheetVisible.value = false
+            return
+        }
         if (show) {
             screenDisplayPreferencesManager.reload()
         }
@@ -316,18 +321,24 @@ class BaseGameScreenViewModel(
 
     fun setControlStyleFromMenu(style: GamepadControlStyle): Boolean {
         gamepadSkinManager.reload()
-        return gamepadSkinManager.setControlStyle(
-            systemId = currentGame.systemId,
-            style = style,
-            requireSkinForCustom = true,
-        )
+        val changed =
+            gamepadSkinManager.setControlStyle(
+                systemId = currentGame.systemId,
+                style = style,
+                requireSkinForCustom = true,
+            )
+        if (changed && style == GamepadControlStyle.CUSTOM_SKIN) {
+            screenFrameSheetVisible.value = false
+        }
+        return changed
     }
 
     fun saveSkinCalibration(
         screenBox: NormalizedRect,
         buttons: List<SkinButtonLayout>,
+        screenScaleMode: SkinScreenScaleMode,
     ) {
-        gamepadSkinManager.updateCalibration(currentGame.systemId, screenBox, buttons)
+        gamepadSkinManager.updateCalibration(currentGame.systemId, screenBox, buttons, screenScaleMode)
         skinCalibrationVisible.value = false
     }
 
