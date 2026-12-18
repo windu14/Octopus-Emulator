@@ -522,13 +522,16 @@ private const val DPAD_TILT_DEGREES = 7f
 private fun CustomSkinTouchLayerPreview() {
     OctopusTheme(darkTheme = true, dynamicColor = false) {
         CustomSkinTouchLayer(
-            skinConfig = GamepadSkinPresets.defaultGbaPortrait(),
+            skinConfig =
+                GamepadSkinConfig(
+                    systemId = GamepadSkinConfig.SYSTEM_GBA,
+                    buttons = GamepadSkinPresets.defaultButtons(GamepadSkinConfig.SYSTEM_GBA),
+                ),
             skinAssets = null,
-            containerWidthPx = 1080f,
-            containerHeightPx = 1920f,
+            imageRect = Rect(left = 0f, top = 0f, right = 1080f, bottom = 1920f),
             hapticFeedbackMode = HapticFeedbackMode.NONE,
-            onButtonEvent = { _, _ -> },
-            onDpadMotion = { _, _ -> },
+            onButtonStateChanged = { _, _ -> },
+            onDpadDirectionChanged = { _, _ -> },
             onOpenMenu = {},
             modifier = Modifier.fillMaxSize(),
         )
