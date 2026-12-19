@@ -37,6 +37,7 @@ import com.swordfish.lemuroid.app.mobile.shared.compose.ui.OctopusTheme
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidCardSettingsGroup
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
+import com.swordfish.lemuroid.lib.core.CoresSelection
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 
@@ -64,7 +65,7 @@ fun CoresSelectionScreen(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CoresSelectionContent(
-    cores: List<Pair<GameSystem, SystemCoreConfig>>,
+    cores: List<CoresSelection.SelectedCore>,
     indexingInProgress: Boolean,
     onSelectCore: (GameSystem, SystemCoreConfig) -> Unit,
     modifier: Modifier = Modifier,
@@ -184,7 +185,7 @@ private fun ActiveCoreRow(
 private fun CoresSelectionPreview() {
     OctopusTheme(darkTheme = false, dynamicColor = false) {
         CoresSelectionContent(
-            cores = GameSystem.all().map { it to it.systemCoreConfigs.first() },
+            cores = GameSystem.all().map { CoresSelection.SelectedCore(it, it.systemCoreConfigs.first()) },
             indexingInProgress = false,
             onSelectCore = { _, _ -> },
         )
