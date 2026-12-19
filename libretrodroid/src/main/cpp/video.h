@@ -21,6 +21,8 @@
 #include <GLES2/gl2.h>
 #include <optional>
 #include <array>
+#include <mutex>
+#include <string>
 
 #include "renderers/renderer.h"
 #include "shadermanager.h"
@@ -41,6 +43,17 @@ public:
         bool useStencil;
         int openglESVersion;
         int pixelFormat;
+    };
+
+    static constexpr int SHADER_COMPILE_STATUS_UNKNOWN = 0;
+    static constexpr int SHADER_COMPILE_STATUS_APPLIED_SUCCESS = 1;
+    static constexpr int SHADER_COMPILE_STATUS_DEFAULT_RESTORED = 2;
+    static constexpr int SHADER_COMPILE_STATUS_COMPILE_ERROR = 3;
+
+    struct ShaderCompileReport {
+        int revision = 0;
+        int status = SHADER_COMPILE_STATUS_UNKNOWN;
+        std::string errorLog;
     };
 
     struct ShaderChainEntry {
@@ -88,11 +101,14 @@ public:
         return renderer->rendersInVideoCallback();
     }
 
+    ShaderCompileReport getShaderCompileReport() const;
+
 private:
     void updateProgram();
     bool compileShaderChain(
         const ShaderManager::Chain& shaders,
-        std::vector<ShaderChainEntry>& outChain
+        std::vector<ShaderChainEntry>& outChain,
+        std::string& outError
     );
     void releaseShaderChain(std::vector<ShaderChainEntry>& chain);
 
@@ -112,6 +128,9 @@ private:
     bool skipDuplicateFrames = false;
 
     std::vector<ShaderChainEntry> shadersChain;
+
+    mutable std::mutex shaderReportLock;
+    ShaderCompileReport shaderCompileReport;
 
     bool immersiveModeEnabled = false;
     ImmersiveMode immersiveMode;

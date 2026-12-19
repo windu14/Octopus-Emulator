@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -736,7 +737,10 @@ fun MechanicalClicksSettingsSection(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+)
 @Composable
 fun ShaderFilterSettingsSection(
     enabled: Boolean,
@@ -750,6 +754,7 @@ fun ShaderFilterSettingsSection(
     modifier: Modifier = Modifier,
 ) {
     var showPickerDialog by remember { mutableStateOf(false) }
+    var showManageShadersSheet by remember { mutableStateOf(false) }
 
     val builtInValues = stringListResource(R.array.pref_key_shader_filter_values)
     val builtInLabels = stringListResource(R.array.pref_key_shader_filter_display_names)
@@ -769,10 +774,19 @@ fun ShaderFilterSettingsSection(
         } else {
             activeFilterLabel
         }
+    val friendlyFolderName =
+        shaderUiState.activeFolderShortName.ifBlank {
+            stringResource(R.string.shader_folder_default_short_name)
+        }
+    val manageShadersSubtitle =
+        stringResource(
+            R.string.shader_manage_subtitle_format,
+            friendlyFolderName,
+            shaderUiState.customShaders.size,
+        )
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ListItem(
             modifier =
@@ -806,6 +820,20 @@ fun ShaderFilterSettingsSection(
                 Text(
                     text = formattedSubtitle,
                     style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            trailingContent = {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint =
+                        if (enabled) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        },
                 )
             },
             colors =
@@ -820,142 +848,67 @@ fun ShaderFilterSettingsSection(
                 },
         )
 
-        Surface(
+        ListItem(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Code,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(
-                            text = stringResource(R.string.shader_folder_label),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                    .heightIn(min = 56.dp)
+                    .clickable {
+                        onRefreshShaders()
+                        showManageShadersSheet = true
                     }
-                    Surface(
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ) {
-                        Text(
-                            text =
-                                stringResource(
-                                    if (shaderUiState.isUsingCustomFolder) {
-                                        R.string.shader_folder_custom_badge
-                                    } else {
-                                        R.string.shader_folder_default_badge
-                                    },
-                                ),
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        )
-                    }
-                }
-
+                    .testTag("settings_manage_custom_shaders_row"),
+            leadingContent = {
+                Icon(
+                    imageVector = Icons.Rounded.Code,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            headlineContent = {
                 Text(
-                    text = shaderUiState.activeFolderPath,
+                    text = stringResource(id = R.string.shader_manage_title),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            },
+            supportingContent = {
+                Text(
+                    text = manageShadersSubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("shader_active_folder_path"),
                 )
+            },
+            trailingContent = {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+    }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilledTonalButton(
-                        onClick = onPickShaderFolder,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .heightIn(min = 48.dp)
-                                .testTag("shader_pick_folder_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.FolderOpen,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.shader_pick_folder),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-
-                    FilledTonalButton(
-                        onClick = onImportGlslFile,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .heightIn(min = 48.dp)
-                                .testTag("shader_import_glsl_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.FileUpload,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.shader_import_glsl),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-
-                if (shaderUiState.isUsingCustomFolder) {
-                    OutlinedButton(
-                        onClick = onResetShaderFolder,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .testTag("shader_reset_folder_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.RestartAlt,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(text = stringResource(R.string.shader_reset_folder))
-                    }
-                }
-            }
-        }
+    if (showManageShadersSheet) {
+        CustomShaderManagerSheet(
+            shaderUiState = shaderUiState,
+            onImportGlslFile = {
+                showManageShadersSheet = false
+                onImportGlslFile()
+            },
+            onPickShaderFolder = {
+                showManageShadersSheet = false
+                onPickShaderFolder()
+            },
+            onResetShaderFolder = {
+                showManageShadersSheet = false
+                onResetShaderFolder()
+            },
+            onDismiss = { showManageShadersSheet = false },
+        )
     }
 
     if (showPickerDialog) {
@@ -969,6 +922,234 @@ fun ShaderFilterSettingsSection(
             onRefreshShaders = onRefreshShaders,
             onDismiss = { showPickerDialog = false },
         )
+    }
+}
+
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
+)
+@Composable
+fun CustomShaderManagerSheet(
+    shaderUiState: SettingsViewModel.ShaderUiState,
+    onImportGlslFile: () -> Unit,
+    onPickShaderFolder: () -> Unit,
+    onResetShaderFolder: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        CustomShaderManagerSheetContent(
+            shaderUiState = shaderUiState,
+            onImportGlslFile = onImportGlslFile,
+            onPickShaderFolder = onPickShaderFolder,
+            onResetShaderFolder = onResetShaderFolder,
+            modifier = Modifier.navigationBarsPadding(),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun CustomShaderManagerSheetContent(
+    shaderUiState: SettingsViewModel.ShaderUiState,
+    onImportGlslFile: () -> Unit,
+    onPickShaderFolder: () -> Unit,
+    onResetShaderFolder: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val friendlyFolderName =
+        shaderUiState.activeFolderShortName.ifBlank {
+            stringResource(R.string.shader_folder_default_short_name)
+        }
+
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp)
+                .testTag("custom_shader_manager_sheet"),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.shader_manage_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.shader_manage_sheet_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.FolderOpen,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = friendlyFolderName,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ) {
+                        Text(
+                            text =
+                                stringResource(
+                                    if (shaderUiState.isUsingCustomFolder) {
+                                        R.string.shader_folder_custom_badge
+                                    } else {
+                                        R.string.shader_folder_default_badge
+                                    },
+                                ),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
+                    }
+                }
+
+                Text(
+                    text = stringResource(R.string.shader_detected_count_label, shaderUiState.customShaders.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium,
+                )
+
+                if (shaderUiState.activeFolderPath.isNotBlank()) {
+                    Text(
+                        text = shaderUiState.activeFolderPath,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Button(
+                onClick = onImportGlslFile,
+                shape = MaterialTheme.shapes.large,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag("shader_import_glsl_button"),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.FileUpload,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.shader_import_glsl_full),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            FilledTonalButton(
+                onClick = onPickShaderFolder,
+                shape = MaterialTheme.shapes.large,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag("shader_pick_folder_button"),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.FolderOpen,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.shader_pick_folder_full),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            if (shaderUiState.isUsingCustomFolder) {
+                OutlinedButton(
+                    onClick = onResetShaderFolder,
+                    shape = MaterialTheme.shapes.large,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("shader_reset_folder_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.RestartAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.shader_reset_folder_full),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -1273,6 +1454,7 @@ private fun ShaderFilterSettingsSectionPreview() {
                 shaderUiState =
                     SettingsViewModel.ShaderUiState(
                         activeFolderPath = "/Android/data/com.octopus.emulator/files/shaders",
+                        activeFolderShortName = "Folder Default",
                         isUsingCustomFolder = false,
                         selectedFilterValue = "lcd",
                         customShaders =
@@ -1292,6 +1474,38 @@ private fun ShaderFilterSettingsSectionPreview() {
                 onImportGlslFile = {},
                 onResetShaderFolder = {},
                 onRefreshShaders = {},
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Preview(showBackground = true, widthDp = 360)
+@Composable
+private fun CustomShaderManagerSheetPreview() {
+    OctopusTheme(darkTheme = false, dynamicColor = false) {
+        Surface {
+            CustomShaderManagerSheetContent(
+                shaderUiState =
+                    SettingsViewModel.ShaderUiState(
+                        activeFolderPath = "Download/Shaders",
+                        activeFolderShortName = "Shaders",
+                        isUsingCustomFolder = true,
+                        selectedFilterValue = "lcd",
+                        customShaders =
+                            listOf(
+                                CustomShaderFile(
+                                    id = "custom:file:///shaders/gba_lcd3x.glsl",
+                                    displayName = "gba_lcd3x",
+                                    fileName = "gba_lcd3x.glsl",
+                                    uriString = "file:///shaders/gba_lcd3x.glsl",
+                                    isValidGlsl = true,
+                                ),
+                            ),
+                    ),
+                onImportGlslFile = {},
+                onPickShaderFolder = {},
+                onResetShaderFolder = {},
             )
         }
     }

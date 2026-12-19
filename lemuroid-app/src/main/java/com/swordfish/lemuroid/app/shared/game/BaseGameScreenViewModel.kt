@@ -42,7 +42,6 @@ import com.swordfish.lemuroid.app.shared.skins.SkinScreenScaleMode
 import com.swordfish.lemuroid.app.shared.status.CheatExecutionState
 import com.swordfish.lemuroid.app.shared.status.PatchExecutionState
 import com.swordfish.lemuroid.app.shared.status.RuntimeStatusTracker
-import com.swordfish.lemuroid.app.shared.status.ShaderExecutionState
 import com.swordfish.lemuroid.common.longAnimationDuration
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
 import com.swordfish.lemuroid.lib.core.CoreVariablesManager
@@ -67,6 +66,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -76,8 +76,9 @@ import java.io.File
 data class RuntimeBannerState(
     val id: Long,
     val patchLabel: String? = null,
-    val cheatLabel: String,
+    val cheatLabel: String? = null,
     val shaderLabel: String,
+    val shaderStatus: ShaderApplyStatus = ShaderApplyStatus.DEFAULT_RESTORED,
     val isWarning: Boolean,
 )
 
@@ -191,6 +192,20 @@ class BaseGameScreenViewModel(
     private val _runtimeBannerState = MutableStateFlow<RuntimeBannerState?>(null)
     val runtimeBannerState: StateFlow<RuntimeBannerState?> = _runtimeBannerState.asStateFlow()
     private var bannerDismissJob: Job? = null
+    private var lastCheatApplyResult: CheatApplyResult? = null
+
+    init {
+        viewModelScope.launch {
+            retroGameView.shaderApplyResult
+                .filterNotNull()
+                .collect { verifiedShader ->
+                    emitRuntimeBanner(
+                        cheatResult = lastCheatApplyResult,
+                        shaderResult = verifiedShader,
+                    )
+                }
+        }
+    }
 
     val screenDisplaySettings: StateFlow<ScreenDisplaySettings> = screenDisplayPreferencesManager.settings
 
@@ -409,6 +424,7 @@ class BaseGameScreenViewModel(
             val retroView = retroGameView.retroGameView ?: return@launch
             val cheats = cheatsOverride ?: cheatRepository.loadCheats(currentGame)
             val result = CheatRepository.applyActiveCheats(retroView, cheats)
+            lastCheatApplyResult = result
             runtimeStatusTracker.recordCheatStatus(
                 gameName = currentGame.displayName(),
                 appliedCount = result.appliedCount,
@@ -417,12 +433,20 @@ class BaseGameScreenViewModel(
                 message = result.message,
             )
             if (showBanner) {
-                emitRuntimeBanner(result)
+                retroGameView.shaderApplyResult.value?.let { verifiedShader ->
+                    emitRuntimeBanner(
+                        cheatResult = result,
+                        shaderResult = verifiedShader,
+                    )
+                }
             }
         }
     }
 
-    private fun emitRuntimeBanner(cheatResult: CheatApplyResult) {
+    private fun emitRuntimeBanner(
+        cheatResult: CheatApplyResult?,
+        shaderResult: ShaderApplyResult,
+    ) {
         val activePatchProfile =
             if (PatchedRomContract.isPatchedGame(currentGame)) {
                 patchedRomManager.getProfileForGame(currentGame)
@@ -434,33 +458,62 @@ class BaseGameScreenViewModel(
                 appContext.getString(R.string.runtime_banner_patch_active, it.format.displayName)
             }
         val cheatLabel =
-            when (cheatResult.state) {
-                CheatExecutionState.ACTIVE ->
-                    appContext.getString(R.string.runtime_banner_cheats_active, cheatResult.appliedCount)
-                CheatExecutionState.FAILED, CheatExecutionState.UNSUPPORTED ->
-                    appContext.getString(
-                        R.string.runtime_banner_cheats_failed,
-                        cheatResult.failedCount.coerceAtLeast(1),
-                    )
-                CheatExecutionState.IDLE ->
-                    appContext.getString(R.string.runtime_banner_cheats_off)
+            cheatResult?.let { cheat ->
+                when (cheat.state) {
+                    CheatExecutionState.ACTIVE ->
+                        appContext.getString(R.string.runtime_banner_cheats_active, cheat.appliedCount)
+                    CheatExecutionState.FAILED, CheatExecutionState.UNSUPPORTED ->
+                        appContext.getString(
+                            R.string.runtime_banner_cheats_failed,
+                            cheat.failedCount.coerceAtLeast(1),
+                        )
+                    CheatExecutionState.IDLE ->
+                        appContext.getString(R.string.runtime_banner_cheats_off)
+                }
             }
-        val resolvedShader = retroGameView.lastResolvedShader
+
         val shaderLabel =
-            when (resolvedShader?.state) {
-                ShaderExecutionState.FALLBACK_DEFAULT, ShaderExecutionState.FAILED ->
-                    appContext.getString(R.string.runtime_banner_shader_fallback)
-                else ->
+            when (shaderResult.status) {
+                ShaderApplyStatus.APPLIED_SUCCESS ->
                     appContext.getString(
-                        R.string.runtime_banner_shader_prefix,
-                        resolvedShader?.displayName ?: "LCD (Auto)",
+                        R.string.runtime_banner_shader_gpu_ok,
+                        shaderResult.shaderName,
                     )
+                ShaderApplyStatus.COMPILE_ERROR -> {
+                    val shortCause =
+                        shaderResult.detail
+                            .trim()
+                            .take(44)
+                            .ifBlank { appContext.getString(R.string.runtime_banner_shader_compile_error_short) }
+                    appContext.getString(
+                        R.string.runtime_banner_shader_gpu_error,
+                        shaderResult.shaderName,
+                        shortCause,
+                    )
+                }
+                ShaderApplyStatus.FILE_NOT_FOUND ->
+                    appContext.getString(
+                        R.string.runtime_banner_shader_file_missing,
+                        shaderResult.shaderName,
+                    )
+                ShaderApplyStatus.DEFAULT_RESTORED ->
+                    appContext.getString(R.string.runtime_banner_shader_default_restored)
             }
-        val isWarning =
-            cheatResult.state == CheatExecutionState.FAILED ||
-                cheatResult.state == CheatExecutionState.UNSUPPORTED ||
-                resolvedShader?.state == ShaderExecutionState.FALLBACK_DEFAULT ||
-                resolvedShader?.state == ShaderExecutionState.FAILED
+
+        val isShaderError =
+            shaderResult.status == ShaderApplyStatus.COMPILE_ERROR ||
+                shaderResult.status == ShaderApplyStatus.FILE_NOT_FOUND
+        val isCheatError =
+            cheatResult?.state == CheatExecutionState.FAILED ||
+                cheatResult?.state == CheatExecutionState.UNSUPPORTED
+        val isWarning = isShaderError || isCheatError
+
+        val dismissDelayMillis =
+            when {
+                isWarning -> BANNER_ERROR_DISMISS_MILLIS
+                shaderResult.status == ShaderApplyStatus.APPLIED_SUCCESS -> BANNER_SUCCESS_DISMISS_MILLIS
+                else -> BANNER_INFO_DISMISS_MILLIS
+            }
 
         _runtimeBannerState.value =
             RuntimeBannerState(
@@ -468,18 +521,21 @@ class BaseGameScreenViewModel(
                 patchLabel = patchLabel,
                 cheatLabel = cheatLabel,
                 shaderLabel = shaderLabel,
+                shaderStatus = shaderResult.status,
                 isWarning = isWarning,
             )
         bannerDismissJob?.cancel()
         bannerDismissJob =
             viewModelScope.launch {
-                delay(BANNER_AUTO_DISMISS_MILLIS)
+                delay(dismissDelayMillis)
                 _runtimeBannerState.value = null
             }
     }
 
     companion object {
-        private const val BANNER_AUTO_DISMISS_MILLIS = 3500L
+        private const val BANNER_SUCCESS_DISMISS_MILLIS = 2800L
+        private const val BANNER_INFO_DISMISS_MILLIS = 2400L
+        private const val BANNER_ERROR_DISMISS_MILLIS = 4500L
     }
 
     suspend fun loadGame(

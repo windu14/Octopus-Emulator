@@ -2,12 +2,18 @@ package com.swordfish.lemuroid.app.mobile.feature.collection
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +27,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Close
@@ -40,8 +49,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +60,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -122,6 +130,7 @@ fun CollectionScreen(
         onOpenCoreSelection = onOpenCoreSelection,
         onOpenBiosInfo = onOpenBiosInfo,
         onOpenApplyPatch = onOpenApplyPatch,
+        onUiTickSound = onUiTickSound,
     )
 }
 
@@ -144,8 +153,31 @@ private fun CollectionScreenContent(
     onOpenCoreSelection: () -> Unit,
     onOpenBiosInfo: () -> Unit,
     onOpenApplyPatch: () -> Unit,
+    onUiTickSound: () -> Unit,
 ) {
     val extraBottomPadding = LocalFloatingBarExtraBottomPadding.current
+    val gridState = rememberLazyGridState()
+    val listState = rememberLazyListState()
+    var isToolbarExpanded by remember { mutableStateOf(false) }
+
+    val isScrolling = gridState.isScrollInProgress || listState.isScrollInProgress
+    LaunchedEffect(isScrolling) {
+        if (isScrolling && isToolbarExpanded) {
+            isToolbarExpanded = false
+        }
+    }
+
+    val toolbarBottomPadding by animateDpAsState(
+        targetValue =
+            if (isToolbarExpanded && extraBottomPadding > 0.dp) {
+                88.dp + (extraBottomPadding * 0.72f)
+            } else {
+                88.dp
+            },
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "collection_toolbar_bottom_clearance",
+    )
+
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             CollectionFilterHeader(
@@ -274,6 +306,7 @@ private fun CollectionScreenContent(
                     ) { isGrid ->
                         if (isGrid) {
                             LazyVerticalGrid(
+                                state = gridState,
                                 modifier = Modifier.fillMaxSize(),
                                 columns = GridCells.Adaptive(148.dp),
                                 contentPadding =
@@ -281,7 +314,7 @@ private fun CollectionScreenContent(
                                         start = 16.dp,
                                         end = 16.dp,
                                         top = 12.dp,
-                                        bottom = 176.dp + extraBottomPadding,
+                                        bottom = 156.dp + extraBottomPadding,
                                     ),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -298,8 +331,9 @@ private fun CollectionScreenContent(
                             }
                         } else {
                             LazyColumn(
+                                state = listState,
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(top = 8.dp, bottom = 176.dp + extraBottomPadding),
+                                contentPadding = PaddingValues(top = 8.dp, bottom = 156.dp + extraBottomPadding),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 items(games.itemCount, key = { games[it]?.id ?: it }) { index ->
@@ -326,14 +360,34 @@ private fun CollectionScreenContent(
                 Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 16.dp, bottom = 100.dp + extraBottomPadding),
+                    .padding(end = 16.dp, bottom = toolbarBottomPadding),
+            expanded = isToolbarExpanded,
             isGridView = uiState.isGridView,
             isSearchExpanded = uiState.isSearchExpanded,
+            hasActiveFilter = uiState.selectedFilter != SystemFilter.ALL || uiState.searchQuery.isNotBlank(),
             isIndexing = uiState.isIndexing,
-            onRescanLibrary = onRescanLibrary,
-            onToggleSearch = onToggleSearch,
-            onToggleViewMode = onToggleViewMode,
-            onOpenApplyPatch = onOpenApplyPatch,
+            onToggleExpanded = {
+                onUiTickSound()
+                isToolbarExpanded = !isToolbarExpanded
+            },
+            onRescanLibrary = {
+                onUiTickSound()
+                isToolbarExpanded = false
+                onRescanLibrary()
+            },
+            onToggleSearch = {
+                isToolbarExpanded = false
+                onToggleSearch()
+            },
+            onToggleViewMode = {
+                isToolbarExpanded = false
+                onToggleViewMode()
+            },
+            onOpenApplyPatch = {
+                onUiTickSound()
+                isToolbarExpanded = false
+                onOpenApplyPatch()
+            },
         )
     }
 }
@@ -529,58 +583,128 @@ private fun IndexingStatusBanner(modifier: Modifier = Modifier) {
 @Composable
 private fun CollectionFloatingToolbar(
     modifier: Modifier = Modifier,
+    expanded: Boolean,
     isGridView: Boolean,
     isSearchExpanded: Boolean,
+    hasActiveFilter: Boolean,
     isIndexing: Boolean,
+    onToggleExpanded: () -> Unit,
     onRescanLibrary: () -> Unit,
     onToggleSearch: () -> Unit,
     onToggleViewMode: () -> Unit,
     onOpenApplyPatch: () -> Unit,
 ) {
-    HorizontalFloatingToolbar(
-        expanded = true,
-        modifier = modifier.testTag("collection_floating_toolbar"),
-        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+    val spatialSizeSpec = MaterialTheme.motionScheme.fastSpatialSpec<androidx.compose.ui.unit.IntSize>()
+    val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        tonalElevation = 6.dp,
+        shadowElevation = 6.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+        modifier =
+            modifier
+                .animateContentSize(animationSpec = spatialSizeSpec)
+                .testTag("collection_floating_toolbar"),
     ) {
-        IconButton(
-            onClick = onOpenApplyPatch,
-            modifier = Modifier.testTag("toolbar_apply_patch_button"),
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.AutoFixHigh,
-                contentDescription = stringResource(R.string.patch_apply_quick_action),
-            )
-        }
-        IconButton(
-            onClick = onRescanLibrary,
-            enabled = !isIndexing,
-            modifier = Modifier.testTag("toolbar_rescan_button"),
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Refresh,
-                contentDescription = stringResource(R.string.rescan),
-            )
-        }
-        IconButton(
-            onClick = onToggleSearch,
-            modifier = Modifier.testTag("toolbar_search_button"),
-        ) {
-            Icon(
-                imageVector = if (isSearchExpanded) Icons.Rounded.Close else Icons.Rounded.Search,
-                contentDescription = stringResource(R.string.title_search),
-            )
-        }
-        IconButton(
-            onClick = onToggleViewMode,
-            modifier = Modifier.testTag("toolbar_view_mode_button"),
-        ) {
-            Icon(
-                imageVector = if (isGridView) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
-                contentDescription =
-                    stringResource(
-                        if (isGridView) R.string.toggle_list_view else R.string.toggle_grid_view,
-                    ),
-            )
+        AnimatedContent(
+            targetState = expanded,
+            transitionSpec = {
+                (fadeIn(effectsSpec) + scaleIn(initialScale = 0.92f, animationSpec = effectsSpec)) togetherWith
+                    (fadeOut(effectsSpec) + scaleOut(targetScale = 0.92f, animationSpec = effectsSpec))
+            },
+            label = "collection_toolbar_expand_content",
+        ) { isExpanded ->
+            if (!isExpanded) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.padding(2.dp),
+                ) {
+                    IconButton(
+                        onClick = onToggleExpanded,
+                        modifier = Modifier.testTag("toolbar_expand_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = stringResource(R.string.collection_toolbar_open_cd),
+                        )
+                    }
+                    if (isSearchExpanded || hasActiveFilter) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(top = 10.dp, end = 10.dp)
+                                    .size(8.dp)
+                                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                        )
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    IconButton(
+                        onClick = onOpenApplyPatch,
+                        modifier = Modifier.testTag("toolbar_apply_patch_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoFixHigh,
+                            contentDescription = stringResource(R.string.patch_apply_quick_action),
+                        )
+                    }
+                    IconButton(
+                        onClick = onRescanLibrary,
+                        enabled = !isIndexing,
+                        modifier = Modifier.testTag("toolbar_rescan_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = stringResource(R.string.rescan),
+                        )
+                    }
+                    IconButton(
+                        onClick = onToggleSearch,
+                        modifier = Modifier.testTag("toolbar_search_button"),
+                    ) {
+                        Icon(
+                            imageVector = if (isSearchExpanded) Icons.Rounded.Close else Icons.Rounded.Search,
+                            contentDescription = stringResource(R.string.title_search),
+                        )
+                    }
+                    IconButton(
+                        onClick = onToggleViewMode,
+                        modifier = Modifier.testTag("toolbar_view_mode_button"),
+                    ) {
+                        Icon(
+                            imageVector = if (isGridView) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
+                            contentDescription =
+                                stringResource(
+                                    if (isGridView) R.string.toggle_list_view else R.string.toggle_grid_view,
+                                ),
+                        )
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) {
+                        IconButton(
+                            onClick = onToggleExpanded,
+                            modifier = Modifier.testTag("toolbar_collapse_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.collection_toolbar_close_cd),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -602,6 +726,48 @@ private fun CollectionFilterHeaderPreview() {
                 onRescanLibrary = {},
                 onOpenCoreSelection = {},
                 onOpenBiosInfo = {},
+                onOpenApplyPatch = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Collection Toolbar - Collapsed", showBackground = true)
+@Composable
+private fun CollectionFloatingToolbarCollapsedPreview() {
+    OctopusTheme(darkTheme = true, dynamicColor = false) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            CollectionFloatingToolbar(
+                expanded = false,
+                isGridView = true,
+                isSearchExpanded = false,
+                hasActiveFilter = true,
+                isIndexing = false,
+                onToggleExpanded = {},
+                onRescanLibrary = {},
+                onToggleSearch = {},
+                onToggleViewMode = {},
+                onOpenApplyPatch = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "Collection Toolbar - Expanded", showBackground = true)
+@Composable
+private fun CollectionFloatingToolbarExpandedPreview() {
+    OctopusTheme(darkTheme = false, dynamicColor = false) {
+        Box(modifier = Modifier.padding(16.dp)) {
+            CollectionFloatingToolbar(
+                expanded = true,
+                isGridView = true,
+                isSearchExpanded = false,
+                hasActiveFilter = false,
+                isIndexing = false,
+                onToggleExpanded = {},
+                onRescanLibrary = {},
+                onToggleSearch = {},
+                onToggleViewMode = {},
                 onOpenApplyPatch = {},
             )
         }

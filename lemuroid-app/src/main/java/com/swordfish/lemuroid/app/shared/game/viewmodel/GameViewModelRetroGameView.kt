@@ -10,6 +10,8 @@ import com.octopus.emulator.BuildConfig
 import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
 import com.swordfish.lemuroid.app.shared.game.ResolvedShader
+import com.swordfish.lemuroid.app.shared.game.ShaderApplyResult
+import com.swordfish.lemuroid.app.shared.game.ShaderApplyStatus
 import com.swordfish.lemuroid.app.shared.game.ShaderChooser
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
@@ -39,6 +41,8 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterIsInstance
@@ -82,6 +86,9 @@ class GameViewModelRetroGameView(
     @Volatile
     var lastResolvedShader: ResolvedShader? = null
         private set
+
+    private val _shaderApplyResult = MutableStateFlow<ShaderApplyResult?>(null)
+    val shaderApplyResult: StateFlow<ShaderApplyResult?> = _shaderApplyResult.asStateFlow()
 
     @Volatile
     var defaultViewportAlignment: ViewportAlignment = ViewportAlignment.CENTER
@@ -322,6 +329,10 @@ class GameViewModelRetroGameView(
             initializeRetroGameViewErrorsFlow()
         }
 
+        owner.launchOnState(Lifecycle.State.STARTED) {
+            initializeShaderCompileEventsFlow()
+        }
+
         owner.launchOnState(Lifecycle.State.RESUMED) {
             initializeCoreVariablesFlow()
         }
@@ -351,6 +362,86 @@ class GameViewModelRetroGameView(
         retroGameViewFlow().getGLRetroErrors()
             .catch { Timber.e(it, "Exception in GLRetroErrors. Ironic.") }
             .collect { handleRetroViewError(it) }
+    }
+
+    private suspend fun initializeShaderCompileEventsFlow() {
+        retroGameViewFlow().getShaderCompileEvents()
+            .catch { Timber.e(it, "Exception collecting GPU shader compile events") }
+            .collect { event -> handleShaderCompileEvent(event) }
+    }
+
+    private fun handleShaderCompileEvent(event: GLRetroView.ShaderCompileEvent) {
+        val resolved = lastResolvedShader
+        val shaderName = resolved?.displayName?.ifBlank { "Default" } ?: "Default"
+        val isCustom = resolved?.isCustom ?: false
+
+        val applyResult =
+            if (resolved?.preApplyFailureStatus != null) {
+                ShaderApplyResult(
+                    status = resolved.preApplyFailureStatus,
+                    shaderName = shaderName,
+                    detail = resolved.preApplyFailureDetail,
+                    isCustom = isCustom,
+                )
+            } else {
+                when (event.status) {
+                    GLRetroView.SHADER_COMPILE_STATUS_COMPILE_ERROR ->
+                        ShaderApplyResult(
+                            status = ShaderApplyStatus.COMPILE_ERROR,
+                            shaderName = shaderName,
+                            detail = event.errorLog.trim(),
+                            isCustom = isCustom,
+                        )
+                    GLRetroView.SHADER_COMPILE_STATUS_APPLIED_SUCCESS ->
+                        ShaderApplyResult(
+                            status = ShaderApplyStatus.APPLIED_SUCCESS,
+                            shaderName = shaderName,
+                            detail = "GPU OK",
+                            isCustom = isCustom,
+                        )
+                    else ->
+                        ShaderApplyResult(
+                            status = ShaderApplyStatus.DEFAULT_RESTORED,
+                            shaderName = shaderName,
+                            detail = "",
+                            isCustom = isCustom,
+                        )
+                }
+            }
+
+        val trackedState =
+            when (applyResult.status) {
+                ShaderApplyStatus.APPLIED_SUCCESS,
+                ShaderApplyStatus.DEFAULT_RESTORED,
+                -> ShaderExecutionState.ACTIVE
+                ShaderApplyStatus.COMPILE_ERROR,
+                ShaderApplyStatus.FILE_NOT_FOUND,
+                -> ShaderExecutionState.FALLBACK_DEFAULT
+            }
+
+        val trackedMessage =
+            when (applyResult.status) {
+                ShaderApplyStatus.APPLIED_SUCCESS ->
+                    "Shader $shaderName berhasil dikompilasi & aktif di GPU OpenGL ES."
+                ShaderApplyStatus.DEFAULT_RESTORED ->
+                    "Shader Default aktif di GPU OpenGL ES."
+                ShaderApplyStatus.FILE_NOT_FOUND ->
+                    "File shader $shaderName tidak ditemukan; fallback ke Default."
+                ShaderApplyStatus.COMPILE_ERROR -> {
+                    val cause = applyResult.detail.ifBlank { "Error kompilasi GLSL" }
+                    "Kompilasi GPU shader $shaderName gagal ($cause); fallback ke Default."
+                }
+            }
+
+        runtimeStatusTracker.recordShaderStatus(
+            gameName = lastGameDisplayName,
+            shaderName = shaderName,
+            isCustom = isCustom,
+            state = trackedState,
+            message = trackedMessage,
+        )
+
+        _shaderApplyResult.value = applyResult
     }
 
     private fun updateCoreVariables(options: List<CoreVariable>) {

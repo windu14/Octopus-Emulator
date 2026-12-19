@@ -525,6 +525,27 @@ void LibretroDroid::setShaderConfig(ShaderManager::Config shaderConfig) {
     }
 }
 
+int LibretroDroid::getShaderCompileRevision() const {
+    if (!video) {
+        return 0;
+    }
+    return video->getShaderCompileReport().revision;
+}
+
+int LibretroDroid::getLastShaderCompileStatus() const {
+    if (!video) {
+        return Video::SHADER_COMPILE_STATUS_UNKNOWN;
+    }
+    return video->getShaderCompileReport().status;
+}
+
+std::string LibretroDroid::getLastShaderCompileError() const {
+    if (!video) {
+        return "";
+    }
+    return video->getShaderCompileReport().errorLog;
+}
+
 void LibretroDroid::handleVideoRefresh(
     const void *data,
     unsigned int width,

@@ -87,6 +87,8 @@ class GLRetroView(
 
     private val retroGLEventsSubject = MutableSharedFlow<GLRetroEvents>(1)
     private val retroGLIssuesErrors = MutableSharedFlow<Int>(1)
+    private val shaderCompileEventsSubject = MutableSharedFlow<ShaderCompileEvent>(replay = 1)
+    private var lastReportedShaderRevision = 0
 
     private val rumbleEventsSubject = MutableSharedFlow<RumbleEvent>()
 
@@ -272,6 +274,10 @@ class GLRetroView(
         return rumbleEventsSubject
     }
 
+    fun getShaderCompileEvents(): Flow<ShaderCompileEvent> {
+        return shaderCompileEventsSubject
+    }
+
     fun getControllers(): Array<Array<Controller>> {
         return LibretroDroid.getControllers()
     }
@@ -398,6 +404,7 @@ class GLRetroView(
             catchExceptions {
                 if (isEmulationReady) {
                     LibretroDroid.step(this@GLRetroView)
+                    pollShaderCompileStatus()
                     lifecycle?.coroutineScope?.launch {
                         retroGLEventsSubject.emit(GLRetroEvents.FrameRendered)
                     }
@@ -418,6 +425,7 @@ class GLRetroView(
             config: EGLConfig,
         ) = catchExceptions {
             Thread.currentThread().priority = Thread.MAX_PRIORITY
+            lastReportedShaderRevision = 0
             initializeCore()
             lifecycle?.coroutineScope?.launch {
                 retroGLEventsSubject.emit(GLRetroEvents.SurfaceCreated)
@@ -439,12 +447,25 @@ class GLRetroView(
                 data.saveRAMState = null
             }
             LibretroDroid.onSurfaceCreated()
+            pollShaderCompileStatus()
             isGameLoaded = true
 
             KtUtils.runOnUIThread {
                 lifecycle?.addObserver(RenderLifecycleObserver())
             }
         }
+
+    private fun pollShaderCompileStatus() {
+        val revision = LibretroDroid.getShaderCompileRevision()
+        if (revision > 0 && revision != lastReportedShaderRevision) {
+            lastReportedShaderRevision = revision
+            val status = LibretroDroid.getLastShaderCompileStatus()
+            val errorLog = LibretroDroid.getLastShaderCompileError().orEmpty()
+            lifecycle?.coroutineScope?.launch {
+                shaderCompileEventsSubject.emit(ShaderCompileEvent(status, errorLog))
+            }
+        }
+    }
 
     private fun loadGameFromVirtualFiles(virtualFiles: List<VirtualFile>) {
         val detachedVirtualFiles =
@@ -609,6 +630,11 @@ class GLRetroView(
         object SurfaceCreated : GLRetroEvents()
     }
 
+    data class ShaderCompileEvent(
+        val status: Int,
+        val errorLog: String = "",
+    )
+
     companion object {
         private val TAG_LOG = GLRetroView::class.java.simpleName
 
@@ -623,6 +649,11 @@ class GLRetroView(
         const val ERROR_SERIALIZATION = LibretroDroid.ERROR_SERIALIZATION
         const val ERROR_CHEAT = LibretroDroid.ERROR_CHEAT
         const val ERROR_GENERIC = LibretroDroid.ERROR_GENERIC
+
+        const val SHADER_COMPILE_STATUS_UNKNOWN = LibretroDroid.SHADER_COMPILE_STATUS_UNKNOWN
+        const val SHADER_COMPILE_STATUS_APPLIED_SUCCESS = LibretroDroid.SHADER_COMPILE_STATUS_APPLIED_SUCCESS
+        const val SHADER_COMPILE_STATUS_DEFAULT_RESTORED = LibretroDroid.SHADER_COMPILE_STATUS_DEFAULT_RESTORED
+        const val SHADER_COMPILE_STATUS_COMPILE_ERROR = LibretroDroid.SHADER_COMPILE_STATUS_COMPILE_ERROR
 
         private val TOUCH_EVENT_OUTSIDE = PointF(-10f, 10f)
     }

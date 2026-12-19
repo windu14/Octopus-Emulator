@@ -33,6 +33,14 @@ sealed class ShaderImportResult {
     data class Failure(val reason: String) : ShaderImportResult()
 }
 
+sealed class CustomShaderLoadResult {
+    data class Loaded(val shader: ParsedGlslShader) : CustomShaderLoadResult()
+
+    data class FileNotFound(val reason: String) : CustomShaderLoadResult()
+
+    data class InvalidFormat(val reason: String) : CustomShaderLoadResult()
+}
+
 class CustomShaderManager(
     private val context: Context,
     private val sharedPreferences: SharedPreferences,
@@ -109,6 +117,31 @@ class CustomShaderManager(
             }
         }
         return getDefaultShaderFolder().absolutePath
+    }
+
+    fun getActiveFolderShortName(): String {
+        val customUriString = readCustomFolderUri()
+        if (customUriString.isNullOrBlank()) {
+            return context.getString(R.string.shader_folder_default_short_name)
+        }
+        val friendlyName =
+            runCatching {
+                val uri = Uri.parse(customUriString)
+                val docName = DocumentFile.fromTreeUri(context, uri)?.name?.trim()
+                val lastSegment =
+                    uri.lastPathSegment
+                        ?.substringAfter(':')
+                        ?.trimEnd('/')
+                        ?.substringAfterLast('/')
+                        ?.trim()
+                when {
+                    !docName.isNullOrBlank() -> docName
+                    !lastSegment.isNullOrBlank() -> lastSegment
+                    else -> null
+                }
+            }.getOrNull()
+        return friendlyName?.takeIf { it.isNotBlank() }
+            ?: context.getString(R.string.shader_folder_custom_badge)
     }
 
     fun setCustomFolderUri(uri: Uri?) {
@@ -191,13 +224,32 @@ class CustomShaderManager(
             }
         }
 
+    fun loadSinglePassGlsl(uriString: String): CustomShaderLoadResult {
+        return try {
+            val content =
+                readTextFromUriString(uriString)
+                    ?: return CustomShaderLoadResult.FileNotFound("File shader tidak ditemukan")
+            val parsed =
+                parseGlslSource(content)
+                    ?: return CustomShaderLoadResult.InvalidFormat("Format GLSL tidak valid")
+            CustomShaderLoadResult.Loaded(parsed)
+        } catch (e: java.io.FileNotFoundException) {
+            Timber.w(e, "Custom GLSL shader file not found: %s", uriString)
+            CustomShaderLoadResult.FileNotFound("File shader tidak ditemukan")
+        } catch (e: SecurityException) {
+            Timber.w(e, "No permission to read custom GLSL shader: %s", uriString)
+            CustomShaderLoadResult.FileNotFound("Akses file shader ditolak")
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to load custom GLSL shader: %s", uriString)
+            CustomShaderLoadResult.InvalidFormat(e.localizedMessage ?: "Gagal membaca file shader")
+        }
+    }
+
     fun parseSinglePassGlsl(uriString: String): ParsedGlslShader? {
-        return runCatching {
-            val content = readTextFromUriString(uriString) ?: return@runCatching null
-            parseGlslSource(content)
-        }.onFailure { error ->
-            Timber.e(error, "Failed to parse custom GLSL shader: %s", uriString)
-        }.getOrNull()
+        return when (val result = loadSinglePassGlsl(uriString)) {
+            is CustomShaderLoadResult.Loaded -> result.shader
+            else -> null
+        }
     }
 
     private fun scanLocalFolder(folder: File): List<CustomShaderFile> {

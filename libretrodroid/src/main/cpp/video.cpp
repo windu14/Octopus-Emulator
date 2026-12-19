@@ -37,7 +37,37 @@ static void printGLString(const char *name, GLenum s) {
     LOGI("GL %s = %s\n", name, v);
 }
 
-GLuint loadShader(GLenum shaderType, const char* pSource) {
+static std::string sanitizeSingleLineError(const std::string& raw) {
+    std::string cleaned;
+    cleaned.reserve(raw.size());
+    bool lastWasSpace = true;
+    for (char c : raw) {
+        if (c == '\r' || c == '\n' || c == '\t') {
+            if (!lastWasSpace) {
+                cleaned.push_back(' ');
+                lastWasSpace = true;
+            }
+        } else if (c == ' ') {
+            if (!lastWasSpace) {
+                cleaned.push_back(' ');
+                lastWasSpace = true;
+            }
+        } else if (static_cast<unsigned char>(c) >= 32) {
+            cleaned.push_back(c);
+            lastWasSpace = false;
+        }
+    }
+    while (!cleaned.empty() && cleaned.back() == ' ') {
+        cleaned.pop_back();
+    }
+    constexpr size_t kMaxErrorChars = 96;
+    if (cleaned.size() > kMaxErrorChars) {
+        cleaned = cleaned.substr(0, kMaxErrorChars - 1) + "...";
+    }
+    return cleaned;
+}
+
+GLuint loadShader(GLenum shaderType, const char* pSource, std::string& outError) {
     GLuint shader = glCreateShader(shaderType);
     if (shader) {
         glShaderSource(shader, 1, &pSource, nullptr);
@@ -47,29 +77,41 @@ GLuint loadShader(GLenum shaderType, const char* pSource) {
         if (!compiled) {
             GLint infoLen = 0;
             glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &infoLen);
-            if (infoLen) {
+            if (infoLen > 0) {
                 char* buf = (char*) malloc(infoLen);
                 if (buf) {
                     glGetShaderInfoLog(shader, infoLen, nullptr, buf);
                     LOGE("Could not compile shader %d:\n%s\n",
                          shaderType, buf);
+                    outError = sanitizeSingleLineError(buf);
                     free(buf);
                 }
+            }
+            if (outError.empty()) {
+                outError = (shaderType == GL_VERTEX_SHADER)
+                    ? "Vertex shader compile error"
+                    : "Fragment shader compile error";
             }
             glDeleteShader(shader);
             shader = 0;
         }
+    } else {
+        outError = "glCreateShader failed";
     }
     return shader;
 }
 
-GLuint createProgram(const char* pVertexSource, const char* pFragmentSource) {
-    GLuint vertexShader = loadShader(GL_VERTEX_SHADER, pVertexSource);
+GLuint createProgram(
+    const char* pVertexSource,
+    const char* pFragmentSource,
+    std::string& outError
+) {
+    GLuint vertexShader = loadShader(GL_VERTEX_SHADER, pVertexSource, outError);
     if (!vertexShader) {
         return 0;
     }
 
-    GLuint pixelShader = loadShader(GL_FRAGMENT_SHADER, pFragmentSource);
+    GLuint pixelShader = loadShader(GL_FRAGMENT_SHADER, pFragmentSource, outError);
     if (!pixelShader) {
         glDeleteShader(vertexShader);
         return 0;
@@ -85,17 +127,23 @@ GLuint createProgram(const char* pVertexSource, const char* pFragmentSource) {
         if (linkStatus != GL_TRUE) {
             GLint bufLength = 0;
             glGetProgramiv(program, GL_INFO_LOG_LENGTH, &bufLength);
-            if (bufLength) {
+            if (bufLength > 0) {
                 char* buf = (char*) malloc(bufLength);
                 if (buf) {
                     glGetProgramInfoLog(program, bufLength, nullptr, buf);
                     LOGE("Could not link program:\n%s\n", buf);
+                    outError = sanitizeSingleLineError(buf);
                     free(buf);
                 }
+            }
+            if (outError.empty()) {
+                outError = "GL program link error";
             }
             glDeleteProgram(program);
             program = 0;
         }
+    } else {
+        outError = "glCreateProgram failed";
     }
     glDeleteShader(vertexShader);
     glDeleteShader(pixelShader);
@@ -113,16 +161,18 @@ void Video::releaseShaderChain(std::vector<ShaderChainEntry>& chain) {
 
 bool Video::compileShaderChain(
     const ShaderManager::Chain& shaders,
-    std::vector<ShaderChainEntry>& outChain
+    std::vector<ShaderChainEntry>& outChain,
+    std::string& outError
 ) {
     std::vector<ShaderChainEntry> builtChain;
     builtChain.reserve(shaders.passes.size());
+    outError.clear();
 
     for (const auto& item : shaders.passes) {
         auto shader = ShaderChainEntry {};
-        shader.gProgram = createProgram(item.vertex.data(), item.fragment.data());
+        shader.gProgram = createProgram(item.vertex.data(), item.fragment.data(), outError);
         if (!shader.gProgram) {
-            LOGE("Could not create gl program for shader pass.");
+            LOGE("Could not create gl program for shader pass: %s", outError.c_str());
             releaseShaderChain(builtChain);
             return false;
         }
@@ -136,6 +186,7 @@ bool Video::compileShaderChain(
 
         if (shader.gvPositionHandle == -1 || shader.gvCoordinateHandle == -1) {
             LOGE("Custom shader missing required vPosition/vCoordinate attributes.");
+            outError = "Missing vPosition/vCoordinate";
             glDeleteProgram(shader.gProgram);
             releaseShaderChain(builtChain);
             return false;
@@ -148,6 +199,11 @@ bool Video::compileShaderChain(
     return true;
 }
 
+Video::ShaderCompileReport Video::getShaderCompileReport() const {
+    std::lock_guard<std::mutex> lock(shaderReportLock);
+    return shaderCompileReport;
+}
+
 void Video::updateProgram() {
     if (loadedShaderType.has_value() && loadedShaderType.value() == requestedShaderConfig) {
         return;
@@ -157,13 +213,21 @@ void Video::updateProgram() {
 
     auto shaders = ShaderManager::getShader(requestedShaderConfig);
     std::vector<ShaderChainEntry> newChain;
+    std::string compileError;
+    int reportStatus =
+        (requestedShaderConfig.type == ShaderManager::Type::SHADER_DEFAULT)
+            ? SHADER_COMPILE_STATUS_DEFAULT_RESTORED
+            : SHADER_COMPILE_STATUS_APPLIED_SUCCESS;
 
-    if (!compileShaderChain(shaders, newChain)) {
-        LOGE("Shader compilation/linking failed. Falling back automatically to SHADER_DEFAULT.");
+    if (!compileShaderChain(shaders, newChain, compileError)) {
+        LOGE("Shader compilation/linking failed (%s). Falling back automatically to SHADER_DEFAULT.",
+             compileError.c_str());
+        reportStatus = SHADER_COMPILE_STATUS_COMPILE_ERROR;
         ShaderManager::Config fallbackConfig { ShaderManager::Type::SHADER_DEFAULT, {} };
         shaders = ShaderManager::getShader(fallbackConfig);
-        if (!compileShaderChain(shaders, newChain)) {
-            LOGE("Could not create fallback default gl program.");
+        std::string fallbackError;
+        if (!compileShaderChain(shaders, newChain, fallbackError)) {
+            LOGE("Could not create fallback default gl program: %s", fallbackError.c_str());
             throw std::runtime_error("Cannot create gl program");
         }
     }
@@ -171,6 +235,14 @@ void Video::updateProgram() {
     releaseShaderChain(shadersChain);
     shadersChain = std::move(newChain);
     renderer->setShaders(shaders);
+
+    {
+        std::lock_guard<std::mutex> lock(shaderReportLock);
+        shaderCompileReport.revision += 1;
+        shaderCompileReport.status = reportStatus;
+        shaderCompileReport.errorLog =
+            (reportStatus == SHADER_COMPILE_STATUS_COMPILE_ERROR) ? compileError : "";
+    }
 }
 
 void Video::renderFrame() {

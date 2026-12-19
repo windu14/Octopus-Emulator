@@ -797,31 +797,54 @@ private fun ControllerSkinProfileCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                    .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(
-                modifier =
-                    Modifier
-                        .size(width = 48.dp, height = 60.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+                modifier = Modifier.size(width = 50.dp, height = 60.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                thumbnail?.let { bmp ->
-                    Image(
-                        bitmap = bmp,
-                        contentDescription = stringResource(R.string.skin_preview_cd),
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.matchParentSize(),
-                    )
+                Box(
+                    modifier =
+                        Modifier
+                            .matchParentSize()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    thumbnail?.let { bmp ->
+                        Image(
+                            bitmap = bmp,
+                            contentDescription = stringResource(R.string.skin_preview_cd),
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    }
+                }
+                if (isSelected) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface,
+                        modifier =
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(2.dp)
+                                .size(20.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = stringResource(R.string.skin_status_ready_badge),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(1.dp),
+                        )
+                    }
                 }
             }
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 Text(
                     text = profile.name,
@@ -831,55 +854,49 @@ private fun ControllerSkinProfileCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    ProfileCalibrationBadge(isCalibrated = profile.isCalibrated)
-                    if (profile.imageWidth > 0 && profile.imageHeight > 0) {
-                        Text(
-                            text = "${profile.imageWidth}×${profile.imageHeight}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                ProfileCalibrationBadge(isCalibrated = profile.isCalibrated)
+                if (profile.imageWidth > 0 && profile.imageHeight > 0) {
+                    Text(
+                        text = "${profile.imageWidth}×${profile.imageHeight} px",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(0.dp),
+            ) {
+                if (onCalibrate != null) {
+                    IconButton(
+                        onClick = onCalibrate,
+                        modifier = Modifier.testTag("skin_profile_calibrate_${profile.id}"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = stringResource(R.string.skin_calibrate_profile_cd, profile.name),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
-            }
 
-            if (isSelected) {
-                Icon(
-                    imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = stringResource(R.string.skin_status_ready_badge),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-
-            if (onCalibrate != null) {
-                IconButton(
-                    onClick = onCalibrate,
-                    modifier = Modifier.testTag("skin_profile_calibrate_${profile.id}"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Tune,
-                        contentDescription = stringResource(R.string.skin_calibrate_profile_cd, profile.name),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-
-            if (onDelete != null) {
-                IconButton(
-                    onClick = onDelete,
-                    modifier = Modifier.testTag("skin_profile_delete_${profile.id}"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = stringResource(R.string.skin_delete_profile_cd, profile.name),
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp),
-                    )
+                if (onDelete != null) {
+                    IconButton(
+                        onClick = onDelete,
+                        modifier = Modifier.testTag("skin_profile_delete_${profile.id}"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = stringResource(R.string.skin_delete_profile_cd, profile.name),
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
             }
         }
@@ -910,6 +927,9 @@ private fun ProfileCalibrationBadge(isCalibrated: Boolean) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
             fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }

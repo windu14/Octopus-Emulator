@@ -131,6 +131,9 @@ public:
     void setAudioEnabled(bool enabled);
 
     void setShaderConfig(ShaderManager::Config shaderConfig);
+    int getShaderCompileRevision() const;
+    int getLastShaderCompileStatus() const;
+    std::string getLastShaderCompileError() const;
 
     void setViewportAlignment(unsigned int viewportAlignment);
 

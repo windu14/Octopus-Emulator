@@ -2,6 +2,7 @@ package com.swordfish.lemuroid.app.shared.game
 
 import android.content.Context
 import com.swordfish.lemuroid.app.shared.settings.HDModeQuality
+import com.swordfish.lemuroid.app.shared.shaders.CustomShaderLoadResult
 import com.swordfish.lemuroid.app.shared.shaders.CustomShaderManager
 import com.swordfish.lemuroid.app.shared.status.ShaderExecutionState
 import com.swordfish.lemuroid.app.utils.android.getGLSLVersion
@@ -11,12 +12,28 @@ import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.libretrodroid.ShaderConfig
 import timber.log.Timber
 
+enum class ShaderApplyStatus {
+    APPLIED_SUCCESS,
+    COMPILE_ERROR,
+    FILE_NOT_FOUND,
+    DEFAULT_RESTORED,
+}
+
+data class ShaderApplyResult(
+    val status: ShaderApplyStatus,
+    val shaderName: String,
+    val detail: String = "",
+    val isCustom: Boolean = false,
+)
+
 data class ResolvedShader(
     val config: ShaderConfig,
     val displayName: String,
     val isCustom: Boolean,
     val state: ShaderExecutionState,
     val message: String,
+    val preApplyFailureStatus: ShaderApplyStatus? = null,
+    val preApplyFailureDetail: String = "",
 )
 
 object ShaderChooser {
@@ -122,22 +139,44 @@ object ShaderChooser {
         val requestedName =
             shaderManager.extractDisplayNameFromFilterValue(screenFilter).ifBlank { "Custom .glsl" }
 
-        return runCatching {
-            val parsed = shaderManager.parseSinglePassGlsl(screenFilter)
-            if (parsed == null) {
+        return when (val loadResult = shaderManager.loadSinglePassGlsl(screenFilter)) {
+            is CustomShaderLoadResult.FileNotFound -> {
                 Timber.w(
-                    "Custom GLSL shader %s could not be parsed for %s; falling back to Default shader",
+                    "Custom GLSL shader file missing (%s) for %s; falling back to Default shader",
                     screenFilter,
                     system.id,
                 )
                 ResolvedShader(
                     config = ShaderConfig.Default,
-                    displayName = "$requestedName -> Default",
+                    displayName = requestedName,
                     isCustom = true,
                     state = ShaderExecutionState.FALLBACK_DEFAULT,
-                    message = "File $requestedName gagal diparsing (format single-pass #pragma tidak ditemukan); fallback ke Default.",
+                    message = "File $requestedName tidak ditemukan; fallback ke Default.",
+                    preApplyFailureStatus = ShaderApplyStatus.FILE_NOT_FOUND,
+                    preApplyFailureDetail = loadResult.reason,
                 )
-            } else {
+            }
+
+            is CustomShaderLoadResult.InvalidFormat -> {
+                Timber.w(
+                    "Custom GLSL shader %s could not be parsed for %s (%s); falling back to Default shader",
+                    screenFilter,
+                    system.id,
+                    loadResult.reason,
+                )
+                ResolvedShader(
+                    config = ShaderConfig.Default,
+                    displayName = requestedName,
+                    isCustom = true,
+                    state = ShaderExecutionState.FALLBACK_DEFAULT,
+                    message = "File $requestedName gagal diparsing (${loadResult.reason}); fallback ke Default.",
+                    preApplyFailureStatus = ShaderApplyStatus.COMPILE_ERROR,
+                    preApplyFailureDetail = loadResult.reason,
+                )
+            }
+
+            is CustomShaderLoadResult.Loaded -> {
+                val parsed = loadResult.shader
                 Timber.i(
                     "Applying custom GLSL shader via native bridge (%d vertex chars, %d fragment chars)",
                     parsed.vertexSource.length,
@@ -152,18 +191,9 @@ object ShaderChooser {
                     displayName = requestedName,
                     isCustom = true,
                     state = ShaderExecutionState.ACTIVE,
-                    message = "Custom GLSL $requestedName diterapkan ke bridge OpenGL ES.",
+                    message = "Custom GLSL $requestedName dikirim ke OpenGL ES untuk verifikasi kompilasi.",
                 )
             }
-        }.getOrElse { error ->
-            Timber.e(error, "Error while resolving custom GLSL shader; falling back to Default shader")
-            ResolvedShader(
-                config = ShaderConfig.Default,
-                displayName = "$requestedName -> Default",
-                isCustom = true,
-                state = ShaderExecutionState.FALLBACK_DEFAULT,
-                message = "Gagal memuat $requestedName (${error.localizedMessage ?: "error IO"}); fallback ke Default.",
-            )
         }
     }
 

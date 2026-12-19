@@ -39,6 +39,11 @@ public class LibretroDroid {
     public static final int SHADER_UPSCALE_CUT3 = 6;
     public static final int SHADER_CUSTOM = 7;
 
+    public static final int SHADER_COMPILE_STATUS_UNKNOWN = 0;
+    public static final int SHADER_COMPILE_STATUS_APPLIED_SUCCESS = 1;
+    public static final int SHADER_COMPILE_STATUS_DEFAULT_RESTORED = 2;
+    public static final int SHADER_COMPILE_STATUS_COMPILE_ERROR = 3;
+
     public static final String SHADER_UPSCALE_CUT_PARAM_USE_DYNAMIC_BLEND = "USE_DYNAMIC_BLEND";
     public static final String SHADER_UPSCALE_CUT_PARAM_BLEND_MIN_CONTRAST_EDGE = "BLEND_MIN_CONTRAST_EDGE";
     public static final String SHADER_UPSCALE_CUT_PARAM_BLEND_MAX_CONTRAST_EDGE = "BLEND_MAX_CONTRAST_EDGE";
@@ -114,6 +119,9 @@ public class LibretroDroid {
     public static native void setFrameSpeed(int speed);
     public static native void setAudioEnabled(boolean enabled);
     public static native void setShaderConfig(GLRetroShader shader);
+    public static native int getShaderCompileRevision();
+    public static native int getLastShaderCompileStatus();
+    public static native String getLastShaderCompileError();
     public static native void setViewport(float x, float y, float width, float height);
     public static native void setViewportAlignment(int viewportAlignment);
     public static native void setStretchToViewport(boolean stretchToViewport);

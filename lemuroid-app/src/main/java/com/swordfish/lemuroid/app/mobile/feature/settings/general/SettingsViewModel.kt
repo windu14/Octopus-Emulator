@@ -92,6 +92,7 @@ class SettingsViewModel(
 
     data class ShaderUiState(
         val activeFolderPath: String = "",
+        val activeFolderShortName: String = "",
         val isUsingCustomFolder: Boolean = false,
         val selectedFilterValue: String = CustomShaderManager.DEFAULT_FILTER,
         val customShaders: List<CustomShaderFile> = emptyList(),
@@ -137,6 +138,7 @@ class SettingsViewModel(
         MutableStateFlow(
             ShaderUiState(
                 activeFolderPath = customShaderManager.getActiveFolderDisplayPath(),
+                activeFolderShortName = customShaderManager.getActiveFolderShortName(),
                 isUsingCustomFolder = customShaderManager.isUsingCustomFolder(),
                 selectedFilterValue = customShaderManager.selectedFilter.value,
             ),
@@ -308,6 +310,7 @@ class SettingsViewModel(
                 it.copy(
                     isScanningShaders = true,
                     activeFolderPath = customShaderManager.getActiveFolderDisplayPath(),
+                    activeFolderShortName = customShaderManager.getActiveFolderShortName(),
                     isUsingCustomFolder = customShaderManager.isUsingCustomFolder(),
                 )
             }
@@ -315,6 +318,7 @@ class SettingsViewModel(
             _shaderUiState.update {
                 it.copy(
                     activeFolderPath = customShaderManager.getActiveFolderDisplayPath(),
+                    activeFolderShortName = customShaderManager.getActiveFolderShortName(),
                     isUsingCustomFolder = customShaderManager.isUsingCustomFolder(),
                     customShaders = discovered,
                     isScanningShaders = false,
@@ -345,6 +349,7 @@ class SettingsViewModel(
             _shaderUiState.update {
                 it.copy(
                     activeFolderPath = customShaderManager.getActiveFolderDisplayPath(),
+                    activeFolderShortName = customShaderManager.getActiveFolderShortName(),
                     isUsingCustomFolder = customShaderManager.isUsingCustomFolder(),
                     customShaders = discovered,
                     isScanningShaders = false,

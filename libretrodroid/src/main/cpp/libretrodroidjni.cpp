@@ -580,6 +580,28 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setShaderC
     LibretroDroid::getInstance().setShaderConfig(JavaUtils::shaderFromJava(env, shaderConfig));
 }
 
+JNIEXPORT jint JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getShaderCompileRevision(
+    JNIEnv* env,
+    jclass obj
+) {
+    return static_cast<jint>(LibretroDroid::getInstance().getShaderCompileRevision());
+}
+
+JNIEXPORT jint JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getLastShaderCompileStatus(
+    JNIEnv* env,
+    jclass obj
+) {
+    return static_cast<jint>(LibretroDroid::getInstance().getLastShaderCompileStatus());
+}
+
+JNIEXPORT jstring JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_getLastShaderCompileError(
+    JNIEnv* env,
+    jclass obj
+) {
+    std::string error = LibretroDroid::getInstance().getLastShaderCompileError();
+    return env->NewStringUTF(error.c_str());
+}
+
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setViewport(
     JNIEnv* env,
     jclass obj,

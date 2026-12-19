@@ -486,4 +486,22 @@
     <string name="skin_game_menu_picker_title">Pilih Skin Controller</string>
     <string name="skin_game_menu_empty_hint">Belum ada skin tersimpan untuk %1$s. Tambahkan skin melalui Pengaturan → Input.</string>
 
+    <string name="shader_manage_title">Kelola Shader Kustom</string>
+    <string name="shader_manage_sheet_subtitle">Impor file .glsl atau pilih folder penyimpanan shader kustom Anda.</string>
+    <string name="shader_manage_subtitle_format">%1$s • %2$d shader</string>
+    <string name="shader_folder_default_short_name">Folder Default</string>
+    <string name="shader_detected_count_label">%1$d shader .glsl terdeteksi</string>
+    <string name="shader_import_glsl_full">Impor File Shader (.glsl)</string>
+    <string name="shader_pick_folder_full">Pilih Folder Shader Kustom</string>
+    <string name="shader_reset_folder_full">Gunakan Folder Default</string>
+
+    <string name="collection_toolbar_open_cd">Buka alat cepat koleksi</string>
+    <string name="collection_toolbar_close_cd">Tutup alat cepat koleksi</string>
+
+    <string name="runtime_banner_shader_gpu_ok">Shader aktif: %1$s • GPU OK</string>
+    <string name="runtime_banner_shader_gpu_error">Shader gagal: %1$s (%2$s • Fallback Default)</string>
+    <string name="runtime_banner_shader_file_missing">Shader gagal: %1$s (File tidak ditemukan • Fallback Default)</string>
+    <string name="runtime_banner_shader_default_restored">Shader: Default</string>
+    <string name="runtime_banner_shader_compile_error_short">Error kompilasi</string>
+
 </resources>
