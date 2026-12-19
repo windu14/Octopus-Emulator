@@ -31,7 +31,7 @@ const std::string ShaderManager::defaultShaderVertex =
     "attribute vec2 vCoordinate;\n"
     "uniform mediump float screenDensity;\n"
     "uniform lowp sampler2D texture;\n"
-    "uniform vec2 textureSize;\n"
+    "uniform HIGHP vec2 textureSize;\n"
     "\n"
     "varying mediump float screenMaskStrength;\n"
     "varying HIGHP vec2 coords;\n"
@@ -81,9 +81,9 @@ const std::string ShaderManager::crtShaderFragment =
     "  lowp vec3 pixelHigh = ((1.0 + BRIGHTBOOST) - (0.2 * texel)) * texel;\n"
     "  lowp vec3 pixelLow  = ((1.0 - INTENSITY) + (0.1 * texel)) * texel;\n"
     "\n"
-    "  HIGHP vec2 coords = fract(screenCoords) * 2.0 - vec2(1.0);\n"
+    "  HIGHP vec2 cellCoords = fract(screenCoords) * 2.0 - vec2(1.0);\n"
     "\n"
-    "  lowp float mask = 1.0 - abs(coords.y);\n"
+    "  lowp float mask = 1.0 - abs(cellCoords.y);\n"
     "\n"
     "  gl_FragColor = vec4(mix(texel, mix(pixelLow, pixelHigh, mask), screenMaskStrength), 1.0);\n"
     "}\n";
@@ -108,7 +108,7 @@ const std::string ShaderManager::lcdShaderFragment =
     "#define BRIGHTBOOST 0.25\n"
     "\n"
     "void main() {\n"
-    "  mediump vec2 threshold = vec2(1.0 / screenDensity);\n"
+    "  mediump vec2 threshold = vec2(1.0 / max(screenDensity, 1.0));\n"
     "  mediump vec2 x = fract(screenCoords);\n"
     "  x = 0.5 * (smoothstep(vec2(0.0), threshold, x) + smoothstep(vec2(1.0) - threshold, vec2(1.0), x));\n"
     "  mediump vec2 sharpCoords = (floor(screenCoords) + x) / textureSize;\n"
@@ -117,10 +117,10 @@ const std::string ShaderManager::lcdShaderFragment =
     "  lowp vec3 pixelHigh = ((1.0 + BRIGHTBOOST) - (0.2 * texel)) * texel;\n"
     "  lowp vec3 pixelLow  = ((1.0 - INTENSITY) + (0.1 * texel)) * texel;\n"
     "\n"
-    "  HIGHP vec2 coords = fract(screenCoords) * 2.0 - vec2(1.0);\n"
-    "  coords = coords * coords;\n"
+    "  HIGHP vec2 cellCoords = fract(screenCoords) * 2.0 - vec2(1.0);\n"
+    "  cellCoords = cellCoords * cellCoords;\n"
     "\n"
-    "  lowp float mask = 1.0 - coords.x - coords.y;\n"
+    "  lowp float mask = 1.0 - cellCoords.x - cellCoords.y;\n"
     "\n"
     "  gl_FragColor = vec4(mix(texel, mix(pixelLow, pixelHigh, mask), screenMaskStrength), 1.0);\n"
     "}\n";
@@ -141,7 +141,7 @@ const std::string ShaderManager::defaultSharpFragment =
     "varying HIGHP vec2 screenCoords;\n"
     "\n"
     "void main() {\n"
-    "  mediump vec2 threshold = vec2(1.0 / screenDensity);\n"
+    "  mediump vec2 threshold = vec2(1.0 / max(screenDensity, 1.0));\n"
     "  mediump vec2 x = fract(screenCoords);\n"
     "  x = 0.5 * (smoothstep(vec2(0.0), threshold, x) + smoothstep(vec2(1.0) - threshold, vec2(1.0), x));\n"
     "  mediump vec2 sharpCoords = (floor(screenCoords) + x) / textureSize;\n"
@@ -620,7 +620,7 @@ const std::string ShaderManager::cut2UpscalePass1Vertex =
     "varying HIGHP vec2 c10;\n"
     "\n"
     "void main() {\n"
-    "  cutMaxSharpness = clamp(1.0 - 1.0 / screenDensity, 0.0, 1.0);\n"
+    "  cutMaxSharpness = clamp(1.0 - 1.0 / max(screenDensity, 1.0), 0.0, 1.0);\n"
     "  HIGHP vec2 coords = vCoordinate * 1.0001;\n"
     "  screenCoords = coords * textureSize - vec2(0.5);\n"
     "  c05 = (screenCoords + vec2(+0.0, +0.0)) / textureSize;\n"
@@ -647,7 +647,6 @@ const std::string ShaderManager::cut2UpscalePass1Fragment =
     "\n"
     "varying lowp float cutMaxSharpness;\n"
     "varying HIGHP vec2 screenCoords;\n"
-    "varying HIGHP vec2 coords;\n"
     "varying HIGHP vec2 passCoords;\n"
     "varying HIGHP vec2 c05;\n"
     "varying HIGHP vec2 c06;\n"
@@ -750,9 +749,9 @@ const std::string ShaderManager::cut2UpscalePass1Fragment =
     "}\n"
     "\n"
     "lowp vec3 blend(lowp vec3 a, lowp vec3 b, lowp float t, lowp float midPoint, lowp float baseSharpness) {\n"
-    "  lowp float sharpness = baseSharpness * sharpness(luma(a), luma(b));\n"
+    "  lowp float edgeSharpness = baseSharpness * sharpness(luma(a), luma(b));\n"
     "  lowp float nt = adjustMidpoint(t, midPoint);\n"
-    "  nt = clamp((nt - sharpness) / (1.0 - 2.0 * sharpness), 0.0, 1.0);\n"
+    "  nt = clamp((nt - edgeSharpness) / (1.0 - 2.0 * edgeSharpness), 0.0, 1.0);\n"
     "  return mix(a, b, nt);\n"
     "}\n"
     "\n"
@@ -815,14 +814,14 @@ const std::string ShaderManager::cut2UpscalePass1Fragment =
     "    pxCoords.x = 1.0 - pxCoords.x;\n"
     "  }\n"
     "\n"
-    "  Pattern pattern = pattern(pixels, edges, flags.triangle, pxCoords);\n"
+    "  Pattern resolvedPattern = pattern(pixels, edges, flags.triangle, pxCoords);\n"
     "\n"
     "  lowp vec3 final = blend(\n"
-    "    blend(pattern.pixels.p0, pattern.pixels.p1, pattern.weights.x, pattern.midPoints.x, pattern.baseSharpness.x),\n"
-    "    blend(pattern.pixels.p2, pattern.pixels.p3, pattern.weights.y, pattern.midPoints.y, pattern.baseSharpness.y),\n"
-    "    pattern.weights.z,\n"
-    "    pattern.midPoints.z,\n"
-    "    pattern.baseSharpness.z\n"
+    "    blend(resolvedPattern.pixels.p0, resolvedPattern.pixels.p1, resolvedPattern.weights.x, resolvedPattern.midPoints.x, resolvedPattern.baseSharpness.x),\n"
+    "    blend(resolvedPattern.pixels.p2, resolvedPattern.pixels.p3, resolvedPattern.weights.y, resolvedPattern.midPoints.y, resolvedPattern.baseSharpness.y),\n"
+    "    resolvedPattern.weights.z,\n"
+    "    resolvedPattern.midPoints.z,\n"
+    "    resolvedPattern.baseSharpness.z\n"
     "  );\n"
     "\n"
     "  gl_FragColor = vec4(final.rgb, 1.0);\n"
@@ -1318,7 +1317,7 @@ const std::string ShaderManager::cut3UpscalePass2Vertex =
     "varying HIGHP vec2 c10;\n"
     "\n"
     "void main() {\n"
-    "  cutMaxSharpness = clamp(1.0 - 1.0 / screenDensity, 0.0, 1.0);\n"
+    "  cutMaxSharpness = clamp(1.0 - 1.0 / max(screenDensity, 1.0), 0.0, 1.0);\n"
     "  HIGHP vec2 coords = vCoordinate * 1.0001;\n"
     "  screenCoords = coords * textureSize - vec2(0.5);\n"
     "  c05 = (screenCoords + vec2(+0.0, +0.0)) / textureSize;\n"
@@ -1345,7 +1344,6 @@ const std::string ShaderManager::cut3UpscalePass2Fragment =
     "\n"
     "varying lowp float cutMaxSharpness;\n"
     "varying HIGHP vec2 screenCoords;\n"
-    "varying HIGHP vec2 coords;\n"
     "varying HIGHP vec2 passCoords;\n"
     "varying HIGHP vec2 c05;\n"
     "varying HIGHP vec2 c06;\n"
@@ -1448,10 +1446,10 @@ const std::string ShaderManager::cut3UpscalePass2Fragment =
     "}\n"
     "\n"
     "lowp vec3 blend(lowp vec3 a, lowp vec3 b, lowp float t, lowp float midPoint, lowp float baseSharpness) {\n"
-    "  lowp float sharpness = baseSharpness * sharpness(luma(a), luma(b));\n"
-    "  sharpness = clamp(sharpness, 0.0, 0.5 * cutMaxSharpness);\n"
+    "  lowp float edgeSharpness = baseSharpness * sharpness(luma(a), luma(b));\n"
+    "  edgeSharpness = clamp(edgeSharpness, 0.0, 0.5 * cutMaxSharpness);\n"
     "  lowp float nt = adjustMidpoint(t, midPoint);\n"
-    "  nt = clamp((nt - sharpness) / (1.0 - 2.0 * sharpness), 0.0, 1.0);\n"
+    "  nt = clamp((nt - edgeSharpness) / (1.0 - 2.0 * edgeSharpness), 0.0, 1.0);\n"
     "  return mix(a, b, nt);\n"
     "}\n"
     "\n"
@@ -1514,14 +1512,14 @@ const std::string ShaderManager::cut3UpscalePass2Fragment =
     "    pxCoords.x = 1.0 - pxCoords.x;\n"
     "  }\n"
     "\n"
-    "  Pattern pattern = pattern(pixels, edges, flags.triangle, pxCoords);\n"
+    "  Pattern resolvedPattern = pattern(pixels, edges, flags.triangle, pxCoords);\n"
     "\n"
     "  lowp vec3 final = blend(\n"
-    "    blend(pattern.pixels.p0, pattern.pixels.p1, pattern.weights.x, pattern.midPoints.x, pattern.baseSharpness.x),\n"
-    "    blend(pattern.pixels.p2, pattern.pixels.p3, pattern.weights.y, pattern.midPoints.y, pattern.baseSharpness.y),\n"
-    "    pattern.weights.z,\n"
-    "    pattern.midPoints.z,\n"
-    "    pattern.baseSharpness.z\n"
+    "    blend(resolvedPattern.pixels.p0, resolvedPattern.pixels.p1, resolvedPattern.weights.x, resolvedPattern.midPoints.x, resolvedPattern.baseSharpness.x),\n"
+    "    blend(resolvedPattern.pixels.p2, resolvedPattern.pixels.p3, resolvedPattern.weights.y, resolvedPattern.midPoints.y, resolvedPattern.baseSharpness.y),\n"
+    "    resolvedPattern.weights.z,\n"
+    "    resolvedPattern.midPoints.z,\n"
+    "    resolvedPattern.baseSharpness.z\n"
     "  );\n"
     "\n"
     "  gl_FragColor = vec4(final.rgb, 1.0);\n"
@@ -1605,12 +1603,25 @@ ShaderManager::Chain ShaderManager::getShader(const ShaderManager::Config& confi
 
     case Type::SHADER_CUSTOM: {
         std::string defines = config.params.empty() ? "" : buildDefines({}, config.params);
+        auto prependRespectingVersion = [&defines](const std::string& source) -> std::string {
+            if (defines.empty()) {
+                return source;
+            }
+            size_t pos = source.find_first_not_of(" \t\r\n");
+            if (pos != std::string::npos && source.compare(pos, 8, "#version") == 0) {
+                size_t lineEnd = source.find('\n', pos);
+                if (lineEnd != std::string::npos) {
+                    return source.substr(0, lineEnd + 1) + defines + source.substr(lineEnd + 1);
+                }
+            }
+            return defines + source;
+        };
         std::string vertex = config.customVertex.empty()
             ? defaultShaderVertex
-            : (defines + config.customVertex);
+            : prependRespectingVersion(config.customVertex);
         std::string fragment = config.customFragment.empty()
             ? defaultShaderFragment
-            : (defines + config.customFragment);
+            : prependRespectingVersion(config.customFragment);
         return { { { vertex, fragment, true, 1.0 } }, true };
     }
 }

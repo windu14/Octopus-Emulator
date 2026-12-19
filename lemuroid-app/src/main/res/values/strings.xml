@@ -218,10 +218,13 @@
     <string name="mobile_settings_help">Help</string>
     <string name="mobile_settings_support">Support</string>
     <string name="lemuroid_help_content"><![CDATA[
-        <b>&#8226;How do I use Octopus Emulator?</b><br/>
-        Copy all your ROMs files into a directory on your device and select it within Octopus Emulator. This directory is allowed to have subdirectories. After the scan completes you should see your games.<br/><br/>
-        <b>&#8226;Why aren\'t my games detected?</b><br/>
-        If your games are compressed, try uncompressing them. If this doesn\'t work try putting ROMs into separate directories, one for each system with the following names: $SYSTEMS.
+        <b>&#8226; Cara Menggunakan Octopus Emulator</b><br/>
+        Salin file ROM GBA atau NDS legal milikmu ke satu folder di penyimpanan perangkat, lalu pilih folder tersebut dari tab Koleksi. Subfolder di dalamnya akan dipindai otomatis hingga daftar game muncul.<br/><br/>
+        <b>&#8226; Game Tidak Terdeteksi?</b><br/>
+        Pastikan format file tidak terenkripsi atau coba ekstrak terlebih dahulu jika berbentuk arsip. Kamu juga bisa memisahkan ROM per sistem dalam subfolder: $SYSTEMS.<br/><br/>
+        <b>&#8226; Tentang &amp; Kredit</b><br/>
+        Octopus Emulator adalah fork modern dari Lemuroid (oleh Filippo Scognamiglio / Swordfish90) dengan core <b>mGBA</b> (GBA) dan <b>melonDS DS</b> (NDS, FreeBIOS &amp; Direct Boot).<br/>
+        Dikembangkan secara personal oleh <b>Windu</b> dengan bantuan AI (AI-Assisted Development) di bawah lisensi <b>GNU GPLv3</b>. Aplikasi ini tidak menyertakan ROM atau BIOS berhak cipta.
     ]]></string>
 
     <string name="lemuroid_crash_disclamer">It looks like the Libretro core has experienced an unexpected issue. If it\'s persistent please try the following:\n

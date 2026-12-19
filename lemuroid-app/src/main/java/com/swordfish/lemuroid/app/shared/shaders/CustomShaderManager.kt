@@ -229,10 +229,17 @@ class CustomShaderManager(
             val content =
                 readTextFromUriString(uriString)
                     ?: return CustomShaderLoadResult.FileNotFound("File shader tidak ditemukan")
-            val parsed =
-                parseGlslSource(content)
-                    ?: return CustomShaderLoadResult.InvalidFormat("Format GLSL tidak valid")
-            CustomShaderLoadResult.Loaded(parsed)
+            when (val preprocessed = ShaderPreprocessor.preprocess(content)) {
+                is ShaderPreprocessor.PreprocessResult.Success ->
+                    CustomShaderLoadResult.Loaded(
+                        ParsedGlslShader(
+                            vertexSource = preprocessed.vertexSource,
+                            fragmentSource = preprocessed.fragmentSource,
+                        ),
+                    )
+                is ShaderPreprocessor.PreprocessResult.Unsupported ->
+                    CustomShaderLoadResult.InvalidFormat(preprocessed.reason)
+            }
         } catch (e: java.io.FileNotFoundException) {
             Timber.w(e, "Custom GLSL shader file not found: %s", uriString)
             CustomShaderLoadResult.FileNotFound("File shader tidak ditemukan")
@@ -345,74 +352,15 @@ class CustomShaderManager(
             return value.startsWith(CUSTOM_SHADER_PREFIX)
         }
 
-        private const val GLES_PRECISION_HEADER =
-            "#ifdef GL_ES\n" +
-                "#ifdef GL_FRAGMENT_PRECISION_HIGH\n" +
-                "precision highp float;\n" +
-                "#else\n" +
-                "precision mediump float;\n" +
-                "#endif\n" +
-                "#endif\n"
-
-        private val VERSION_DIRECTIVE_REGEX = Regex("^\\s*#version\\b.*$")
-        private val PRECISION_DIRECTIVE_REGEX = Regex("\\bprecision\\s+(lowp|mediump|highp)\\s+float\\s*;")
-
         fun parseGlslSource(rawSource: String): ParsedGlslShader? {
-            val normalized = rawSource.replace("\r\n", "\n").replace("\r", "\n").trim()
-            if (normalized.isBlank()) return null
-
-            val hasVertexMarker =
-                normalized.contains("#if defined(VERTEX)", ignoreCase = true) ||
-                    normalized.contains("#ifdef VERTEX", ignoreCase = true) ||
-                    normalized.contains("#elif defined(VERTEX)", ignoreCase = true)
-            val hasFragmentMarker =
-                normalized.contains("#if defined(FRAGMENT)", ignoreCase = true) ||
-                    normalized.contains("#ifdef FRAGMENT", ignoreCase = true) ||
-                    normalized.contains("#elif defined(FRAGMENT)", ignoreCase = true)
-
-            if (hasVertexMarker && hasFragmentMarker) {
-                val vertexSource = buildGlslStage(normalized, stageDefine = "VERTEX", ensurePrecision = false)
-                val fragmentSource = buildGlslStage(normalized, stageDefine = "FRAGMENT", ensurePrecision = true)
-                return ParsedGlslShader(vertexSource = vertexSource, fragmentSource = fragmentSource)
+            return when (val preprocessed = ShaderPreprocessor.preprocess(rawSource)) {
+                is ShaderPreprocessor.PreprocessResult.Success ->
+                    ParsedGlslShader(
+                        vertexSource = preprocessed.vertexSource,
+                        fragmentSource = preprocessed.fragmentSource,
+                    )
+                is ShaderPreprocessor.PreprocessResult.Unsupported -> null
             }
-
-            if (normalized.contains("void main", ignoreCase = true)) {
-                val fragmentSource = buildGlslStage(normalized, stageDefine = null, ensurePrecision = true)
-                return ParsedGlslShader(vertexSource = "", fragmentSource = fragmentSource)
-            }
-
-            return null
-        }
-
-        private fun buildGlslStage(
-            source: String,
-            stageDefine: String?,
-            ensurePrecision: Boolean,
-        ): String {
-            val lines = source.split('\n')
-            val firstNonEmptyIndex = lines.indexOfFirst { it.isNotBlank() }
-            val hasVersionHeader =
-                firstNonEmptyIndex >= 0 && VERSION_DIRECTIVE_REGEX.matches(lines[firstNonEmptyIndex])
-
-            val headerBuilder = StringBuilder()
-            if (hasVersionHeader) {
-                headerBuilder.append(lines[firstNonEmptyIndex].trim()).append('\n')
-            }
-            if (stageDefine != null) {
-                headerBuilder.append("#define ").append(stageDefine).append('\n')
-            }
-            if (ensurePrecision && !PRECISION_DIRECTIVE_REGEX.containsMatchIn(source)) {
-                headerBuilder.append(GLES_PRECISION_HEADER)
-            }
-
-            val body =
-                if (hasVersionHeader) {
-                    lines.filterIndexed { index, _ -> index != firstNonEmptyIndex }.joinToString("\n")
-                } else {
-                    source
-                }
-
-            return headerBuilder.append(body).toString()
         }
     }
 }

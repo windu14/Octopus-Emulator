@@ -1,12 +1,20 @@
 package com.swordfish.lemuroid.app.mobile.feature.game
 
 import android.graphics.RectF
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -57,11 +65,15 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -73,6 +85,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -370,7 +383,10 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                     .padding(top = 12.dp, start = 16.dp, end = 16.dp),
             contentAlignment = Alignment.TopCenter,
         ) {
-            RuntimeStatusFloatingBanner(banner = runtimeBanner)
+            RuntimeStatusFloatingBanner(
+                banner = runtimeBanner,
+                onDismiss = viewModel::dismissRuntimeBanner,
+            )
         }
 
         val isLoading by viewModel.loadingState.collectAsStateWithLifecycle(true)
@@ -437,167 +453,237 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
 @Composable
 private fun RuntimeStatusFloatingBanner(
     banner: RuntimeBannerState?,
+    onDismiss: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val spatialOffsetSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val spatialFloatSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val spatialSizeSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val colorSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+
+    // Retain the last non-null banner so the spring Tuck-Out exit animates smoothly instead of
+    // vanishing abruptly when the state resets to null.
+    var lastBanner by remember { mutableStateOf(banner) }
+    if (banner != null) {
+        lastBanner = banner
+    }
 
     AnimatedVisibility(
         visible = banner != null,
-        enter = slideInVertically(spatialSpec) { -it } + fadeIn(effectsSpec),
-        exit = slideOutVertically(spatialSpec) { -it } + fadeOut(effectsSpec),
+        enter =
+            slideInVertically(spatialOffsetSpec) { -it } +
+                scaleIn(
+                    initialScale = 0.85f,
+                    transformOrigin = TransformOrigin(0.5f, 0f),
+                    animationSpec = spatialFloatSpec,
+                ) +
+                fadeIn(effectsSpec),
+        exit =
+            scaleOut(
+                targetScale = 0.78f,
+                transformOrigin = TransformOrigin(0.5f, 0f),
+                animationSpec = spatialFloatSpec,
+            ) +
+                slideOutVertically(spatialOffsetSpec) { -it / 2 } +
+                fadeOut(effectsSpec),
         modifier = modifier,
     ) {
-        val current = banner ?: return@AnimatedVisibility
-        val containerColor =
-            if (current.isWarning) {
-                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.94f)
+        val displayBanner = lastBanner ?: return@AnimatedVisibility
+        val targetContainerColor =
+            if (displayBanner.isWarning) {
+                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.96f)
             } else {
-                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f)
+                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f)
             }
-        val contentColor =
-            if (current.isWarning) {
+        val targetContentColor =
+            if (displayBanner.isWarning) {
                 MaterialTheme.colorScheme.onErrorContainer
             } else {
                 MaterialTheme.colorScheme.onSurface
             }
-        val borderColor =
-            if (current.isWarning) {
+        val targetBorderColor =
+            if (displayBanner.isWarning) {
                 MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
             } else {
-                MaterialTheme.colorScheme.outlineVariant
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
             }
 
-        val shaderIcon =
-            when (current.shaderStatus) {
-                ShaderApplyStatus.APPLIED_SUCCESS -> Icons.Rounded.CheckCircle
-                ShaderApplyStatus.COMPILE_ERROR,
-                ShaderApplyStatus.FILE_NOT_FOUND,
-                -> Icons.Rounded.ErrorOutline
-                ShaderApplyStatus.DEFAULT_RESTORED -> Icons.Rounded.Tune
-            }
-        val shaderIconTint =
-            when {
-                current.isWarning -> contentColor
-                current.shaderStatus == ShaderApplyStatus.APPLIED_SUCCESS -> MaterialTheme.colorScheme.primary
-                else -> MaterialTheme.colorScheme.secondary
-            }
+        val containerColor by animateColorAsState(
+            targetValue = targetContainerColor,
+            animationSpec = colorSpec,
+            label = "runtime_banner_container_color",
+        )
+        val contentColor by animateColorAsState(
+            targetValue = targetContentColor,
+            animationSpec = colorSpec,
+            label = "runtime_banner_content_color",
+        )
+        val borderColor by animateColorAsState(
+            targetValue = targetBorderColor,
+            animationSpec = colorSpec,
+            label = "runtime_banner_border_color",
+        )
+
         val isShaderError =
-            current.shaderStatus == ShaderApplyStatus.COMPILE_ERROR ||
-                current.shaderStatus == ShaderApplyStatus.FILE_NOT_FOUND
-        val hasAlertMessage = !current.alertMessage.isNullOrBlank()
-        val useExpandedShape = isShaderError || (hasAlertMessage && current.isWarning)
+            displayBanner.shaderStatus == ShaderApplyStatus.COMPILE_ERROR ||
+                displayBanner.shaderStatus == ShaderApplyStatus.FILE_NOT_FOUND
+        val hasAlertMessage = !displayBanner.alertMessage.isNullOrBlank()
+        val useExpandedShape = isShaderError || (hasAlertMessage && displayBanner.isWarning)
 
         Surface(
             shape = if (useExpandedShape) MaterialTheme.shapes.extraLarge else CircleShape,
             color = containerColor,
             contentColor = contentColor,
-            tonalElevation = 6.dp,
-            shadowElevation = 6.dp,
+            tonalElevation = 4.dp,
+            shadowElevation = 0.dp,
             border = BorderStroke(1.dp, borderColor),
             modifier =
                 Modifier
                     .widthIn(max = 360.dp)
+                    .heightIn(min = 48.dp)
+                    .pointerInput(displayBanner.id) {
+                        detectVerticalDragGestures { _, dragAmount ->
+                            if (dragAmount < -12f) {
+                                onDismiss()
+                            }
+                        }
+                    }
+                    .clickable(onClick = onDismiss)
                     .testTag("in_game_runtime_status_banner"),
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                if (hasAlertMessage) {
-                    Icon(
-                        imageVector = if (current.isWarning) Icons.Rounded.WarningAmber else Icons.Rounded.CheckCircle,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = current.alertMessage.orEmpty(),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                } else {
-                    if (!current.coreLabel.isNullOrBlank()) {
+            AnimatedContent(
+                targetState = displayBanner,
+                contentKey = { it.id },
+                transitionSpec = {
+                    (fadeIn(effectsSpec) + scaleIn(initialScale = 0.94f, animationSpec = spatialFloatSpec)) togetherWith
+                        (fadeOut(effectsSpec) + scaleOut(targetScale = 0.94f, animationSpec = spatialFloatSpec))
+                },
+                modifier =
+                    Modifier.animateContentSize(
+                        animationSpec = spatialSizeSpec,
+                        alignment = Alignment.Center,
+                    ),
+                label = "runtime_banner_content_morph",
+            ) { current ->
+                val shaderIcon =
+                    when (current.shaderStatus) {
+                        ShaderApplyStatus.APPLIED_SUCCESS -> Icons.Rounded.CheckCircle
+                        ShaderApplyStatus.COMPILE_ERROR,
+                        ShaderApplyStatus.FILE_NOT_FOUND,
+                        -> Icons.Rounded.ErrorOutline
+                        ShaderApplyStatus.DEFAULT_RESTORED -> Icons.Rounded.Tune
+                    }
+                val shaderIconTint =
+                    when {
+                        current.isWarning -> contentColor
+                        current.shaderStatus == ShaderApplyStatus.APPLIED_SUCCESS -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.secondary
+                    }
+                val currentIsShaderError =
+                    current.shaderStatus == ShaderApplyStatus.COMPILE_ERROR ||
+                        current.shaderStatus == ShaderApplyStatus.FILE_NOT_FOUND
+                val currentHasAlertMessage = !current.alertMessage.isNullOrBlank()
+
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (currentHasAlertMessage) {
                         Icon(
-                            imageVector = Icons.Rounded.Memory,
+                            imageVector = if (current.isWarning) Icons.Rounded.WarningAmber else Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            modifier = Modifier.size(15.dp),
+                            modifier = Modifier.size(16.dp),
                             tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            text = current.coreLabel,
+                            text = current.alertMessage.orEmpty(),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            softWrap = false,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = contentColor.copy(alpha = 0.6f),
-                        )
-                    }
-                    if (!current.patchLabel.isNullOrBlank()) {
+                    } else {
+                        if (!current.coreLabel.isNullOrBlank()) {
+                            Icon(
+                                imageVector = Icons.Rounded.Memory,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp),
+                                tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = current.coreLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = contentColor.copy(alpha = 0.6f),
+                            )
+                        }
+                        if (!current.patchLabel.isNullOrBlank()) {
+                            Icon(
+                                imageVector = Icons.Rounded.Verified,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp),
+                                tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.tertiary,
+                            )
+                            Text(
+                                text = current.patchLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = contentColor.copy(alpha = 0.6f),
+                            )
+                        }
+                        if (!current.cheatLabel.isNullOrBlank()) {
+                            Icon(
+                                imageVector = if (current.isWarning && !currentIsShaderError) Icons.Rounded.WarningAmber else Icons.Rounded.Code,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp),
+                                tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = current.cheatLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = contentColor.copy(alpha = 0.6f),
+                            )
+                        }
                         Icon(
-                            imageVector = Icons.Rounded.Verified,
+                            imageVector = shaderIcon,
                             contentDescription = null,
-                            modifier = Modifier.size(15.dp),
-                            tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(16.dp),
+                            tint = shaderIconTint,
                         )
                         Text(
-                            text = current.patchLabel,
+                            text = current.shaderLabel,
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            softWrap = false,
+                            fontWeight = if (currentIsShaderError) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = if (currentIsShaderError) 2 else 1,
                             overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = contentColor.copy(alpha = 0.6f),
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
-                    if (!current.cheatLabel.isNullOrBlank()) {
-                        Icon(
-                            imageVector = if (current.isWarning && !isShaderError) Icons.Rounded.WarningAmber else Icons.Rounded.Code,
-                            contentDescription = null,
-                            modifier = Modifier.size(15.dp),
-                            tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = current.cheatLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = contentColor.copy(alpha = 0.6f),
-                        )
-                    }
-                    Icon(
-                        imageVector = shaderIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = shaderIconTint,
-                    )
-                    Text(
-                        text = current.shaderLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (isShaderError) FontWeight.SemiBold else FontWeight.Medium,
-                        maxLines = if (isShaderError) 2 else 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
                 }
             }
         }

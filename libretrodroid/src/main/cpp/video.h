@@ -21,8 +21,10 @@
 #include <GLES2/gl2.h>
 #include <optional>
 #include <array>
+#include <cstdint>
 #include <mutex>
 #include <string>
+#include <vector>
 
 #include "renderers/renderer.h"
 #include "shadermanager.h"
@@ -56,14 +58,24 @@ public:
         std::string errorLog;
     };
 
+    struct TypedUniform {
+        GLint location = -1;
+        GLenum type = 0;
+    };
+
     struct ShaderChainEntry {
-        GLint gProgram = 0;
-        GLint gvPositionHandle = 0;
-        GLint gvCoordinateHandle = 0;
-        GLint gTextureHandle = 0;
-        GLint gPreviousPassTextureHandle = 0;
-        GLint gScreenDensityHandle = 0;
-        GLint gTextureSizeHandle = 0;
+        GLuint gProgram = 0;
+        GLint gvPositionHandle = -1;
+        GLint gvCoordinateHandle = -1;
+        GLint gvColorHandle = -1;
+        std::vector<GLint> gTextureUniforms;
+        std::vector<GLint> gPreviousPassTextureUniforms;
+        GLint gScreenDensityHandle = -1;
+        GLint gMvpMatrixHandle = -1;
+        std::vector<TypedUniform> gInputSizeUniforms;
+        std::vector<TypedUniform> gOutputSizeUniforms;
+        TypedUniform gFrameCountUniform;
+        TypedUniform gFrameDirectionUniform;
     };
 
     Video(
@@ -126,6 +138,7 @@ private:
 
     bool isDirty = false;
     bool skipDuplicateFrames = false;
+    uint32_t frameCount = 0;
 
     std::vector<ShaderChainEntry> shadersChain;
 
