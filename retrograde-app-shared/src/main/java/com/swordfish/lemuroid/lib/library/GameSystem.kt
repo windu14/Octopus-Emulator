@@ -120,41 +120,7 @@ data class GameSystem(
                     R.string.game_system_abbr_nds,
                     listOf(
                         SystemCoreConfig(
-                            CoreID.DESMUME,
-                            exposedSettings =
-                                listOf(
-                                    ExposedSetting(
-                                        "desmume_screens_layout",
-                                        R.string.setting_desmume_screens_layout,
-                                        arrayListOf(
-                                            ExposedSetting.Value(
-                                                "top/bottom",
-                                                R.string.value_desmume_screens_layout_topbottom,
-                                            ),
-                                            ExposedSetting.Value(
-                                                "left/right",
-                                                R.string.value_desmume_screens_layout_leftright,
-                                            ),
-                                        ),
-                                    ),
-                                    ExposedSetting(
-                                        "desmume_frameskip",
-                                        R.string.setting_desmume_frameskip,
-                                    ),
-                                ),
-                            defaultSettings =
-                                listOf(
-                                    CoreVariable("desmume_pointer_type", "touch"),
-                                    CoreVariable("desmume_frameskip", "1"),
-                                ),
-                            controllerConfigs =
-                                hashMapOf(
-                                    0 to arrayListOf(ControllerConfigs.DESMUME),
-                                ),
-                            skipDuplicateFrames = false,
-                        ),
-                        SystemCoreConfig(
-                            CoreID.MELONDS,
+                            CoreID.MELONDS_DS,
                             exposedSettings =
                                 listOf(
                                     ExposedSetting(
@@ -166,8 +132,86 @@ data class GameSystem(
                                                 R.string.value_melonds_screen_layout_topbottom,
                                             ),
                                             ExposedSetting.Value(
+                                                "bottom-top",
+                                                R.string.value_melonds_screen_layout_bottomtop,
+                                            ),
+                                            ExposedSetting.Value(
                                                 "left-right",
                                                 R.string.value_melonds_screen_layout_leftright,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "right-left",
+                                                R.string.value_melonds_screen_layout_rightleft,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "top",
+                                                R.string.value_melonds_screen_layout_toponly,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "top-only",
+                                                R.string.value_melonds_screen_layout_toponly,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "bottom",
+                                                R.string.value_melonds_screen_layout_bottomonly,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "bottom-only",
+                                                R.string.value_melonds_screen_layout_bottomonly,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "hybrid-top",
+                                                R.string.value_melonds_screen_layout_hybridtop,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "hybrid-bottom",
+                                                R.string.value_melonds_screen_layout_hybridbottom,
+                                            ),
+                                        ),
+                                    ),
+                                    ExposedSetting(
+                                        "melonds_screen_layout",
+                                        R.string.setting_melonds_screen_layout,
+                                        arrayListOf(
+                                            ExposedSetting.Value(
+                                                "top-bottom",
+                                                R.string.value_melonds_screen_layout_topbottom,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "bottom-top",
+                                                R.string.value_melonds_screen_layout_bottomtop,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "left-right",
+                                                R.string.value_melonds_screen_layout_leftright,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "right-left",
+                                                R.string.value_melonds_screen_layout_rightleft,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "top",
+                                                R.string.value_melonds_screen_layout_toponly,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "top-only",
+                                                R.string.value_melonds_screen_layout_toponly,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "bottom",
+                                                R.string.value_melonds_screen_layout_bottomonly,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "bottom-only",
+                                                R.string.value_melonds_screen_layout_bottomonly,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "hybrid-top",
+                                                R.string.value_melonds_screen_layout_hybridtop,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "hybrid-bottom",
+                                                R.string.value_melonds_screen_layout_hybridbottom,
                                             ),
                                         ),
                                     ),
@@ -183,31 +227,63 @@ data class GameSystem(
                                                 "blow",
                                                 R.string.value_melonds_mic_input_blow,
                                             ),
+                                            ExposedSetting.Value(
+                                                "mute",
+                                                R.string.value_melonds_mic_input_mute,
+                                            ),
+                                            ExposedSetting.Value(
+                                                "none",
+                                                R.string.value_melonds_mic_input_mute,
+                                            ),
                                         ),
                                     ),
                                 ),
                             exposedAdvancedSettings =
                                 listOf(
                                     ExposedSetting(
-                                        "melonds_threaded_renderer",
-                                        R.string.setting_melonds_threaded_renderer,
-                                    ),
-                                    ExposedSetting(
                                         "melonds_jit_enable",
                                         R.string.setting_melonds_jit_enable,
+                                    ),
+                                    ExposedSetting(
+                                        "melonds_jit_fast_memory",
+                                        R.string.setting_melonds_jit_fast_memory,
+                                    ),
+                                    ExposedSetting(
+                                        "melonds_threaded_renderer",
+                                        R.string.setting_melonds_threaded_renderer,
                                     ),
                                 ),
                             defaultSettings =
                                 listOf(
-                                    CoreVariable("melonds_number_of_screen_layouts", "1"),
-                                    CoreVariable("melonds_touch_mode", "Touch"),
+                                    // Booting & System (FreeBIOS + Direct Boot out of the box)
+                                    CoreVariable("melonds_console_mode", "ds"),
+                                    CoreVariable("melonds_boot_mode", "direct"),
+                                    // Performance & Android Renderer
+                                    CoreVariable("melonds_render_mode", "software"),
                                     CoreVariable("melonds_threaded_renderer", "enabled"),
+                                    CoreVariable("melonds_jit_enable", "enabled"),
+                                    CoreVariable("melonds_jit_block_size", "32"),
+                                    CoreVariable("melonds_jit_branch_optimisations", "enabled"),
+                                    CoreVariable("melonds_jit_literal_optimisations", "enabled"),
+                                    CoreVariable("melonds_jit_fast_memory", "enabled"),
+                                    // Audio & Android Touch
+                                    CoreVariable("melonds_audio_interpolation", "gaussian"),
+                                    CoreVariable("melonds_audio_bitrate", "automatic"),
+                                    CoreVariable("melonds_touch_mode", "touch"),
+                                    CoreVariable("melonds_cursor_mode", "disabled"),
+                                    CoreVariable("melonds_screen_gap", "0"),
+                                    // Screen Layout defaults
+                                    CoreVariable("melonds_number_of_screen_layouts", "1"),
+                                    CoreVariable("melonds_screen_layout1", "top-bottom"),
+                                    CoreVariable("melonds_screen_layout", "top-bottom"),
                                 ),
                             controllerConfigs =
                                 hashMapOf(
                                     0 to arrayListOf(ControllerConfigs.MELONDS),
                                 ),
-                            statesVersion = 2,
+                            requiredBIOSFiles = listOf(),
+                            statesVersion = 3,
+                            supportedOnlyArchitectures = setOf("arm64-v8a", "x86_64"),
                             supportsMicrophone = true,
                         ),
                     ),

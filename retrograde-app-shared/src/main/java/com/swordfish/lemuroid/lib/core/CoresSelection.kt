@@ -7,7 +7,6 @@ import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.lemuroid.lib.library.SystemID
-import com.swordfish.lemuroid.lib.migration.DesmumeMigrationHandler
 import dagger.Lazy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -15,13 +14,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class CoresSelection(
     private val sharedPreferencesFactory: Lazy<SharedPreferences>,
-    private val desmumeMigrationHandler: DesmumeMigrationHandler,
 ) {
     private val sharedPreferences by lazy { sharedPreferencesFactory.get() }
 
@@ -33,12 +32,13 @@ class CoresSelection(
     )
 
     fun getSelectedCores(): Flow<List<SelectedCore>> {
-        val configurableSystems =
-            GameSystem.all()
-                .filter { it.systemCoreConfigs.size > 1 }
+        val systems = GameSystem.all()
+        if (systems.isEmpty()) {
+            return flowOf(emptyList())
+        }
 
         val configurationFlows =
-            configurableSystems.map { system ->
+            systems.map { system ->
                 getSelectedCoreConfigForSystem(system)
                     .map { SelectedCore(system, it) }
             }
@@ -50,8 +50,14 @@ class CoresSelection(
         system: GameSystem,
         coreID: CoreID,
     ) = withContext(Dispatchers.IO) {
+        val resolvedCoreID =
+            if (system.systemCoreConfigs.any { it.coreID == coreID }) {
+                coreID
+            } else {
+                system.systemCoreConfigs.first().coreID
+            }
         sharedPreferences.edit()
-            .putString(computeSystemPreferenceKey(system.id), coreID.coreName)
+            .putString(computeSystemPreferenceKey(system.id), resolvedCoreID.coreName)
             .commit()
     }
 
@@ -62,7 +68,8 @@ class CoresSelection(
     private fun getSelectedCoreConfigForSystem(system: GameSystem): Flow<SystemCoreConfig> {
         return getSelectedCoreNameForSystem(system)
             .map { coreName ->
-                system.systemCoreConfigs.first { it.coreID.coreName == coreName }
+                system.systemCoreConfigs.firstOrNull { it.coreID.coreName == coreName }
+                    ?: system.systemCoreConfigs.first()
             }
     }
 
@@ -70,14 +77,20 @@ class CoresSelection(
         return flow {
             val preferenceKey = computeSystemPreferenceKey(system.id)
             val currentValue = flowSharedPreferences.sharedPreferences.getString(preferenceKey, null)
-            var defaultValue = currentValue
+            val isValidCurrentValue =
+                currentValue != null &&
+                    system.systemCoreConfigs.any { it.coreID.coreName == currentValue }
 
-            if (currentValue == null) {
-                defaultValue = getDefaultCoreForSystem(system)
-                flowSharedPreferences.sharedPreferences.edit(true) {
-                    putString(preferenceKey, defaultValue)
+            val defaultValue =
+                if (isValidCurrentValue) {
+                    currentValue!!
+                } else {
+                    val migratedCoreName = getDefaultCoreForSystem(system)
+                    flowSharedPreferences.sharedPreferences.edit(true) {
+                        putString(preferenceKey, migratedCoreName)
+                    }
+                    migratedCoreName
                 }
-            }
 
             val preference =
                 flowSharedPreferences.getString(
@@ -88,14 +101,9 @@ class CoresSelection(
         }.flowOn(Dispatchers.IO)
     }
 
-    // TODO Also get rid of this when desmume is gone
     private fun getDefaultCoreForSystem(system: GameSystem): String {
         if (system.id == SystemID.NDS) {
-            return if (desmumeMigrationHandler.hasPendingDesmumeSaves()) {
-                CoreID.DESMUME.coreName
-            } else {
-                CoreID.MELONDS.coreName
-            }
+            return CoreID.MELONDS_DS.coreName
         }
         return system.systemCoreConfigs.first().coreID.coreName
     }

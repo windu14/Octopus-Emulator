@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ElevatedCard
@@ -162,20 +161,6 @@ private fun HomeScreenContent(
                 messageId = R.string.home_microphone_message,
                 actionId = R.string.home_microphone_action,
                 onAction = onEnableMicrophoneClicked,
-            )
-        }
-
-        AnimatedVisibility(
-            visible = state.showDesmumeDeprecatedCard,
-            enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + expandVertically(),
-            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkVertically(),
-        ) {
-            HomeNotification(
-                icon = Icons.Rounded.WarningAmber,
-                titleId = R.string.home_notification_desmume_deprecated_title,
-                messageId = R.string.home_notification_desmume_deprecated_message,
-                actionId = R.string.home_notification_desmume_deprecated_action,
-                onAction = onOpenCoreSelection,
             )
         }
 

@@ -48,6 +48,7 @@ import com.swordfish.lemuroid.lib.core.CoreVariablesManager
 import com.swordfish.lemuroid.lib.game.GameLoader
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
+import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.patching.PatchedRomContract
 import com.swordfish.lemuroid.lib.patching.PatchedRomManager
@@ -55,6 +56,7 @@ import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.saves.StatesPreviewManager
 import com.swordfish.libretrodroid.GLRetroView
+import com.swordfish.libretrodroid.Variable
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import gg.padkit.inputevents.InputEvent
@@ -75,10 +77,12 @@ import java.io.File
 
 data class RuntimeBannerState(
     val id: Long,
+    val coreLabel: String? = null,
     val patchLabel: String? = null,
     val cheatLabel: String? = null,
-    val shaderLabel: String,
+    val shaderLabel: String = "",
     val shaderStatus: ShaderApplyStatus = ShaderApplyStatus.DEFAULT_RESTORED,
+    val alertMessage: String? = null,
     val isWarning: Boolean,
 )
 
@@ -89,8 +93,8 @@ class BaseGameScreenViewModel(
     inputDeviceManager: InputDeviceManager,
     controllerConfigsManager: ControllerConfigsManager,
     system: GameSystem,
-    systemCoreConfig: SystemCoreConfig,
-    sharedPreferences: SharedPreferences,
+    private val systemCoreConfig: SystemCoreConfig,
+    private val sharedPreferences: SharedPreferences,
     savesManager: SavesManager,
     statesManager: StatesManager,
     statesPreviewManager: StatesPreviewManager,
@@ -249,6 +253,9 @@ class BaseGameScreenViewModel(
             statesPreviewManager,
             sideEffects,
             onStateLoaded = { applyActiveCheats() },
+            onStateLoadWarning = { message ->
+                showRuntimePillMessage(message = message, isWarning = true)
+            },
         )
 
     val loadingState = MutableStateFlow(false)
@@ -518,6 +525,7 @@ class BaseGameScreenViewModel(
         _runtimeBannerState.value =
             RuntimeBannerState(
                 id = System.currentTimeMillis(),
+                coreLabel = systemCoreConfig.coreID.coreDisplayName,
                 patchLabel = patchLabel,
                 cheatLabel = cheatLabel,
                 shaderLabel = shaderLabel,
@@ -530,6 +538,89 @@ class BaseGameScreenViewModel(
                 delay(dismissDelayMillis)
                 _runtimeBannerState.value = null
             }
+    }
+
+    fun showRuntimePillMessage(
+        message: String,
+        isWarning: Boolean,
+    ) {
+        val dismissDelayMillis =
+            if (isWarning) BANNER_ERROR_DISMISS_MILLIS else BANNER_INFO_DISMISS_MILLIS
+        _runtimeBannerState.value =
+            RuntimeBannerState(
+                id = System.currentTimeMillis(),
+                coreLabel = systemCoreConfig.coreID.coreDisplayName,
+                alertMessage = message,
+                isWarning = isWarning,
+            )
+        bannerDismissJob?.cancel()
+        bannerDismissJob =
+            viewModelScope.launch {
+                delay(dismissDelayMillis)
+                _runtimeBannerState.value = null
+            }
+    }
+
+    fun swapNdsScreens() {
+        if (currentGame.systemId != SystemID.NDS.dbname) return
+
+        val retroView = retroGameView.retroGameView
+        val liveVariables = retroView?.getVariables().orEmpty()
+        val liveLayout =
+            liveVariables
+                .firstOrNull {
+                    it.key == CoreVariablesManager.KEY_MELONDS_SCREEN_LAYOUT_1 ||
+                        it.key == CoreVariablesManager.KEY_MELONDS_SCREEN_LAYOUT
+                }
+                ?.value
+                ?.takeIf { it.isNotBlank() }
+
+        val prefKey1 =
+            CoreVariablesManager.computeSharedPreferenceKey(
+                CoreVariablesManager.KEY_MELONDS_SCREEN_LAYOUT_1,
+                SystemID.NDS.dbname,
+            )
+        val prefKeyLegacy =
+            CoreVariablesManager.computeSharedPreferenceKey(
+                CoreVariablesManager.KEY_MELONDS_SCREEN_LAYOUT,
+                SystemID.NDS.dbname,
+            )
+        val currentLayout =
+            liveLayout
+                ?: sharedPreferences.getString(prefKey1, null)?.takeIf { it.isNotBlank() }
+                ?: sharedPreferences.getString(prefKeyLegacy, null)?.takeIf { it.isNotBlank() }
+                ?: "top-bottom"
+
+        val nextLayout =
+            when (currentLayout) {
+                "top-bottom" -> "bottom-top"
+                "bottom-top" -> "top-bottom"
+                "left-right" -> "right-left"
+                "right-left" -> "left-right"
+                "top" -> "bottom"
+                "bottom" -> "top"
+                "top-only" -> "bottom-only"
+                "bottom-only" -> "top-only"
+                "hybrid-top" -> "hybrid-bottom"
+                "hybrid-bottom" -> "hybrid-top"
+                else -> "bottom-top"
+            }
+
+        sharedPreferences
+            .edit()
+            .putString(prefKey1, nextLayout)
+            .putString(prefKeyLegacy, nextLayout)
+            .apply()
+
+        retroView?.updateVariables(
+            Variable(CoreVariablesManager.KEY_MELONDS_SCREEN_LAYOUT_1, nextLayout),
+            Variable(CoreVariablesManager.KEY_MELONDS_SCREEN_LAYOUT, nextLayout),
+        )
+
+        showRuntimePillMessage(
+            message = appContext.getString(R.string.game_pill_nds_layout_swapped, nextLayout),
+            isWarning = false,
+        )
     }
 
     companion object {
@@ -546,6 +637,12 @@ class BaseGameScreenViewModel(
         requestLoadSave: Boolean,
     ) {
         Timber.i("Calling load game: $game")
+        runtimeStatusTracker.recordCoreStatus(
+            gameName = game.displayName(),
+            systemId = game.systemId,
+            coreDisplayName = systemCoreConfig.coreID.coreDisplayName,
+            coreFileName = systemCoreConfig.coreID.libretroFileName,
+        )
         recordPatchLaunchStatus(game)
         retroGameView.initialize(applicationContext, game, systemCoreConfig, gameLoader, requestLoadSave)
     }

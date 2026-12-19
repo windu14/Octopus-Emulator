@@ -58,6 +58,7 @@
     <string name="setting_melonds_screen_layout">Screens layout</string>
     <string name="setting_melonds_threaded_renderer">Threaded renderer</string>
     <string name="setting_melonds_jit_enable">Dynamic recompiler</string>
+    <string name="setting_melonds_jit_fast_memory">JIT fast memory</string>
     <string name="setting_melonds_mic_input">Microphone mode</string>
     <string name="setting_wswan_rotate_display">Orientation</string>
     <string name="setting_wswan_mono_palette">Colorization</string>
@@ -118,11 +119,16 @@
     <string name="value_mupen64plus_mupen64plus_pak2_rumble">Rumble</string>
 
     <string name="value_melonds_screen_layout_topbottom">Top - Bottom</string>
+    <string name="value_melonds_screen_layout_bottomtop">Bottom - Top</string>
     <string name="value_melonds_screen_layout_leftright">Left - Right</string>
+    <string name="value_melonds_screen_layout_rightleft">Right - Left</string>
+    <string name="value_melonds_screen_layout_toponly">Top Screen Only</string>
+    <string name="value_melonds_screen_layout_bottomonly">Bottom Screen Only</string>
     <string name="value_melonds_screen_layout_hybridtop">Hybrid Top</string>
     <string name="value_melonds_screen_layout_hybridbottom">Hybrid Bottom</string>
     <string name="value_melonds_mic_input_microphone">Real microphone</string>
     <string name="value_melonds_mic_input_blow">Simulate blow sounds</string>
+    <string name="value_melonds_mic_input_mute">Muted</string>
 
     <string name="value_citra_layout_option_topbottom">Top - Bottom</string>
     <string name="value_citra_layout_option_sidebyside">Left - Right</string>

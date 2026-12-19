@@ -211,6 +211,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         return coreOptions
             .firstOrNull { it.variable.key == exposedSetting.key }
             ?.let { LemuroidCoreOption(exposedSetting, it) }
+            ?.takeIf { it.getEntriesValues().isNotEmpty() }
     }
 
     private fun displayOptionsDialog(
@@ -499,6 +500,9 @@ abstract class BaseGameActivity : ImmersiveActivity() {
             }
             if (data?.getBooleanExtra(GameMenuContract.RESULT_OPEN_SKIN_CALIBRATION, false) == true) {
                 baseGameScreenViewModel.showSkinCalibration(true)
+            }
+            if (data?.getBooleanExtra(GameMenuContract.RESULT_SWAP_NDS_SCREENS, false) == true) {
+                baseGameScreenViewModel.swapNdsScreens()
             }
         }
     }

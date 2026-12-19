@@ -5,6 +5,7 @@ import com.octopus.emulator.R
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
 import com.swordfish.lemuroid.common.graphics.GraphicsUtils
 import com.swordfish.lemuroid.common.graphics.takeScreenshot
+import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.GameSystem
 import com.swordfish.lemuroid.lib.library.SystemCoreConfig
 import com.swordfish.lemuroid.lib.library.db.entity.Game
@@ -32,6 +33,7 @@ class GameViewModelSaves(
     private val statesPreviewManager: StatesPreviewManager,
     private val sideEffects: GameViewModelSideEffects,
     private val onStateLoaded: () -> Unit = {},
+    private val onStateLoadWarning: (String) -> Unit = {},
 ) {
     private var currentQuickSave: SaveState? = null
 
@@ -58,18 +60,17 @@ class GameViewModelSaves(
                     }
 
                 if (!loaded) {
-                    sideEffects.showToast(appContext.getString(R.string.game_toast_load_state_failed))
+                    notifyIncompatibleStateWarning()
                 } else {
                     onStateLoaded()
                 }
             }
+        } catch (e: IncompatibleStateException) {
+            Timber.w(e, "Incompatible save state for core %s", systemCoreConfig.coreID.coreDisplayName)
+            notifyIncompatibleStateWarning()
         } catch (e: Throwable) {
-            val errorMessageId =
-                when (e) {
-                    is IncompatibleStateException -> R.string.error_message_incompatible_state
-                    else -> R.string.game_toast_load_state_failed
-                }
-            sideEffects.showToast(appContext.getString(errorMessageId))
+            Timber.e(e, "Failed to load save state slot %d for core %s", index, systemCoreConfig.coreID.coreDisplayName)
+            notifyIncompatibleStateWarning()
         }
     }
 
@@ -95,15 +96,21 @@ class GameViewModelSaves(
 
     // On some cores unserialize fails with no reason. So we need to try multiple times.
     suspend fun restoreAutoSaveAsync(saveState: SaveState) {
-        // PPSSPP and Mupen64 initialize some state while rendering the first frame, so we have to wait before restoring
-        // the autosave. Do not change thread here. Stick to the GL one to avoid issues with PPSSPP.
+        // Some cores initialize state while rendering the first frame, so wait before restoring autosave.
         if (!isAutoSaveEnabled()) return
 
         try {
             retroGameView.waitGLEvent<GLRetroView.GLRetroEvents.FrameRendered>()
-            restoreQuickSave(saveState)
+            val restored = restoreQuickSave(saveState)
+            if (!restored) {
+                notifyIncompatibleStateWarning()
+            }
+        } catch (e: IncompatibleStateException) {
+            Timber.w(e, "Incompatible auto-save state for core %s", systemCoreConfig.coreID.coreDisplayName)
+            notifyIncompatibleStateWarning()
         } catch (e: Throwable) {
-            Timber.e(e, "Error while loading auto-save")
+            Timber.e(e, "Error while loading auto-save for core %s", systemCoreConfig.coreID.coreDisplayName)
+            notifyIncompatibleStateWarning()
         }
     }
 
@@ -135,19 +142,23 @@ class GameViewModelSaves(
     }
 
     // Now that we wait for the first rendered frame this is probably no longer needed, but we'll keep it just to be sure
-    private suspend fun restoreQuickSave(saveState: SaveState) {
+    private suspend fun restoreQuickSave(saveState: SaveState): Boolean {
         var times = 10
 
-        while (!loadSaveState(saveState) && times > 0) {
+        while (times > 0) {
+            if (loadSaveState(saveState)) {
+                return true
+            }
             delay(200)
             times--
         }
+        return false
     }
 
     private fun loadSaveState(saveState: SaveState): Boolean {
         val retroGameView = retroGameView.retroGameView ?: return false
 
-        if (systemCoreConfig.statesVersion != saveState.metadata.version) {
+        if (saveState.state.isEmpty() || systemCoreConfig.statesVersion != saveState.metadata.version) {
             throw IncompatibleStateException()
         }
 
@@ -167,10 +178,31 @@ class GameViewModelSaves(
     }
 
     fun loadQuickSave() {
-        val loaded = loadSaveState(currentQuickSave ?: return)
-        if (loaded) {
-            onStateLoaded()
-            sideEffects.showToast(appContext.getString(R.string.game_toast_quick_save_loaded))
+        val state = currentQuickSave ?: return
+        try {
+            val loaded = loadSaveState(state)
+            if (loaded) {
+                onStateLoaded()
+                sideEffects.showToast(appContext.getString(R.string.game_toast_quick_save_loaded))
+            } else {
+                notifyIncompatibleStateWarning()
+            }
+        } catch (e: Throwable) {
+            Timber.w(e, "Failed to load quick save for core %s", systemCoreConfig.coreID.coreDisplayName)
+            notifyIncompatibleStateWarning()
         }
+    }
+
+    private fun notifyIncompatibleStateWarning() {
+        val message =
+            if (systemCoreConfig.coreID == CoreID.MELONDS_DS) {
+                appContext.getString(R.string.game_pill_incompatible_state_melonds_ds)
+            } else {
+                appContext.getString(
+                    R.string.game_pill_incompatible_state_generic,
+                    systemCoreConfig.coreID.coreDisplayName,
+                )
+            }
+        onStateLoadWarning(message)
     }
 }

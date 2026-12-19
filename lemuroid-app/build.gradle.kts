@@ -19,8 +19,7 @@ android {
             val coreJniDirs =
                 listOf(
                     "../lemuroid-cores/lemuroid_core_mgba/src/main/jniLibs",
-                    "../lemuroid-cores/lemuroid_core_melonds/src/main/jniLibs",
-                    "../lemuroid-cores/lemuroid_core_desmume/src/main/jniLibs",
+                    "../lemuroid-cores/lemuroid_core_melondsds/src/main/jniLibs",
                 ).map { file(it) }.filter { it.exists() }
 
             if (coreJniDirs.isNotEmpty()) {

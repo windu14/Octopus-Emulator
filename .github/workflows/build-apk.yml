@@ -74,6 +74,63 @@ jobs:
             echo "OCTOPUS_KEY_PASSWORD=$AUTO_PASS" >> "$GITHUB_ENV"
           fi
 
+      - name: Download Latest melonDS DS Libretro Core
+        run: |
+          set -euo pipefail
+          BASE_URL="https://buildbot.libretro.com/nightly/android/latest"
+          TARGET_ROOT="lemuroid-cores/lemuroid_core_melondsds/src/main/jniLibs"
+          TMP_DIR="$RUNNER_TEMP/melondsds-core"
+          mkdir -p "$TMP_DIR"
+
+          download_and_install_abi() {
+            local abi="$1"
+            local required="$2"
+            local zip_path="$TMP_DIR/melondsds_${abi}.zip"
+            local extract_dir="$TMP_DIR/extract_${abi}"
+            local dest_dir="${TARGET_ROOT}/${abi}"
+            local dest_so="${dest_dir}/libmelondsds_libretro_android.so"
+
+            echo "Fetching melonDS DS core for ABI: ${abi}..."
+            if ! curl -fSL --retry 3 --retry-delay 3 \
+              "${BASE_URL}/${abi}/melondsds_libretro_android.so.zip" \
+              -o "$zip_path"; then
+              if [ "$required" = "true" ]; then
+                echo "ERROR: Failed to download required melonDS DS core for ${abi}"
+                exit 1
+              else
+                echo "WARNING: Optional ABI ${abi} not available on Libretro Buildbot, skipping."
+                return 0
+              fi
+            fi
+
+            rm -rf "$extract_dir"
+            mkdir -p "$extract_dir" "$dest_dir"
+            unzip -o -q "$zip_path" -d "$extract_dir"
+
+            local extracted_so
+            extracted_so=$(find "$extract_dir" -type f -name "*.so" | head -n 1)
+            if [ -z "$extracted_so" ] || [ ! -s "$extracted_so" ]; then
+              echo "ERROR: Extracted .so binary missing or empty for ${abi}"
+              exit 1
+            fi
+
+            cp "$extracted_so" "$dest_so"
+            chmod 644 "$dest_so"
+
+            if [ ! -s "$dest_so" ]; then
+              echo "ERROR: Packaged ${dest_so} is missing or empty"
+              exit 1
+            fi
+            ls -lh "$dest_so"
+          }
+
+          # melonDS DS targets 64-bit Android ABIs (arm64-v8a mandatory, x86_64 optional for emulators/Chromebooks)
+          download_and_install_abi "arm64-v8a" "true"
+          download_and_install_abi "x86_64" "false"
+
+          test -s "${TARGET_ROOT}/arm64-v8a/libmelondsds_libretro_android.so"
+          echo "Verified melonDS DS native core ready for Gradle Release packaging."
+
       - name: Build Signed Release APK
         run: ./gradlew assembleFreeRelease --stacktrace
 

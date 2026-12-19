@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Height
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.RotateLeft
 import androidx.compose.material.icons.rounded.Tune
@@ -484,9 +485,11 @@ private fun RuntimeStatusFloatingBanner(
         val isShaderError =
             current.shaderStatus == ShaderApplyStatus.COMPILE_ERROR ||
                 current.shaderStatus == ShaderApplyStatus.FILE_NOT_FOUND
+        val hasAlertMessage = !current.alertMessage.isNullOrBlank()
+        val useExpandedShape = isShaderError || (hasAlertMessage && current.isWarning)
 
         Surface(
-            shape = if (isShaderError) MaterialTheme.shapes.extraLarge else CircleShape,
+            shape = if (useExpandedShape) MaterialTheme.shapes.extraLarge else CircleShape,
             color = containerColor,
             contentColor = contentColor,
             tonalElevation = 6.dp,
@@ -502,62 +505,100 @@ private fun RuntimeStatusFloatingBanner(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (!current.patchLabel.isNullOrBlank()) {
+                if (hasAlertMessage) {
                     Icon(
-                        imageVector = Icons.Rounded.Verified,
+                        imageVector = if (current.isWarning) Icons.Rounded.WarningAmber else Icons.Rounded.CheckCircle,
                         contentDescription = null,
-                        modifier = Modifier.size(15.dp),
-                        tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.tertiary,
-                    )
-                    Text(
-                        text = current.patchLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = "•",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = contentColor.copy(alpha = 0.6f),
-                    )
-                }
-                if (!current.cheatLabel.isNullOrBlank()) {
-                    Icon(
-                        imageVector = if (current.isWarning && !isShaderError) Icons.Rounded.WarningAmber else Icons.Rounded.Code,
-                        contentDescription = null,
-                        modifier = Modifier.size(15.dp),
+                        modifier = Modifier.size(16.dp),
                         tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = current.cheatLabel,
+                        text = current.alertMessage.orEmpty(),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        softWrap = false,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                } else {
+                    if (!current.coreLabel.isNullOrBlank()) {
+                        Icon(
+                            imageVector = Icons.Rounded.Memory,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp),
+                            tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = current.coreLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = "•",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = contentColor.copy(alpha = 0.6f),
+                        )
+                    }
+                    if (!current.patchLabel.isNullOrBlank()) {
+                        Icon(
+                            imageVector = Icons.Rounded.Verified,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp),
+                            tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.tertiary,
+                        )
+                        Text(
+                            text = current.patchLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = "•",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = contentColor.copy(alpha = 0.6f),
+                        )
+                    }
+                    if (!current.cheatLabel.isNullOrBlank()) {
+                        Icon(
+                            imageVector = if (current.isWarning && !isShaderError) Icons.Rounded.WarningAmber else Icons.Rounded.Code,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp),
+                            tint = if (current.isWarning) contentColor else MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = current.cheatLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = "•",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = contentColor.copy(alpha = 0.6f),
+                        )
+                    }
+                    Icon(
+                        imageVector = shaderIcon,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = shaderIconTint,
                     )
                     Text(
-                        text = "•",
+                        text = current.shaderLabel,
                         style = MaterialTheme.typography.labelMedium,
-                        color = contentColor.copy(alpha = 0.6f),
+                        fontWeight = if (isShaderError) FontWeight.SemiBold else FontWeight.Medium,
+                        maxLines = if (isShaderError) 2 else 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
-                Icon(
-                    imageVector = shaderIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = shaderIconTint,
-                )
-                Text(
-                    text = current.shaderLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (isShaderError) FontWeight.SemiBold else FontWeight.Medium,
-                    maxLines = if (isShaderError) 2 else 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
             }
         }
     }
@@ -729,6 +770,7 @@ private fun RuntimeStatusFloatingBannerPreview() {
                 banner =
                     RuntimeBannerState(
                         id = 1L,
+                        coreLabel = "melonDS DS",
                         cheatLabel = "2 Cheat aktif",
                         shaderLabel = "Shader aktif: LCD (Auto) • GPU OK",
                         shaderStatus = ShaderApplyStatus.APPLIED_SUCCESS,
@@ -739,7 +781,7 @@ private fun RuntimeStatusFloatingBannerPreview() {
     }
 }
 
-@Preview(name = "In-Game Runtime Banner - GPU Error", widthDp = 360, showBackground = true)
+@Preview(name = "In-Game Runtime Banner - Incompatible State", widthDp = 360, showBackground = true)
 @Composable
 private fun RuntimeStatusFloatingBannerWarningPreview() {
     OctopusTheme(darkTheme = false, dynamicColor = false) {
@@ -748,9 +790,8 @@ private fun RuntimeStatusFloatingBannerWarningPreview() {
                 banner =
                     RuntimeBannerState(
                         id = 2L,
-                        cheatLabel = null,
-                        shaderLabel = "Shader gagal: crt_custom (Error kompilasi • Fallback Default)",
-                        shaderStatus = ShaderApplyStatus.COMPILE_ERROR,
+                        coreLabel = "melonDS DS",
+                        alertMessage = "Save state tidak kompatibel dengan core melonDS DS",
                         isWarning = true,
                     ),
             )

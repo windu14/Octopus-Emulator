@@ -15,15 +15,10 @@ enum class CoreID(
         "mGBA",
         "libmgba_libretro_android.so",
     ),
-    DESMUME(
-        "desmume",
-        "DeSmuME (Deprecated)",
-        "libdesmume_libretro_android.so",
-    ),
-    MELONDS(
-        "melonds",
-        "MelonDS",
-        "libmelonds_libretro_android.so",
+    MELONDS_DS(
+        "melondsds",
+        "melonDS DS",
+        "libmelondsds_libretro_android.so",
     ),
     ;
 
@@ -44,4 +39,10 @@ enum class CoreID(
     }
 }
 
-fun findByName(query: String): CoreID? = CoreID.values().firstOrNull { it.coreName == query }
+fun findByName(query: String): CoreID? {
+    val normalized = query.trim().lowercase()
+    return when (normalized) {
+        "desmume", "melonds", "melonds_ds", "melondsds" -> CoreID.MELONDS_DS
+        else -> CoreID.values().firstOrNull { it.coreName == normalized }
+    }
+}

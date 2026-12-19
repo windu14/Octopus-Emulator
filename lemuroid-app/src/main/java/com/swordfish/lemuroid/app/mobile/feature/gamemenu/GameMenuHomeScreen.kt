@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
@@ -62,6 +63,7 @@ import com.swordfish.lemuroid.app.shared.skins.GamepadSkinManager
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsSwitch
+import com.swordfish.lemuroid.lib.library.SystemID
 import kotlin.math.roundToInt
 import kotlin.reflect.KFunction1
 
@@ -394,6 +396,24 @@ fun GameMenuHomeScreen(
                     onResult { putExtra(GameMenuContract.RESULT_OPEN_SCREEN_FRAME, true) }
                 },
             )
+        }
+
+        if (gameMenuRequest.game.systemId == SystemID.NDS.dbname) {
+            Box(modifier = Modifier.testTag("game_menu_swap_nds_screens_button")) {
+                LemuroidSettingsMenuLink(
+                    title = { Text(text = stringResource(id = R.string.game_menu_swap_nds_screens)) },
+                    subtitle = { Text(text = stringResource(id = R.string.game_menu_swap_nds_screens_desc)) },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Rounded.SwapVert,
+                            contentDescription = stringResource(id = R.string.game_menu_swap_nds_screens),
+                        )
+                    },
+                    onClick = {
+                        onResult { putExtra(GameMenuContract.RESULT_SWAP_NDS_SCREENS, true) }
+                    },
+                )
+            }
         }
 
         if (gameMenuRequest.advancedCoreOptions.isNotEmpty() || gameMenuRequest.coreOptions.isNotEmpty()) {

@@ -37,6 +37,8 @@ import kotlinx.coroutines.withContext
 import retrofit2.Retrofit
 import timber.log.Timber
 import java.io.File
+import java.io.FileOutputStream
+import java.util.zip.ZipInputStream
 
 class CoreUpdaterImpl(
     private val directoriesManager: DirectoriesManager,
@@ -45,6 +47,7 @@ class CoreUpdaterImpl(
     // This is the last tagged versions of cores.
     companion object {
         private const val CORES_VERSION = "1.17.0"
+        private const val BUILDBOT_ANDROID_BASE_URL = "https://buildbot.libretro.com/nightly/android/latest/"
     }
 
     private val baseUri = Uri.parse("https://github.com/Swordfish90/LemuroidCores/")
@@ -66,7 +69,7 @@ class CoreUpdaterImpl(
         context: Context,
         coreID: CoreID,
     ) {
-        findBundledLibrary(context, coreID) ?: downloadCoreFromGithub(coreID)
+        findBundledLibrary(context, coreID) ?: downloadCore(coreID)
     }
 
     private suspend fun retrieveAssets(
@@ -77,9 +80,7 @@ class CoreUpdaterImpl(
             .retrieveAssetsIfNeeded(api, directoriesManager, sharedPreferences)
     }
 
-    private suspend fun downloadCoreFromGithub(coreID: CoreID): File {
-        Timber.i("Downloading core $coreID from github")
-
+    private suspend fun downloadCore(coreID: CoreID): File {
         val mainCoresDirectory = directoriesManager.getCoresDirectory()
         val coresDirectory =
             File(mainCoresDirectory, CORES_VERSION).apply {
@@ -89,13 +90,19 @@ class CoreUpdaterImpl(
         val libFileName = coreID.libretroFileName
         val destFile = File(coresDirectory, libFileName)
 
-        if (destFile.exists()) {
+        if (destFile.exists() && destFile.length() > 0L) {
             return destFile
         }
 
         runCatching {
             deleteOutdatedCores(mainCoresDirectory, CORES_VERSION)
         }
+
+        if (coreID == CoreID.MELONDS_DS) {
+            return downloadMelonDsDsFromBuildbot(destFile)
+        }
+
+        Timber.i("Downloading core $coreID from github")
 
         val uri =
             baseUri.buildUpon()
@@ -112,6 +119,43 @@ class CoreUpdaterImpl(
             throw e
         }
     }
+
+    private suspend fun downloadMelonDsDsFromBuildbot(destFile: File): File =
+        withContext(Dispatchers.IO) {
+            val supportedAbi =
+                Build.SUPPORTED_ABIS.firstOrNull { it == "arm64-v8a" || it == "x86_64" }
+                    ?: Build.SUPPORTED_ABIS.first()
+            val zipUrl = "${BUILDBOT_ANDROID_BASE_URL}$supportedAbi/melondsds_libretro_android.so.zip"
+            Timber.i("Downloading melonDS DS core from Libretro Buildbot: $zipUrl")
+
+            val tempZip = File(destFile.parentFile, "melondsds_libretro_android.so.zip.tmp")
+            try {
+                downloadFile(Uri.parse(zipUrl), tempZip)
+                var extracted = false
+                ZipInputStream(tempZip.inputStream().buffered()).use { zipStream ->
+                    var entry = zipStream.nextEntry
+                    while (entry != null) {
+                        if (!entry.isDirectory && entry.name.endsWith(".so")) {
+                            FileOutputStream(destFile).use { output ->
+                                zipStream.copyTo(output)
+                            }
+                            extracted = destFile.exists() && destFile.length() > 0L
+                            break
+                        }
+                        entry = zipStream.nextEntry
+                    }
+                }
+                if (!extracted) {
+                    throw IllegalStateException("No .so binary found inside melondsds_libretro_android.so.zip")
+                }
+                destFile
+            } catch (e: Throwable) {
+                destFile.safeDelete()
+                throw e
+            } finally {
+                tempZip.safeDelete()
+            }
+        }
 
     private suspend fun downloadFile(
         uri: Uri,

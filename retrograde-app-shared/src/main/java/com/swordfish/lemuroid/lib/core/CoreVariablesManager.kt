@@ -14,9 +14,20 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
         systemCoreConfig: SystemCoreConfig,
     ): List<CoreVariable> {
         val defaultMap = convertCoreVariablesToMap(systemCoreConfig.defaultSettings)
-        val coreVariables = retrieveCustomCoreVariables(systemID, systemCoreConfig)
-        val coreVariablesMap = defaultMap + convertCoreVariablesToMap(coreVariables)
-        return convertMapToCoreVariables(coreVariablesMap)
+        val customMap = convertCoreVariablesToMap(retrieveCustomCoreVariables(systemID, systemCoreConfig))
+        val merged = (defaultMap + customMap).toMutableMap()
+
+        if (systemID == SystemID.NDS) {
+            val activeLayout =
+                customMap[KEY_MELONDS_SCREEN_LAYOUT_1]
+                    ?: customMap[KEY_MELONDS_SCREEN_LAYOUT]
+            if (!activeLayout.isNullOrBlank()) {
+                merged[KEY_MELONDS_SCREEN_LAYOUT_1] = activeLayout
+                merged[KEY_MELONDS_SCREEN_LAYOUT] = activeLayout
+            }
+        }
+
+        return convertMapToCoreVariables(merged)
     }
 
     private fun convertMapToCoreVariables(variablesMap: Map<String, String>): List<CoreVariable> {
@@ -40,11 +51,12 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
                     .map { computeSharedPreferenceKey(it, systemID.dbname) }
 
             sharedPreferences.get().all.filter { it.key in requestedKeys }
-                .map { (key, value) ->
+                .mapNotNull { (key, value) ->
+                    val nonNullValue = value ?: return@mapNotNull null
                     val result =
-                        when (value!!) {
-                            is Boolean -> if (value as Boolean) "enabled" else "disabled"
-                            is String -> value as String
+                        when (nonNullValue) {
+                            is Boolean -> if (nonNullValue) "enabled" else "disabled"
+                            is String -> nonNullValue
                             else -> throw InvalidParameterException("Invalid setting in SharedPreferences")
                         }
                     CoreVariable(computeOriginalKey(key, systemID.dbname), result)
@@ -53,6 +65,8 @@ class CoreVariablesManager(private val sharedPreferences: Lazy<SharedPreferences
 
     companion object {
         private const val RETRO_OPTION_PREFIX = "cv"
+        const val KEY_MELONDS_SCREEN_LAYOUT = "melonds_screen_layout"
+        const val KEY_MELONDS_SCREEN_LAYOUT_1 = "melonds_screen_layout1"
 
         fun computeSharedPreferenceKey(
             retroVariableName: String,

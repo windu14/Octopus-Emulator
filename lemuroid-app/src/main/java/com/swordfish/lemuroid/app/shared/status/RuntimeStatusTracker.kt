@@ -65,7 +65,17 @@ data class PatchRuntimeStatus(
 )
 
 @Serializable
+data class CoreRuntimeStatus(
+    val gameName: String = "",
+    val systemId: String = "",
+    val coreDisplayName: String = "",
+    val coreFileName: String = "",
+    val updatedAtMillis: Long = 0L,
+)
+
+@Serializable
 data class RuntimeStatusSnapshot(
+    val core: CoreRuntimeStatus = CoreRuntimeStatus(),
     val cheat: CheatRuntimeStatus = CheatRuntimeStatus(),
     val shader: ShaderRuntimeStatus = ShaderRuntimeStatus(),
     val patch: PatchRuntimeStatus = PatchRuntimeStatus(),
@@ -95,6 +105,33 @@ class RuntimeStatusTracker(
         val loaded = readSnapshotFromDisk()
         _snapshot.value = loaded
         return loaded
+    }
+
+    fun recordCoreStatus(
+        gameName: String,
+        systemId: String,
+        coreDisplayName: String,
+        coreFileName: String,
+    ): RuntimeStatusSnapshot {
+        val updated =
+            synchronized(lock) {
+                val current = readSnapshotFromDisk()
+                val next =
+                    current.copy(
+                        core =
+                            CoreRuntimeStatus(
+                                gameName = gameName,
+                                systemId = systemId,
+                                coreDisplayName = coreDisplayName,
+                                coreFileName = coreFileName,
+                                updatedAtMillis = System.currentTimeMillis(),
+                            ),
+                    )
+                writeSnapshotToDisk(next)
+                next
+            }
+        _snapshot.value = updated
+        return updated
     }
 
     fun recordCheatStatus(

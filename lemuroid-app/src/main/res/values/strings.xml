@@ -77,7 +77,7 @@
 
     <string name="settings_title_open_cores_selection">Change Cores</string>
     <string name="settings_description_open_cores_selection">Select which core is associated to a system</string>
-    <string name="settings_core_selection_ds_info">DeSmuME is deprecated and will be removed in one of the next updates. Save your progress inside the game, then switch to melonDS. In-game saves will load automatically in melonDS, but save states can only be used with the core that created them.</string>
+    <string name="settings_core_selection_ds_info">Nintendo DS menggunakan core modern melonDS DS dengan FreeBIOS &amp; Direct Boot siap pakai. Save dalam game (.srm) lama tetap termuat otomatis, sedangkan save state terisolasi khusus per core.</string>
 
     <string name="settings_title_display_bios_info">BIOS</string>
     <string name="settings_description_display_bios_info">Display detected and supported BIOS files</string>
@@ -503,5 +503,13 @@
     <string name="runtime_banner_shader_file_missing">Shader gagal: %1$s (File tidak ditemukan • Fallback Default)</string>
     <string name="runtime_banner_shader_default_restored">Shader: Default</string>
     <string name="runtime_banner_shader_compile_error_short">Error kompilasi</string>
+
+    <string name="settings_core_selection_active_subtitle">Core aktif: %1$s (Bawaan)</string>
+    <string name="settings_core_selection_active_badge">Aktif</string>
+    <string name="game_menu_swap_nds_screens">Tukar Layar NDS</string>
+    <string name="game_menu_swap_nds_screens_desc">Tukar posisi layar atas &amp; bawah secara instan</string>
+    <string name="game_pill_nds_layout_swapped">Layar NDS ditukar (%1$s)</string>
+    <string name="game_pill_incompatible_state_melonds_ds">Save state tidak kompatibel dengan core melonDS DS</string>
+    <string name="game_pill_incompatible_state_generic">Save state tidak kompatibel dengan core %1$s</string>
 
 </resources>
